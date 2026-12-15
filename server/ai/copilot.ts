@@ -361,7 +361,7 @@ const modeEnum = z.enum(["creative", "intelligence", "action", "behaviour"]);
 
 export const copilotRouter = router({
   orderReview: adminProcedure.query(()=>readOrderReview()),
-  journeys: adminProcedure.input(z.object({days:journeyDays.default(7)})).query(({input})=>sessionOverview(input.days)),
+  journeys: adminProcedure.input(z.object({days:journeyDays.default(7),filter:z.enum(["all","priority","friction","paid"]).default("all")})).query(({input})=>sessionOverview(input.days,input.filter)),
   journey: adminProcedure.input(z.object({sessionId:z.string().min(8).max(64)})).query(({input})=>sessionDetail(input.sessionId)),
   explainJourney: adminProcedure.input(z.object({sessionId:z.string().min(8).max(64),question:z.string().min(1).max(1500).default("Tell me the story of this session and what we could test.")})).mutation(async({input})=>{try{return await explainSession(input.sessionId,redactObviousIdentifiers(input.question))}catch(e){if(e instanceof TRPCError)throw e;throw new TRPCError({code:"INTERNAL_SERVER_ERROR",message:"A validated session interpretation is unavailable. The observed timeline remains available."})}}),
   briefing: adminProcedure

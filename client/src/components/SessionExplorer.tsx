@@ -148,23 +148,15 @@ export default function SessionExplorer() {
     ["owner", "operations_manager"].includes(user.staffRole);
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState<1 | 7 | 14 | 30>(7);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<"all" | "priority" | "friction" | "paid">("all");
   const [selected, setSelected] = useState<string | null>(null);
   const query = trpc.copilot.journeys.useQuery(
-    { days },
-    { enabled: open && permitted, retry: false }
+    { days, filter },
+    { enabled: open && permitted, retry: false, placeholderData: prev => prev }
   );
   const data = query.data;
-  const sessions =
-    data?.sessions.filter(
-      s =>
-        filter === "all" ||
-        (filter === "priority"
-          ? s.intent === "high" && s.inactive && !s.purchased
-          : filter === "friction"
-            ? s.signals.length > 0
-            : s.purchased)
-    ) ?? [];
+  // The server applies the filter to the whole window before capping the list.
+  const sessions = data?.sessions ?? [];
   if (!permitted) return null;
   return (
     <section className="border bg-white p-5 my-6 text-[#2D2C2C]">
@@ -288,7 +280,7 @@ export default function SessionExplorer() {
                   aria-label="Session filter"
                   className="border p-2"
                   value={filter}
-                  onChange={e => setFilter(e.target.value)}
+                  onChange={e => setFilter(e.target.value as typeof filter)}
                 >
                   <option value="all">All listed sessions</option>
                   <option value="priority">
@@ -299,9 +291,12 @@ export default function SessionExplorer() {
                 </select>
               </label>
               <p className="text-xs">
-                Showing up to {data.listed} of {data.total} sessions,
-                prioritised by high-intent inactivity and friction. Filters
-                apply to this list; pattern totals use the full window.
+                {filter === "all"
+                  ? <>Showing {data.listed} of {data.total} consented sessions in this window</>
+                  : <>{data.matched} of {data.total} consented sessions in this window match this filter; showing {data.listed}</>}
+                {data.listed < data.matched ? " (list limit reached)" : ""}, prioritised by high-intent
+                inactivity and friction. Filters are applied to the full
+                window before the list limit; pattern totals use the full window.
               </p>
               <div className="max-h-72 overflow-y-auto space-y-2">
                 {sessions.map(s => (

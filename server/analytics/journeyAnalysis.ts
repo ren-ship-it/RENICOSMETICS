@@ -454,7 +454,21 @@ export async function loadSessions() {
     });
   return summariseSessions(rows, now);
 }
-export async function sessionOverview(days: number) {
+export type SessionFilter = "all" | "priority" | "friction" | "paid";
+
+/** Predicate for the admin session filters. Applied to the FULL window before any list cap. */
+export function matchesSessionFilter(s: { intent: string; inactive: boolean; purchased: boolean; signals: unknown[] }, filter: SessionFilter): boolean {
+  switch (filter) {
+    case "priority": return s.intent === "high" && s.inactive && !s.purchased;
+    case "friction": return s.signals.length > 0;
+    case "paid": return s.purchased;
+    default: return true;
+  }
+}
+
+export const SESSION_LIST_LIMIT = 100;
+
+export async function sessionOverview(days: number, filter: SessionFilter = "all") {
   const all = await loadSessions(),
     now = Date.now(),
     current = all.filter(s => Date.parse(s.startedAt) >= now - days * DAY),
@@ -466,12 +480,14 @@ export async function sessionOverview(days: number) {
               Date.parse(s.startedAt) < now - days * DAY
           )
         : null;
+  const matched = current.filter(session => matchesSessionFilter(session, filter));
   return {
     generatedAt: new Date().toISOString(),
     days,
     patterns: journeyPatterns(current),
     previous: previous ? journeyPatterns(previous) : null,
-    sessions: current
+    filter,
+    sessions: matched
       .sort(
         (a, b) =>
           Number(b.intent === "high" && b.inactive && !b.purchased) -
@@ -479,14 +495,18 @@ export async function sessionOverview(days: number) {
           b.signals.length - a.signals.length ||
           b.lastObservedAt.localeCompare(a.lastObservedAt)
       )
-      .slice(0, 100)
+      .slice(0, SESSION_LIST_LIMIT)
       .map(({ visitorId, events, pages, ...s }) => ({
         ...s,
         pageCount: pages.length,
         eventCount: events.length,
       })),
+    /** All consented sessions in the window (unfiltered). */
     total: current.length,
-    listed: Math.min(100, current.length),
+    /** Sessions in the window that match the selected filter (computed over the full window, not the capped list). */
+    matched: matched.length,
+    /** Rows actually returned (capped at SESSION_LIST_LIMIT). */
+    listed: Math.min(SESSION_LIST_LIMIT, matched.length),
     limits: JOURNEY_LIMITS,
   };
 }
