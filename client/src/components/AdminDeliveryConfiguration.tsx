@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, Loader2, PackageCheck, Save, Truck, Gift, A
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import type { DeliveryConfiguration } from "@shared/deliveryConfiguration";
+import { COUNTRY_OPTIONS, PROPOSED_CARRIER_RESTRICTIONS, STANDARD_PARCEL_DESTINATION_CODES, type CarrierRestriction } from "@shared/shippingPolicy";
 
 type DeliveryConfig = DeliveryConfiguration;
 
@@ -60,6 +61,7 @@ export default function AdminDeliveryConfiguration() {
         <label className={label}>Free Australian shipping threshold (A$)<input className={input} inputMode="decimal" value={moneyFromCents(draft.shipping.freeDomesticThresholdCents)} onChange={e => update(current => ({ ...current, shipping: { ...current.shipping, freeDomesticThresholdCents: centsFromMoney(e.target.value), thresholdInclusive: true } }))} /></label>
         <label className="admin-delivery-check"><input type="checkbox" checked={draft.shipping.thresholdInclusive} onChange={e => update(current => ({ ...current, shipping: { ...current.shipping, thresholdInclusive: e.target.checked } }))} /> Include the exact threshold</label>
       </div>
+      <DestinationControls draft={draft} update={update} />
       <div className="admin-delivery-grid admin-delivery-grid-tight">
         <label className={label}>Box length (mm)<input className={input} type="number" min="1" value={draft.packaging.boxLengthMm} onChange={e => update(current => ({ ...current, packaging: { ...current.packaging, boxLengthMm: Number(e.target.value) } }))} /></label>
         <label className={label}>Box width (mm)<input className={input} type="number" min="1" value={draft.packaging.boxWidthMm} onChange={e => update(current => ({ ...current, packaging: { ...current.packaging, boxWidthMm: Number(e.target.value) } }))} /></label>
@@ -103,4 +105,48 @@ export default function AdminDeliveryConfiguration() {
 
     <aside className="admin-delivery-links"><CheckCircle2 size={17} /><div><strong>Product-specific information stays in the product tools.</strong><p>Edit final INCI, use guidance, suitability, duration, galleries, captions and evidence disclosures in the existing editor. Published content replaces only its matching product slots.</p></div><Link href="/admin/products">Product editor <ExternalLink size={13} /></Link><Link href="/admin/content">Content workspace <ExternalLink size={13} /></Link></aside>
   </section>;
+}
+
+const countryName = (code: string) => COUNTRY_OPTIONS.find(c => c.code === code)?.label ?? code;
+
+/** Permanent exclusions and temporary carrier restrictions; saved with the rest of the delivery settings. */
+function DestinationControls({ draft, update }: { draft: DeliveryConfig; update: (change: (previous: DeliveryConfig) => DeliveryConfig) => void }) {
+  const restrictions: CarrierRestriction[] = draft.shipping.carrierRestrictions ?? [];
+  const setRestrictions = (next: CarrierRestriction[]) => update(c => ({ ...c, shipping: { ...c.shipping, carrierRestrictions: next } }));
+  const missingProposals = PROPOSED_CARRIER_RESTRICTIONS.filter(p => !restrictions.some(r => r.country === p.country && r.carrier === p.carrier));
+  return (
+    <div className="admin-delivery-grid" data-destination-controls>
+      <label className={label}>
+        Excluded destinations (ISO codes, comma separated)
+        <input
+          className={input}
+          value={draft.shipping.excludedCountries.join(", ")}
+          onChange={e => update(c => ({ ...c, shipping: { ...c.shipping, excludedCountries: e.target.value.split(",").map(x => x.trim().toUpperCase()).filter(Boolean) } }))}
+        />
+        <span className="font-normal text-[11px] text-gray-600">Destinations outside the Australia Post Standard Parcel coverage list ({STANDARD_PARCEL_DESTINATION_CODES.size} destinations plus Australia) are always refused.</span>
+      </label>
+      <div className="grid gap-2 text-xs">
+        <p className="font-medium text-[#374151]">Temporary carrier restrictions</p>
+        {restrictions.length === 0 && <p className="text-gray-600">None recorded.</p>}
+        {restrictions.map((r, i) => (
+          <div key={`${r.country}-${r.carrier}-${i}`} className="border border-[#2D2C2C]/10 p-2 grid gap-1" data-carrier-restriction={r.country}>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={r.active} onChange={e => setRestrictions(restrictions.map((x, j) => (j === i ? { ...x, active: e.target.checked } : x)))} />
+              <strong>{countryName(r.country)} ({r.country})</strong> · {r.carrier} · {r.active ? "Active: checkout refuses this destination" : "Recorded, not active"}
+            </label>
+            <span>{r.reason}</span>
+            <span>Source: <a className="underline" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">{r.sourceUrl}</a> · Verified {r.verifiedOn}</span>
+            <label className={label}>Verified on (YYYY-MM-DD)<input className={input} value={r.verifiedOn} onChange={e => setRestrictions(restrictions.map((x, j) => (j === i ? { ...x, verifiedOn: e.target.value } : x)))} /></label>
+            <button type="button" className="underline justify-self-start" onClick={() => setRestrictions(restrictions.filter((_, j) => j !== i))}>Remove record</button>
+          </div>
+        ))}
+        {missingProposals.map(p => (
+          <button key={p.country} type="button" className="underline justify-self-start" onClick={() => setRestrictions([...restrictions, { ...p, active: false }])}>
+            Add prepared record: {countryName(p.country)} ({p.carrier}, inactive)
+          </button>
+        ))}
+        <p className="text-[11px] text-gray-600">Records are saved with “Publish delivery settings”. Only active records change checkout.</p>
+      </div>
+    </div>
+  );
 }
