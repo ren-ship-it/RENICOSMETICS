@@ -123,7 +123,7 @@ export default function CookieConsentBanner() {
                 type="button"
                 onClick={acceptAll}
                 className="px-3 sm:px-5 py-2 text-[10px] tracking-widest uppercase font-medium transition-opacity hover:opacity-80 whitespace-nowrap"
-                style={{ background: "#6B7A3E", color: "#EAEADF" }}
+                style={{ background: "#5F6D35", color: "#F8F9F8" }}
               >
                 Accept All
               </button>
@@ -202,7 +202,7 @@ export default function CookieConsentBanner() {
                 type="button"
                 onClick={savePrefs}
                 className="px-3 sm:px-5 py-2 text-[10px] tracking-widest uppercase font-medium transition-opacity hover:opacity-80 whitespace-nowrap"
-                style={{ background: "#6B7A3E", color: "#EAEADF" }}
+                style={{ background: "#5F6D35", color: "#F8F9F8" }}
               >
                 Save preferences
               </button>

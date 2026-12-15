@@ -681,7 +681,8 @@ export default function ProductPage() {
                     or 4 x <strong style={{ color: "rgba(26,26,24,0.65)" }}>${instalment}</strong> with{" "}
                     <span style={{ color: "#B2FCE4", fontWeight: 700, background: "#000", padding: "1px 4px", fontSize: 10 }}>afterpay</span>
                     {" "}<a href="https://www.afterpay.com/en-AU/how-it-works" target="_blank" rel="noopener noreferrer"
-                      className="underline" style={{ color: "rgba(26,26,24,0.40)", fontSize: 10 }}>Learn more</a>
+                      aria-label="Learn more about paying with Afterpay (opens in a new tab)"
+                      className="underline" style={{ color: "rgba(26,26,24,0.62)", fontSize: 10 }}>Learn more</a>
                   </p>
                 );
               })()}

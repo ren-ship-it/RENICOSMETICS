@@ -324,7 +324,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [location] = useLocation();
-  const { count, addCount, openCartDrawer } = useCart();
+  const { count, addCount, openCartDrawer, isDrawerOpen } = useCart();
   const [cartPulse, setCartPulse] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
@@ -517,7 +517,9 @@ export default function Navbar() {
               <button
                 type="button"
                 aria-label={`Open cart (${count} items)`}
-                aria-controls="cart-drawer"
+                aria-haspopup="dialog"
+                aria-expanded={isDrawerOpen}
+                {...(isDrawerOpen ? { "aria-controls": "cart-drawer" } : {})}
                 className="relative hover:opacity-60 transition-opacity"
                 onClick={openCartDrawer}
                 style={{
