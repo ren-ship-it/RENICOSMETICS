@@ -1,0 +1,5 @@
+overrides:
+  tailwindcss>nanoid: 3.3.18
+  "esbuild@<0.25.0": ^0.25.12
+patchedDependencies:
+  wouter@3.7.1: patches/wouter@3.7.1.patch
