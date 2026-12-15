@@ -314,6 +314,13 @@ export const contactMessages = mysqlTable("contactMessages", {
   read: boolean("read").default(false),
   replied: boolean("replied").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  /** Client-generated idempotency key: a retried/lost-response submit returns the same enquiry. */
+  requestId: varchar("requestId", { length: 64 }).unique(),
+  /** Owner-notification state, independent of the enquiry being saved: pending | sent | failed | unknown (pre-existing rows). */
+  notificationStatus: varchar("notificationStatus", { length: 16 }).default("pending").notNull(),
+  notificationAttempts: int("notificationAttempts").default(0).notNull(),
+  notificationError: varchar("notificationError", { length: 255 }),
+  notifiedAt: timestamp("notifiedAt"),
 });
 
 export type ContactMessage = typeof contactMessages.$inferSelect;

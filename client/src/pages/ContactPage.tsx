@@ -17,6 +17,14 @@ const CONTACT_TOPICS = [
   "General Enquiry",
 ];
 
+function newRequestId(): string {
+  try {
+    return crypto.randomUUID().replace(/-/g, "");
+  } catch {
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.padEnd(16, "0");
+  }
+}
+
 export default function ContactPage() {
   const toast = useReniToast();
   const { configuration } = useDeliveryConfiguration();
@@ -34,7 +42,17 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", topic: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  // One idempotency key per enquiry: pressing Send again after a lost response or
+  // network error returns the same saved enquiry instead of creating a duplicate.
+  const requestIdRef = useRef<string>(newRequestId());
   const saveMessage = trpc.messages.save.useMutation();
+
+  // Move focus to the confirmation so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (submitted) successRef.current?.focus();
+  }, [submitted]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -49,16 +67,18 @@ export default function ContactPage() {
     setSending(true);
     try {
       // Saved server-side (DB record + owner notification via tRPC).
-      await saveMessage.mutateAsync({
+      const result = await saveMessage.mutateAsync({
         name: form.name,
         email: form.email,
         subject: form.topic || "General Enquiry",
         message: form.message,
+        requestId: requestIdRef.current,
       });
+      setReference(result.reference);
       setSubmitted(true);
       toast.success(`Enquiry received. We will respond ${responsePromise}.`);
     } catch (_) {
-      toast.error(`Something went wrong. Please email ${support.supportEmail} directly.`);
+      toast.error(`We could not confirm that your enquiry was received. It is safe to press Send again (it will not be duplicated), or email ${support.supportEmail} directly.`);
     } finally {
       setSending(false);
     }
@@ -168,15 +188,18 @@ export default function ContactPage() {
             {/* Contact form */}
             <div className="lg:col-span-2 reni-contact-form">
               {submitted ? (
-                <div className="p-10 text-center" style={{ background: "#EAEADF" }}>
+                <div ref={successRef} tabIndex={-1} role="status" aria-live="polite" data-enquiry-success className="p-10 text-center outline-none" style={{ background: "#EAEADF" }}>
                   <div className="font-display text-4xl font-light mb-3" style={{ color: "#2D2C2C" }}>
                     Thank you.
                   </div>
                   <p className="text-sm mb-6" style={{ color: "rgba(45,44,44,0.55)" }}>
                     Your enquiry has been received. A member of the Reni team will respond to <strong>{form.email}</strong> {responsePromise}.
                   </p>
+                  {reference && (
+                    <p className="text-xs mb-6" style={{ color: "rgba(45,44,44,0.55)" }}>Reference: <strong>{reference}</strong></p>
+                  )}
                   <button
-                    onClick={() => { setSubmitted(false); setForm({ name: "", email: "", topic: "", message: "" }); }}
+                    onClick={() => { requestIdRef.current = newRequestId(); setReference(null); setSubmitted(false); setForm({ name: "", email: "", topic: "", message: "" }); }}
                     className="text-xs tracking-widest uppercase font-medium hover:opacity-70 transition-opacity atelier-service-text"
                     style={{ color: "#2D2C2C" }}
                   >

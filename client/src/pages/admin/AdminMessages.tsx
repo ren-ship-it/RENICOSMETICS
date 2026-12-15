@@ -28,6 +28,15 @@ export default function AdminMessages() {
     },
   });
 
+  const retryNotification = trpc.messages.retryNotification.useMutation({
+    onSuccess: r => {
+      utils.messages.list.invalidate();
+      if (r.notification === "sent") toast.success("Notification sent.");
+      else toast.error("Notification still failing. The enquiry itself is saved.");
+    },
+    onError: () => toast.error("Could not retry the notification. The enquiry itself is saved."),
+  });
+
   const markAllReadMutation = trpc.messages.markAllRead.useMutation({
     onSuccess: () => {
       utils.messages.list.invalidate();
@@ -118,6 +127,9 @@ export default function AdminMessages() {
                       <span className={`text-sm font-medium ${!msg.read ? "text-[#2D2C2C]" : "text-gray-700"}`}>{msg.name}</span>
                       <span className="text-xs text-gray-600">{msg.email}</span>
                       {msg.subject && <span className="text-xs text-gray-600">· {msg.subject}</span>}
+                      {(msg.notificationStatus === "failed" || msg.notificationStatus === "pending") && (
+                        <span className="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-800" title="The enquiry is saved; the owner notification has not been delivered yet">Notification {msg.notificationStatus}</span>
+                      )}
                     </div>
                     <p className="text-xs text-gray-600 truncate">{msg.message}</p>
                   </div>
@@ -167,6 +179,15 @@ export default function AdminMessages() {
               <div className="bg-[#EAEADF]/5 rounded-sm p-4">
                 <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{selected.message}</p>
               </div>
+              {selected.notificationStatus !== "sent" && selected.notificationStatus !== "unknown" && (
+                <div className="p-3 text-xs bg-amber-50 text-amber-900" role="status" data-notification-status={selected.notificationStatus}>
+                  Enquiry saved. Owner notification is <strong>{selected.notificationStatus}</strong> after {selected.notificationAttempts} attempt{selected.notificationAttempts === 1 ? "" : "s"}
+                  {selected.notificationError ? ` (${selected.notificationError})` : ""}.{" "}
+                  <button type="button" className="underline font-medium" disabled={retryNotification.isPending} onClick={() => retryNotification.mutate({ id: selected.id })}>
+                    {retryNotification.isPending ? "Retrying…" : "Retry notification"}
+                  </button>
+                </div>
+              )}
               <a
                 href={`mailto:${selected.email}?subject=Re: ${selected.subject ?? "Your enquiry"}`}
                 className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#2D2C2C] hover:bg-[#4A4949] text-[#FAFAF7] font-semibold text-sm rounded-sm transition-colors"

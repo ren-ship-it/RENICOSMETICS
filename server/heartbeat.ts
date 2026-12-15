@@ -1,3 +1,4 @@
+import { retryPendingEnquiryNotifications } from "./contact/enquiries";
 import {timingSafeEqual} from "node:crypto";
 import { generateBrief } from "./ai/sidekickReports";
 import { reconcileCommerce } from "./commerce/worker";
@@ -675,6 +676,9 @@ export function registerHeartbeatRoutes(app: Express): void {
         case "token_purge":
           result = await runTokenPurge();
           break;
+        case "enquiry_notifications":
+          result = await retryPendingEnquiryNotifications();
+          break;
         case "data_retention":
           result = await runDataRetention();
           break;
@@ -715,6 +719,6 @@ export function registerHeartbeatRoutes(app: Express): void {
 
   // Health check - useful for scheduler to verify the endpoint is reachable.
   app.get("/api/heartbeat", (_req: Request, res: Response) => {
-    res.json({ ok: true, jobs: ["sidekick_brief", "commerce_reconcile", "cart_recovery", "cart_recovery_24h", "cart_recovery_72h", "weekly_digest", "low_stock_alerts", "token_purge", "data_retention", "review_prompt_emails", "win_back", "reorder_reminders", "birthday_emails", "post_quiz_followup", "daily_fulfilment_summary"] });
+    res.json({ ok: true, jobs: ["enquiry_notifications", "sidekick_brief", "commerce_reconcile", "cart_recovery", "cart_recovery_24h", "cart_recovery_72h", "weekly_digest", "low_stock_alerts", "token_purge", "data_retention", "review_prompt_emails", "win_back", "reorder_reminders", "birthday_emails", "post_quiz_followup", "daily_fulfilment_summary"] });
   });
 }
