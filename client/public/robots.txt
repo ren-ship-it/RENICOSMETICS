@@ -1,0 +1,63 @@
+# Reni Cosmetics — robots.txt
+# General crawlers
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /account
+Disallow: /cart
+Disallow: /order-confirmation
+Disallow: /verify-email
+Disallow: /reset-password
+
+# Google AI Overview crawler
+User-agent: Googlebot
+Allow: /
+
+# OpenAI / ChatGPT crawler
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /account
+
+# Anthropic / Claude crawler
+User-agent: anthropic-ai
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+# Perplexity AI crawler
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+# Meta AI crawler
+User-agent: FacebookBot
+Allow: /
+
+# Common AI research crawlers
+User-agent: CCBot
+Allow: /
+
+User-agent: omgili
+Allow: /
+
+# Sitemap
+Sitemap: https://renicosmetics.com/sitemap.xml
+
+# LLM context file (llms.txt standard)
+# https://renicosmetics.com/llms.txt

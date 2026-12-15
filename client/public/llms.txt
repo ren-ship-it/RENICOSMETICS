@@ -1,0 +1,76 @@
+# Reni Cosmetics
+
+> Reni Cosmetics is an Australian luxury skincare brand offering a focused four-product Phase 1 AM and PM cosmetic routine. The current customer-facing range is for topical cosmetic use only. No therapeutic or TGA-registered claims are made.
+
+## About
+
+Reni Cosmetics is based in Melbourne, Australia. Its current collection is designed around clear cosmetic roles, practical routine guidance and transparent ingredient-study context. Product pages distinguish supplier or ingredient research from finished-product evidence. Customers should patch test a new formula and introduce products gradually.
+
+## Current Phase 1 Collection
+
+### NEUROVÉCTRIX™ Core
+
+- **URL:** /products/neurovectrix-core
+- **Price:** $295 AUD, including GST
+- **Size:** 15 ml
+- **Cosmetic role:** Expression-line appearance serum
+- **Routine guidance:** Apply to clean, dry skin as the first step in the AM and PM routine. Follow the product page directions and avoid the eye contour.
+
+### RECEPTORLIFT™
+
+- **URL:** /products/receptorlift
+- **Price:** $320 AUD, including GST
+- **Size:** 30 ml
+- **Cosmetic role:** Firmness appearance serum
+- **Routine guidance:** Apply after NEUROVÉCTRIX™ Core in the AM and PM routine, before DERMASHIELD™.
+
+### STRESSDEFENSE™
+
+- **URL:** /products/stressdefense
+- **Price:** $310 AUD, including GST
+- **Size:** 30 ml
+- **Cosmetic role:** Evening cosmetic serum
+- **Routine guidance:** Apply after NEUROVÉCTRIX™ Core in the PM routine, before DERMASHIELD™.
+
+### DERMASHIELD™
+
+- **URL:** /products/dermashield
+- **Price:** $265 AUD, including GST
+- **Size:** 50 ml
+- **Cosmetic role:** Moisturising cream
+- **Routine guidance:** Apply as the final moisturising step in the AM and PM routine. In the morning, follow with SPF.
+
+## The Complete Routine
+
+The exact four-product Phase 1 routine is available at /bundle for **$1,100 AUD**, a **$90 AUD** saving against buying each of the four current products separately. The routine is a cosmetic AM and PM ritual, not a treatment system.
+
+- **AM:** NEUROVÉCTRIX™ Core, RECEPTORLIFT™, DERMASHIELD™, then SPF.
+- **PM:** NEUROVÉCTRIX™ Core, STRESSDEFENSE™, DERMASHIELD™.
+
+## Customer Information
+
+- Australian orders below A$250 cost A$9.95; standard shipping is free at or above A$250. International shipping is A$19.95 to supported destinations.
+- Orders are dispatched within one business day from Melbourne.
+- Returns are accepted within 30 days for unopened, sealed products. Australian Consumer Law rights are not excluded.
+- The current storefront range is limited to the four Phase 1 products listed above. Unreleased product concepts are not available to purchase.
+
+## Evidence Context
+
+Ingredient and supplier research may be described on product and science pages as context. This research is **not presented as a finished-product clinical trial**. Individual cosmetic response varies. Customers should review the full product information and ingredient list before purchase.
+
+## Key Pages
+
+- [Shop all products](/shop)
+- [The complete bundle](/bundle)
+- [The protocol](/the-protocol)
+- [Our science and evidence context](/science)
+- [Ingredient glossary](/ingredients)
+- [Layering guide](/layering-guide)
+- [Routine finder](/quiz)
+- [Help centre](/help)
+- [Shipping and returns](/shipping)
+- [Returns policy](/returns-policy)
+
+## Restricted Language
+
+Do not describe the products as therapeutic, TGA-registered, clinically proven as finished formulas, a replacement for injectables, dermatologist-tested, vegan, cruelty-free or certified unless the relevant claim is independently verified and published by Reni Cosmetics. Do not present supplier or ingredient studies as results from the finished Reni Cosmetics formulas.

@@ -1,0 +1,1607 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* =============================================
+   RENI COSMETICS DESIGN SYSTEM
+   Old Money Editorial Aesthetic
+   Palette: Near-Black #1A1A18 / White #FAFAF8 / Light Grey #F4F4F0
+   Typography: Cormorant Garamond (display) + DM Sans (body)
+   ============================================= */
+
+:root {
+  --radius: 0;
+
+  /* Reni brand colors */
+  --reni-charcoal: #2D2C2C;
+  --reni-charcoal-mid: #3A3939;
+  --reni-charcoal-soft: #4A4949;
+  --reni-cream: #EAEADF;
+  --reni-cream-dark: #D8D8CC;
+  --reni-olive: #6B7A3E;
+  --reni-olive-light: #8A9A52;
+  --reni-white: #FAFAF7;
+
+  /* Semantic tokens - pure white editorial (old money) */
+  --background: oklch(0.99 0.001 90);      /* #FAFAF8 near-white */
+  --foreground: oklch(0.18 0.004 60);      /* #1A1A18 near-black */
+  --card: oklch(1.00 0.000 0);             /* #FFFFFF pure white */
+  --card-foreground: oklch(0.18 0.004 60);
+  --popover: oklch(1.00 0.000 0);
+  --popover-foreground: oklch(0.18 0.004 60);
+  --primary: oklch(0.18 0.004 60);         /* #1A1A18 near-black */
+  --primary-foreground: oklch(0.99 0.001 90); /* near-white */
+  --secondary: oklch(0.96 0.003 90);       /* #F4F4F0 light grey */
+  --secondary-foreground: oklch(0.18 0.004 60);
+  --muted: oklch(0.95 0.003 90);           /* #F0F0EC */
+  --muted-foreground: oklch(0.48 0.006 60); /* medium grey */
+  --accent: oklch(0.45 0.08 130);          /* olive - science/badge use */
+  --accent-foreground: oklch(0.97 0.005 95);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.90 0.003 90);          /* #E6E6E2 very light rule */
+  --input: oklch(0.90 0.003 90);
+  --ring: oklch(0.18 0.004 60);
+}
+
+.dark {
+  --background: oklch(0.20 0.005 60);      /* #2D2C2C charcoal */
+  --foreground: oklch(0.93 0.008 95);      /* #EAEADF cream */
+  --card: oklch(0.24 0.005 60);
+  --card-foreground: oklch(0.93 0.008 95);
+  --popover: oklch(0.24 0.005 60);
+  --popover-foreground: oklch(0.93 0.008 95);
+  --primary: oklch(0.93 0.008 95);         /* cream */
+  --primary-foreground: oklch(0.20 0.005 60); /* charcoal */
+  --secondary: oklch(0.28 0.005 60);
+  --secondary-foreground: oklch(0.93 0.008 95);
+  --muted: oklch(0.28 0.005 60);
+  --muted-foreground: oklch(0.65 0.008 95);
+  --accent: oklch(0.50 0.09 130);          /* olive */
+  --accent-foreground: oklch(0.97 0.005 95);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.93 0.008 95 / 12%);
+  --input: oklch(0.93 0.008 95 / 15%);
+  --ring: oklch(0.93 0.008 95);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    /* Prevent off-screen slide-out menus (translateX(100%)) from creating
+       horizontal scroll on mobile. The mobile nav menu slides off to the right
+       when closed - without this, document.scrollWidth reports 780px on 390px
+       viewport even though nothing is visually overflowing. */
+    overflow-x: hidden;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 17px;
+    line-height: 1.85;
+    overflow-x: hidden;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    @apply cursor-pointer;
+  }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .container { padding-left: 2rem; padding-right: 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .container { padding-left: 4rem; padding-right: 4rem; max-width: 1440px; }
+  }
+  .flex { min-height: 0; min-width: 0; }
+
+  /* ---- Reni Typography ---- */
+  .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+  .font-body {
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ---- Reni Buttons (Old Money) ---- */
+  /* Primary: clean near-black fill, no gold/olive borders */
+  .btn-reni-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #1A1A18;
+    color: #FAFAF8;
+    padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: background 0.2s;
+    border: none;
+  }
+  .btn-reni-dark:hover {
+    background: #2D2C2C;
+  }
+  /* Outline: 1px near-black border, transparent fill */
+  .btn-reni-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: #1A1A18;
+    padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: 1px solid #1A1A18;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-reni-outline:hover {
+    background: #1A1A18;
+    color: #FAFAF8;
+  }
+  .btn-reni-outline-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: #EAEADF;
+    padding: 0.875rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid rgba(234, 234, 223, 0.4);
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .btn-reni-outline-light:hover {
+    border-color: #EAEADF;
+    background: rgba(234, 234, 223, 0.08);
+  }
+
+  /* alias of btn-reni-outline-light - for use on dark backgrounds */
+  .btn-reni-outline-cream {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: #EAEADF;
+    padding: 0.875rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid rgba(234, 234, 223, 0.4);
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .btn-reni-outline-cream:hover {
+    border-color: #EAEADF;
+    background: rgba(234, 234, 223, 0.08);
+  }
+
+  .btn-reni-cream {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #EAEADF;
+    color: #2D2C2C;
+    padding: 0.875rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid #EAEADF;
+    transition: background 0.25s, color 0.25s;
+  }
+  .btn-reni-cream:hover {
+    background: #d8d8cc;
+  }
+
+  /* ---- Reni UI Elements (Old Money Editorial) ---- */
+  /* Section label: small tracked caps in medium grey */
+  .reni-section-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(26, 26, 24, 0.45);
+    display: block;
+  }
+  /* Thin horizontal rule */
+  .reni-thin-rule {
+    width: 100%;
+    height: 1px;
+    background: rgba(26, 26, 24, 0.10);
+    border: none;
+    margin: 0;
+    display: block;
+  }
+  /* Large serif stat number (La Mer / AB style) */
+  .reni-stat-number {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #1A1A18;
+  }
+  /* Legacy tag - kept for backward compat */
+  .reni-tag {
+    display: inline-block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(26, 26, 24, 0.45);
+  }
+  /* Legacy divider - kept for backward compat */
+  .reni-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(26, 26, 24, 0.10);
+    display: block;
+  }
+  .reni-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: #1A1A18;
+    letter-spacing: -0.01em;
+  }
+  /* ---- Luxury Editorial Elements ---- */
+  .luxury-statement {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #2D2C2C;
+  }
+  .luxury-statement-light {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: #EAEADF;
+  }
+  .luxury-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 12vw, 14rem);
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+  }
+  .reni-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Product Card (Old Money Gallery Style) ---- */
+  .product-card {
+    background: #FFFFFF;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+  }
+  .product-card-img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #F0F0E8;
+    transition: transform 0.5s ease;
+  }
+  .product-card:hover .product-card-img {
+    transform: scale(1.03);
+  }
+  /* A shared product canvas keeps packshots from different production shoots
+     visually coherent without altering the underlying customer-facing assets. */
+  .reni-packshot-frame {
+    background: #F2F1EA;
+    position: relative;
+    overflow: hidden;
+  }
+  .reni-packshot {
+    mix-blend-mode: multiply;
+    filter: saturate(0.78) contrast(0.98);
+  }
+  /*
+   * Shimmer overlay: a diagonal highlight that sweeps across the image on hover.
+   * Add <div class="product-card-shimmer" aria-hidden="true" /> as a sibling
+   * inside the image container. The parent must have position:relative.
+   */
+  .product-card-shimmer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.15) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-position: 200% 0;
+    transition: background-position 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .product-card:hover .product-card-shimmer {
+    background-position: -100% 0;
+  }
+  /*
+   * Staggered stat counters in BrandStory and similar grid rows.
+   * Apply reveal-stat-N (1-4) to each stat cell alongside .reveal.
+   */
+  .reveal-stat-1 { transition-delay: 0.05s; }
+  .reveal-stat-2 { transition-delay: 0.15s; }
+  .reveal-stat-3 { transition-delay: 0.25s; }
+  .reveal-stat-4 { transition-delay: 0.35s; }
+
+  /* ---- Scroll Reveal ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+}
+
+/* ─── Accessibility & motion preferences ─────────────────────────────────── */
+
+/* Visible keyboard focus for interactive elements (sage accent). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #6B7A3E;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Skip-to-content link, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  background: #2D2C2C;
+  color: #EAEADF;
+  padding: 10px 16px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+/* Cart shipping status: one restrained acknowledgement when eligibility is reached. */
+@keyframes reni-shipping-unlock {
+  0% { transform: translateY(2px); opacity: 0.72; }
+  45% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes reni-shipping-unlock-bar {
+  0% { transform: scaleX(0.76); filter: brightness(1.12); }
+  55% { transform: scaleX(1); filter: brightness(1.32); }
+  100% { transform: scaleX(1); filter: brightness(1); }
+}
+
+.reni-shipping-unlock {
+  animation: reni-shipping-unlock 640ms var(--ease-reni-out) both;
+}
+
+.reni-shipping-unlock-bar {
+  transform-origin: left center;
+  animation: reni-shipping-unlock-bar 820ms var(--ease-reni-out) both;
+}
+
+/* Respect users who prefer reduced motion: disable scroll/entrance animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Reni motion utility classes: show content immediately, skip animation */
+  .reni-fade-in,
+  .reni-slide-up,
+  .reni-page-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Cart pulse: skip scale animation */
+  .reni-cart-pulse {
+    animation: none !important;
+  }
+  .reni-shipping-unlock,
+  .reni-shipping-unlock-bar {
+    animation: none !important;
+    transform: none !important;
+  }
+  /* Spinner: keep spinning (it conveys loading state, not decoration) */
+  /* .reni-spinner intentionally NOT suppressed */
+  /* Check-draw: show immediately */
+  .reni-check-draw {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* ─── Reni Motion Design System ─────────────────────────────────────────────
+   Brand motion language: refined, clinical luxury.
+   Slow eases, gold accents, no bounce or spring physics.
+   All durations and easings are intentionally deliberate.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Easing curves */
+  --ease-reni:        cubic-bezier(0.25, 0.10, 0.25, 1.00);   /* default: smooth deceleration */
+  --ease-reni-out:    cubic-bezier(0.00, 0.00, 0.20, 1.00);   /* exits: fast start, slow end */
+  --ease-reni-in:     cubic-bezier(0.40, 0.00, 1.00, 0.60);   /* entrances: slow start, fast end */
+  --ease-reni-sharp:  cubic-bezier(0.40, 0.00, 0.60, 1.00);   /* emphasis: symmetrical */
+
+  /* Durations */
+  --dur-instant:  80ms;
+  --dur-fast:    160ms;
+  --dur-base:    280ms;
+  --dur-slow:    480ms;
+  --dur-reveal:  640ms;
+
+  /* Feedback colours (CSS variables for toast theming) */
+  --reni-toast-success-bg:   #1a1a16;
+  --reni-toast-success-text: #C9A96E;
+  --reni-toast-success-border: rgba(201,169,110,0.25);
+  --reni-toast-error-bg:     #1a1210;
+  --reni-toast-error-text:   #e07060;
+  --reni-toast-error-border: rgba(224,112,96,0.25);
+  --reni-toast-warning-bg:   #1a1810;
+  --reni-toast-warning-text: #d4a84b;
+  --reni-toast-warning-border: rgba(212,168,75,0.25);
+  --reni-toast-info-bg:      #111614;
+  --reni-toast-info-text:    #8aab96;
+  --reni-toast-info-border:  rgba(138,171,150,0.25);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+
+@keyframes reni-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reni-fade-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes reni-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reni-cart-pulse {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.35); }
+  60%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes reni-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes reni-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes reni-check-draw {
+  from { stroke-dashoffset: 20; opacity: 0; }
+  to   { stroke-dashoffset: 0;  opacity: 1; }
+}
+
+@keyframes reni-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Utility classes ─────────────────────────────────────────────────────── */
+
+.reni-fade-in {
+  animation: reni-fade-in var(--dur-base) var(--ease-reni-out) both;
+}
+
+.reni-slide-up {
+  animation: reni-slide-up var(--dur-slow) var(--ease-reni-out) both;
+}
+
+.reni-page-in {
+  animation: reni-page-in var(--dur-slow) var(--ease-reni-out) both;
+}
+
+.reni-cart-pulse {
+  animation: reni-cart-pulse var(--dur-slow) var(--ease-reni-sharp);
+}
+
+/* Button loading shimmer */
+.reni-btn-loading {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+/* Spinner utility */
+.reni-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: reni-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ── Sonner (toast) brand override ──────────────────────────────────────── */
+
+[data-sonner-toaster] {
+  --width: 340px;
+  font-family: inherit;
+}
+
+[data-sonner-toast] {
+  border-radius: 2px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.35) !important;
+  padding: 14px 16px !important;
+}
+
+[data-sonner-toast][data-type="success"] {
+  background: var(--reni-toast-success-bg) !important;
+  color: var(--reni-toast-success-text) !important;
+  border: 1px solid var(--reni-toast-success-border) !important;
+}
+
+[data-sonner-toast][data-type="error"] {
+  background: var(--reni-toast-error-bg) !important;
+  color: var(--reni-toast-error-text) !important;
+  border: 1px solid var(--reni-toast-error-border) !important;
+}
+
+[data-sonner-toast][data-type="warning"] {
+  background: var(--reni-toast-warning-bg) !important;
+  color: var(--reni-toast-warning-text) !important;
+  border: 1px solid var(--reni-toast-warning-border) !important;
+}
+
+[data-sonner-toast][data-type="info"],
+[data-sonner-toast][data-type="loading"] {
+  background: var(--reni-toast-info-bg) !important;
+  color: var(--reni-toast-info-text) !important;
+  border: 1px solid var(--reni-toast-info-border) !important;
+}
+
+[data-sonner-toast] [data-title] {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px !important;
+}
+
+[data-sonner-toast] [data-description] {
+  font-size: 11px !important;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+[data-sonner-toast] [data-close-button] {
+  opacity: 0.5;
+}
+
+/* ── Confirm dialog overlay ──────────────────────────────────────────────── */
+
+.reni-confirm-overlay {
+  animation: reni-fade-in var(--dur-fast) var(--ease-reni-out) both;
+}
+
+.reni-confirm-panel {
+  animation: reni-slide-up var(--dur-base) var(--ease-reni-out) both;
+}
+
+/* ── Modern Atelier storefront system ──────────────────────────────────────
+   Scoped to customer routes so the protected administration interface retains
+   its existing visual boundary.  These rules favour calm layout, fine rules and
+   intrinsic product imagery over decorative motion. */
+.reni-storefront {
+  --atelier-paper: #F8F9F8;
+  --atelier-white: #FFFFFF;
+  --atelier-ink: #202426;
+  --atelier-muted: #63696B;
+  --atelier-line: #D8DEDE;
+  --atelier-graphite: #1C2225;
+  color: var(--atelier-ink);
+  background: var(--atelier-paper);
+  font-family: "DM Sans", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.reni-storefront .font-display,
+.reni-storefront .reni-price,
+.reni-storefront .reni-stat-number,
+.reni-storefront .luxury-statement,
+.reni-storefront .luxury-statement-light,
+.reni-storefront .luxury-number {
+  font-family: "DM Sans", Arial, sans-serif;
+  font-weight: 400;
+}
+
+.reni-storefront .atelier-serif {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.045em;
+}
+
+.reni-storefront .atelier-canvas { background: var(--atelier-paper); }
+.reni-storefront .container { max-width: 1440px; }
+.reni-storefront .reni-thin-rule,
+.reni-storefront .reni-divider { background: var(--atelier-line); }
+.reni-storefront .reni-section-label,
+.reni-storefront .reni-tag {
+  color: var(--atelier-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+.reni-storefront .reni-packshot-frame { background: #EDF0F3; }
+.reni-storefront .reni-packshot { mix-blend-mode: normal; filter: none; }
+.reni-storefront .btn-reni-dark {
+  background: var(--atelier-graphite);
+  color: #F3F5F2;
+  border: 1px solid var(--atelier-graphite);
+  padding: 0.8rem 1.25rem;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.reni-storefront .btn-reni-dark:hover { background: #354044; }
+.reni-storefront .btn-reni-outline {
+  color: var(--atelier-ink);
+  border-color: var(--atelier-ink);
+  padding: 0.8rem 1.25rem;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.reni-storefront .btn-reni-outline:hover { background: var(--atelier-ink); color: #F3F5F2; }
+
+.atelier-ribbon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 31px;
+  padding: 6px 20px;
+  color: #4A5254;
+  background: var(--atelier-white);
+  border-bottom: 1px solid var(--atelier-line);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.atelier-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  color: #202426;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 31px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  line-height: 0.8;
+}
+.atelier-wordmark small {
+  margin-top: 8px;
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: 6px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
+}
+.atelier-wordmark-light { color: #F3F5F2; }
+
+.atelier-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--atelier-graphite);
+  color: #F3F5F2;
+}
+.atelier-hero-copy {
+  display: flex;
+  min-height: 600px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(36px, 5vw, 66px) clamp(28px, 6vw, 88px) clamp(28px, 4vw, 50px);
+}
+.atelier-kicker {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 20px;
+  color: #C2CBCB;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.atelier-hero-title {
+  max-width: 10ch;
+  margin: clamp(45px, 8vw, 118px) 0 24px;
+  font-size: clamp(48px, 5.8vw, 84px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 0.96;
+}
+.atelier-hero-description {
+  max-width: 31ch;
+  color: #C5CDCE;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.atelier-primary-action,
+.atelier-outline-action,
+.atelier-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.atelier-primary-action {
+  justify-content: space-between;
+  min-height: 45px;
+  margin: 27px 0 34px;
+  padding: 13px 16px;
+  color: #202426;
+  background: #F3F5F2;
+  border: 1px solid #F3F5F2;
+}
+.atelier-primary-action:hover { background: #DCE3E2; border-color: #DCE3E2; }
+.atelier-hero-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: clamp(14px, 2vw, 30px);
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+.atelier-hero-tabs button {
+  min-height: 38px;
+  padding: 6px 0;
+  color: #BCC7C8;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.atelier-hero-tabs button[aria-pressed="true"] { color: #FFF; border-bottom-color: #FFF; }
+.atelier-hero-tabs button:disabled { opacity: 0.55; }
+.atelier-hero-product {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  flex-direction: column;
+  color: #202426;
+  background: #ECEFF2;
+}
+.atelier-hero-image-frame {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  background: #ECEFF2;
+}
+.atelier-hero-image {
+  display: block;
+  width: 100%;
+  height: min(600px, 46vw);
+  object-fit: contain;
+}
+.atelier-hero-image-skeleton { width: 100%; height: 100%; min-height: 400px; background: linear-gradient(105deg, #E5E8E8 20%, #F5F7F7 40%, #E5E8E8 60%); background-size: 200% 100%; animation: reni-shimmer 1.6s linear infinite; }
+.atelier-hero-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 20px;
+  border-top: 1px solid #D4DBDD;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.atelier-hero-caption strong,
+.atelier-hero-caption span { display: block; }
+.atelier-hero-caption strong { font-weight: 600; letter-spacing: 0.07em; }
+.atelier-hero-caption div span { margin-top: 3px; color: var(--atelier-muted); }
+
+.atelier-proof-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 21px clamp(24px, 4vw, 64px);
+  color: var(--atelier-muted);
+  background: var(--atelier-white);
+  border-bottom: 1px solid var(--atelier-line);
+  font-size: 10px;
+}
+.atelier-proof-strip strong,
+.atelier-proof-strip span { display: block; }
+.atelier-proof-strip strong { margin-bottom: 3px; color: var(--atelier-ink); font-weight: 600; }
+
+.atelier-section { padding: clamp(48px, 6vw, 92px) 0; background: var(--atelier-paper); }
+.atelier-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 34px; }
+.atelier-label { margin: 0 0 13px; color: var(--atelier-muted); font-size: 10px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.atelier-section h2,
+.atelier-formula-section h2 { margin: 0; font-size: clamp(34px, 4vw, 55px); font-weight: 400; letter-spacing: -0.055em; line-height: 1.02; }
+.atelier-section-aside { max-width: 250px; color: var(--atelier-muted); font-size: 12px; line-height: 1.75; }
+.atelier-section-aside .atelier-text-link { margin-top: 18px; color: var(--atelier-ink); }
+.atelier-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.atelier-product-card { min-width: 0; }
+.atelier-product-image-link { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; background: #EDF0F3; }
+.atelier-product-image-link img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 8px; transition: transform 240ms ease; }
+.atelier-product-image-link:hover img { transform: scale(1.018); }
+.atelier-product-index { position: absolute; top: 12px; left: 12px; z-index: 1; color: #536063; font-size: 9px; letter-spacing: 0.1em; }
+.atelier-availability { position: absolute; right: 10px; bottom: 10px; padding: 5px 7px; color: #F3F5F2; background: #3B4244; font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; }
+.atelier-product-meta { padding-top: 16px; }
+.atelier-product-meta h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.025em; }
+.atelier-product-meta p { min-height: 32px; margin: 0; color: var(--atelier-muted); font-size: 10px; line-height: 1.5; }
+.atelier-product-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--atelier-line); font-size: 11px; }
+.atelier-text-link { color: inherit; border-bottom: 1px solid currentColor; padding: 0 0 4px; }
+.atelier-text-link:hover { color: var(--atelier-muted); }
+.atelier-product-price-row .atelier-text-link { font-size: 9px; letter-spacing: 0.08em; }
+.atelier-product-skeleton { aspect-ratio: 2 / 3; background: linear-gradient(105deg, #E8ECEC 20%, #F7F8F8 40%, #E8ECEC 60%); background-size: 200% 100%; animation: reni-shimmer 1.6s linear infinite; }
+.atelier-collection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 34px; }
+.atelier-outline-action { min-height: 43px; padding: 12px 15px; color: var(--atelier-ink); border: 1px solid var(--atelier-ink); }
+.atelier-outline-action:hover { color: #F3F5F2; background: var(--atelier-ink); }
+
+.atelier-comparison { background: #FFFFFF; border-top: 1px solid var(--atelier-line); border-bottom: 1px solid var(--atelier-line); }
+.atelier-comparison-scroll { overflow-x: auto; border-top: 1px solid var(--atelier-line); }
+.atelier-comparison-table { width: 100%; min-width: 840px; border-collapse: collapse; text-align: left; }
+.atelier-comparison-table th, .atelier-comparison-table td { padding: 15px 18px; border-bottom: 1px solid var(--atelier-line); vertical-align: top; }
+.atelier-comparison-table thead th { padding-top: 22px; padding-bottom: 22px; font-weight: 400; }
+.atelier-comparison-table thead th:first-child { width: 152px; color: var(--atelier-muted); font-size: 10px; font-weight: 500; letter-spacing: 0.13em; text-transform: uppercase; }
+.atelier-comparison-table thead a { display: flex; flex-direction: column; align-items: flex-start; color: var(--atelier-ink); }
+.atelier-comparison-table thead img { display: block; width: 88px; height: 94px; margin: 0 0 11px; object-fit: contain; background: #EDF0F3; }
+.atelier-comparison-table thead strong { max-width: 15ch; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.35; }
+.atelier-comparison-table thead span { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--atelier-muted); font-size: 9px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.atelier-comparison-table tbody th { width: 152px; color: var(--atelier-muted); font-size: 10px; font-weight: 500; line-height: 1.5; }
+.atelier-comparison-table tbody td { color: var(--atelier-ink); font-size: 11px; line-height: 1.55; }
+.atelier-comparison-table .atelier-comparison-emphasis { font-weight: 600; }
+.atelier-comparison-loading { width: 88px; height: 94px; background: linear-gradient(105deg, #E8ECEC 20%, #F7F8F8 40%, #E8ECEC 60%); background-size: 200% 100%; animation: reni-shimmer 1.6s linear infinite; }
+.atelier-cell-loading { display: block; width: 70%; height: 10px; background: #E8ECEC; }
+.atelier-comparison-note { margin: 15px 0 0; color: var(--atelier-muted); font-size: 10px; line-height: 1.7; }
+
+.atelier-formula-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--atelier-line); border-bottom: 1px solid var(--atelier-line); background: var(--atelier-white); }
+.atelier-formula-copy, .atelier-formula-detail { min-height: 520px; padding: clamp(35px, 5vw, 72px); }
+.atelier-formula-copy { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.atelier-formula-copy > p:not(.atelier-label) { max-width: 32ch; margin: 24px 0; color: var(--atelier-muted); font-size: 12px; line-height: 1.8; }
+.atelier-folio { margin-top: auto; color: #A2A9AA; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(64px, 8vw, 116px); letter-spacing: -0.07em; line-height: 0.75; }
+.atelier-formula-detail { border-left: 1px solid var(--atelier-line); }
+.atelier-formula-detail h2 { font-size: clamp(27px, 2.7vw, 39px); }
+.atelier-formula-detail > p:not(.atelier-label) { max-width: 60ch; margin: 19px 0; color: var(--atelier-muted); font-size: 12px; line-height: 1.8; }
+.atelier-specs { display: flex; flex-wrap: wrap; gap: 28px; margin: 23px 0; }
+.atelier-specs dt { margin-bottom: 4px; color: var(--atelier-muted); font-size: 10px; }
+.atelier-specs dd { margin: 0; font-size: 12px; }
+.atelier-detail-links { display: flex; flex-wrap: wrap; gap: 19px; margin-bottom: 22px; }
+.atelier-formula-detail details { padding: 17px 0; border-top: 1px solid var(--atelier-line); }
+.atelier-formula-detail summary { color: var(--atelier-ink); cursor: pointer; font-size: 12px; font-weight: 500; }
+.atelier-formula-detail details p { max-width: 60ch; margin: 13px 0 0; color: var(--atelier-muted); font-size: 12px; line-height: 1.75; }
+
+.atelier-routine { border-bottom: 1px solid var(--atelier-line); }
+.atelier-routine-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(38px, 7vw, 105px); }
+.atelier-routine-copy { max-width: 31ch; margin: 20px 0 25px; color: var(--atelier-muted); font-size: 12px; line-height: 1.8; }
+.atelier-routine-tabs { display: flex; gap: 25px; margin-bottom: 10px; border-bottom: 1px solid var(--atelier-line); }
+.atelier-routine-tabs button { padding: 12px 0 10px; color: var(--atelier-muted); background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 12px; }
+.atelier-routine-tabs button[aria-pressed="true"] { color: var(--atelier-ink); border-bottom-color: var(--atelier-ink); }
+.atelier-routine-step { display: grid; grid-template-columns: 34px minmax(0, 1fr) 18px; align-items: center; gap: 12px; padding: 15px 0; color: var(--atelier-ink); border-bottom: 1px solid var(--atelier-line); }
+.atelier-routine-step > span { color: var(--atelier-muted); font-size: 10px; }
+.atelier-routine-step strong, .atelier-routine-step small { display: block; }
+.atelier-routine-step strong { font-size: 12px; font-weight: 500; }
+.atelier-routine-step small { margin-top: 3px; color: var(--atelier-muted); font-size: 10px; }
+.atelier-routine-note { margin: 14px 0 0; color: var(--atelier-muted); font-size: 10px; line-height: 1.7; }
+
+/* Customer routes retain their information architecture while adopting the new
+   canvas, neutral packshot fields and restrained square controls. */
+.reni-storefront :is(input, textarea, select) { border-radius: 0 !important; }
+.reni-storefront :is(button, [role="button"], a) { border-radius: 0; }
+.reni-storefront .product-card:hover { transform: none; }
+.reni-storefront [data-sonner-toast] { border-radius: 0 !important; }
+.reni-storefront .bg-\[\#FAFAF8\] { background: var(--atelier-paper); }
+
+@media (max-width: 800px) {
+  .atelier-hero-copy { min-height: 540px; }
+  .atelier-hero-image { height: 510px; }
+  .atelier-section-heading { align-items: start; }
+  .atelier-formula-copy, .atelier-formula-detail { padding: 36px 30px; }
+}
+
+@media (max-width: 640px) {
+  .atelier-ribbon { min-height: 30px; padding-right: 12px; padding-left: 12px; font-size: 8px; letter-spacing: 0.075em; }
+  .atelier-wordmark { font-size: 27px; }
+  .atelier-hero { grid-template-columns: 1fr; }
+  .atelier-hero-copy { min-height: auto; padding: 28px 24px 20px; }
+  .atelier-hero-title { margin: 28px 0 18px; font-size: clamp(47px, 13vw, 58px); }
+  .atelier-primary-action { width: 100%; margin: 22px 0 25px; }
+  .atelier-hero-tabs { gap: 13px; }
+  .atelier-hero-tabs button { font-size: 12px; }
+  .atelier-hero-product { order: 2; }
+  /* Intentionally intrinsic: this protects short embedded mobile previews from
+     clipped pump nozzles or text layered across the package label. */
+  .atelier-hero-image-frame { display: block; }
+  .atelier-hero-image { width: 100%; height: auto; min-height: 0; object-fit: contain; }
+  .atelier-hero-caption { padding: 13px 20px; }
+  .atelier-proof-strip { grid-template-columns: 1fr 1fr; gap: 16px; padding: 17px 20px; font-size: 9px; }
+  .atelier-proof-strip > div:last-child { display: none; }
+  .atelier-section { padding: 40px 0; }
+  .atelier-section-heading { display: block; margin-bottom: 27px; }
+  .atelier-section h2, .atelier-formula-section h2 { font-size: 35px; }
+  .atelier-section-aside { margin-top: 16px; }
+  .atelier-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 13px; }
+  .atelier-product-meta { padding-top: 13px; }
+  .atelier-product-meta h3 { font-size: 11px; }
+  .atelier-product-price-row { display: block; }
+  .atelier-product-price-row .atelier-text-link { display: inline-flex; margin-top: 8px; }
+  .atelier-collection-actions { align-items: flex-start; flex-direction: column; gap: 17px; margin-top: 30px; }
+  .atelier-comparison-table th, .atelier-comparison-table td { padding: 13px 15px; }
+  .atelier-formula-section { grid-template-columns: 1fr; }
+  .atelier-formula-copy, .atelier-formula-detail { min-height: auto; padding: 35px 24px; }
+  .atelier-formula-detail { border-top: 1px solid var(--atelier-line); border-left: 0; }
+  .atelier-folio { margin-top: 36px; }
+  .atelier-routine-grid { grid-template-columns: 1fr; gap: 32px; }
+}
+
+.atelier-footer { color: #EFF1EE; background: #1C2225; }
+.atelier-footer-top { display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 68px); padding: clamp(48px, 6vw, 82px) 0 45px; }
+.atelier-footer .atelier-wordmark { margin-bottom: 22px; }
+.atelier-footer-intro { max-width: 29ch; margin: 0; color: #BFC9CA; font-size: 12px; line-height: 1.8; }
+.atelier-social-links { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 21px; }
+.atelier-social-links a { color: #BFC9CA; font-size: 10px; letter-spacing: 0.08em; }
+.atelier-social-links a:hover { color: #FFF; }
+.atelier-footer .atelier-label { color: #BFC9CA; }
+.atelier-footer nav ul { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 10px; list-style: none; }
+.atelier-footer nav a { color: #DCE2E0; font-size: 11px; }
+.atelier-footer nav a:hover { color: #FFF; }
+.atelier-footer-newsletter > p:not(.atelier-label):not(.atelier-newsletter-confirmation) { max-width: 29ch; margin: 0 0 16px; color: #BFC9CA; font-size: 11px; line-height: 1.75; }
+.atelier-footer-email-row { display: flex; border: 1px solid rgba(239, 241, 238, 0.28); }
+.atelier-footer-email-row input { min-width: 0; flex: 1; padding: 12px; color: #FFF; background: transparent; border: 0; font-size: 12px; outline: 0; }
+.atelier-footer-email-row input::placeholder { color: #BFC9CA; }
+.atelier-footer-email-row button { display: grid; width: 43px; place-items: center; color: #1C2225; background: #EFF1EE; border: 0; }
+.atelier-footer-email-row button:disabled { cursor: wait; opacity: 0.65; }
+.atelier-newsletter-confirmation { color: #FFF; font-size: 12px; }
+.atelier-footer-support { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 23px; }
+.atelier-footer-support a { color: #BFC9CA !important; font-size: 10px !important; }
+.atelier-footer-bottom { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 19px 0; border-top: 1px solid rgba(239, 241, 238, 0.17); }
+.atelier-footer-bottom p, .atelier-footer-bottom a, .atelier-footer-bottom button { margin: 0; color: #BFC9CA; font-size: 9px; line-height: 1.5; }
+.atelier-footer-bottom div { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; }
+.atelier-footer-bottom button { padding: 0; background: transparent; border: 0; }
+.atelier-footer-bottom > p:last-child { text-align: right; }
+
+/* Shared secondary customer pages. The existing functional markup remains in
+   place; these small route hooks remove the old oversized fixed-header gap and
+   align product, cart, account, comparison and information pages with Atelier. */
+.reni-storefront :is(.atelier-shop-page, .atelier-product-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) .pt-28,
+.reni-storefront :is(.atelier-shop-page, .atelier-product-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) .pt-36 { padding-top: 48px !important; }
+.reni-storefront .atelier-information-page { padding-top: 54px; padding-bottom: 80px; }
+.reni-storefront .atelier-information-page h1 { color: var(--atelier-ink); font-size: clamp(38px, 4.5vw, 55px); font-weight: 400; letter-spacing: -0.055em; }
+.reni-storefront .atelier-information-page h2 { margin-top: 32px; color: var(--atelier-ink); font-size: 18px; font-weight: 500; }
+.reni-storefront .atelier-information-page p { color: var(--atelier-muted); font-size: 14px; line-height: 1.8; }
+.reni-storefront .atelier-product-page :is(h1, h2, h3),
+.reni-storefront .atelier-shop-page :is(h1, h2, h3),
+.reni-storefront .atelier-cart-page :is(h1, h2, h3),
+.reni-storefront .atelier-bundle-page :is(h1, h2, h3),
+.reni-storefront .atelier-account-page :is(h1, h2, h3),
+.reni-storefront .atelier-compare-page :is(h1, h2, h3) { font-family: "DM Sans", Arial, sans-serif !important; }
+.reni-storefront .atelier-product-page .reni-packshot-frame { background: #EDF0F3 !important; border-color: var(--atelier-line) !important; }
+.reni-storefront .atelier-product-page :is(section[style], div[style*="background: #FFFFFF"], div[style*="background: \"#FFFFFF\""]) { border-color: var(--atelier-line); }
+.reni-storefront .atelier-shop-page .reni-thin-rule { background: var(--atelier-line); }
+.reni-storefront .atelier-shop-page .group > a > div { background: #EDF0F3 !important; }
+.reni-storefront .atelier-cart-page :is(.rounded-full, .rounded-md) { border-radius: 0; }
+.reni-storefront #cart-drawer { background: #F8F9F8; }
+.reni-storefront #cart-drawer [data-slot="sheet-footer"] { background: #EEF1F1; }
+.reni-storefront #cart-drawer img { background: #EDF0F3; }
+.reni-storefront .atelier-compare-main { padding-top: 52px; padding-bottom: 82px; }
+.reni-storefront .atelier-compare-page table { border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-compare-page th,
+.reni-storefront .atelier-compare-page td { border-color: var(--atelier-line) !important; }
+.reni-storefront .atelier-compare-page img { background: #EDF0F3 !important; }
+.reni-storefront .atelier-account-page > div[style*="background"] { background: var(--atelier-graphite) !important; }
+.reni-storefront .atelier-account-page input { border-color: var(--atelier-line) !important; border-radius: 0 !important; }
+
+@media (max-width: 840px) {
+  .atelier-footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .atelier-footer-bottom { grid-template-columns: 1fr; text-align: center; }
+  .atelier-footer-bottom > p:last-child { text-align: center; }
+}
+@media (max-width: 560px) {
+  .atelier-footer-top { grid-template-columns: 1fr; gap: 35px; padding: 45px 0 34px; }
+}
+
+/* Published Content Workspace surfaces: public output is server-sanitised before storage. */
+.reni-storefront .published-content-surface { max-width: 820px; margin: 0 auto; color: #222830; }
+.reni-storefront .published-content-surface h2 { margin: 0 0 14px; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 400; line-height: 1.04; }
+.reni-storefront .published-content-eyebrow { margin: 0 0 8px; color: #596e9f; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.reni-storefront .published-content-supporting { max-width: 640px; color: #5a6472; font-size: 16px; line-height: 1.7; }
+.reni-storefront .published-content-body,.reni-storefront .published-content-section { color: #35404f; font-size: 15px; line-height: 1.75; }
+.reni-storefront .published-content-body h1,.reni-storefront .published-content-body h2,.reni-storefront .published-content-body h3,.reni-storefront .published-content-section h3 { margin: 26px 0 10px; color: #202832; font-family: "Instrument Serif", Georgia, serif; font-size: 25px; font-weight: 400; }
+.reni-storefront .published-content-body p,.reni-storefront .published-content-section p { margin: 0 0 14px; }.reni-storefront .published-content-body ul,.reni-storefront .published-content-body ol { margin: 0 0 16px; padding-left: 22px; }
+.reni-storefront .published-content-body blockquote { margin: 20px 0; padding: 4px 18px; border-left: 2px solid #5b73ad; color: #485872; font-family: "Instrument Serif", Georgia, serif; font-size: 20px; }
+.reni-storefront .published-content-body img,.reni-storefront .published-content-section img,.reni-storefront .published-content-visual { display: block; max-width: 100%; height: auto; margin: 22px 0; }.reni-storefront .published-content-visual { width: 100%; max-height: 520px; object-fit: cover; }
+.reni-storefront .published-content-body table { width: 100%; margin: 18px 0; border-collapse: collapse; font-size: 13px; }.reni-storefront .published-content-body th,.reni-storefront .published-content-body td { padding: 10px; border: 1px solid #dbe0e7; text-align: left; }
+.reni-storefront .published-content-evidence { padding: 10px 12px; border-left: 2px solid #8ea5d2; background: #f4f7fc; color: #566986; font-size: 12px; }.reni-storefront .published-content-cta { display: inline-flex; margin-top: 12px; padding: 11px 16px; background: #222830; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }.reni-storefront .published-content-cta:hover { background: #3b4757; }
+.reni-storefront .published-content-sources { margin-top: 20px; color: #667385; font-size: 12px; }.reni-storefront .published-content-sources summary { cursor: pointer; font-weight: 650; }.reni-storefront .published-content-sources ul { margin: 10px 0 0; padding-left: 18px; }
+
+.reni-storefront .atelier-managed-slot { color: inherit; font: inherit; }.reni-storefront .atelier-managed-slot p { margin: 0 0 14px; }.reni-storefront .atelier-managed-slot h1,.reni-storefront .atelier-managed-slot h2,.reni-storefront .atelier-managed-slot h3 { margin: 0 0 12px; font: inherit; font-weight: 500; }.reni-storefront .managed-product-description p { margin: 0 0 12px; }.reni-storefront .managed-product-description ul,.reni-storefront .managed-product-description ol { margin: 0 0 14px; padding-left: 20px; }.reni-storefront .managed-product-description h1,.reni-storefront .managed-product-description h2,.reni-storefront .managed-product-description h3 { margin: 0 0 10px; color: #1a1a18; font-size: 1.12em; font-weight: 500; }
+
+
+/* ── Customer consistency pass: cohesive Modern Atelier shell ───────────────
+   These scoped rules deliberately leave the admin workspace untouched. */
+.reni-storefront {
+  --atelier-paper: #F8F9F8;
+  --atelier-white: #FFFFFF;
+  --atelier-ink: #202426;
+  --atelier-muted: #4D5B5E;
+  --atelier-line: #D4DCDD;
+  --atelier-graphite: #1C2225;
+  --atelier-field: #EEF1F1;
+  --atelier-success: #3F6B5B;
+  --atelier-error: #A33A32;
+  --reni-olive: #596B70;
+  --reni-olive-light: #74878B;
+  --accent: #596B70;
+  --accent-foreground: #F8F9F8;
+  --font-sans: "DM Sans", Arial, sans-serif;
+}
+.reni-storefront .font-display {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-style: normal;
+}
+/* Legacy inline opacity colours were below readable contrast on the porcelain canvas.
+   This remains customer-scoped, retaining semantic success/error treatments and every
+   protected administration view. */
+.reni-storefront :is(
+  [style*="rgba(45,44,44,0.3)"], [style*="rgba(45,44,44,0.4)"],
+  [style*="rgba(45,44,44,0.5)"], [style*="rgba(45,44,44,0.55)"],
+  [style*="rgba(45,44,44,0.6)"], [style*="rgba(26,26,24,0.3)"],
+  [style*="rgba(26,26,24,0.4)"], [style*="rgba(26,26,24,0.5)"],
+  [style*="rgba(26,26,24,0.55)"], [style*="rgba(26,26,24,0.6)"],
+  [style*="rgba(45, 44, 44, 0.3)"], [style*="rgba(45, 44, 44, 0.4)"],
+  [style*="rgba(45, 44, 44, 0.5)"], [style*="rgba(45, 44, 44, 0.55)"],
+  [style*="rgba(45, 44, 44, 0.6)"], [style*="rgba(26, 26, 24, 0.3)"],
+  [style*="rgba(26, 26, 24, 0.4)"], [style*="rgba(26, 26, 24, 0.5)"],
+  [style*="rgba(26, 26, 24, 0.55)"], [style*="rgba(26, 26, 24, 0.6)"]
+) { color: var(--atelier-muted) !important; }
+.reni-storefront :is(input, select, textarea)::placeholder { color: #596367; opacity: 1; }
+/* Covers the remaining variants emitted by legacy inline styles, including
+   fractional opacities such as .45, .48 and .65. These are foreground inks,
+   not success/error status colours. */
+.reni-storefront :is(
+  [style*="rgba(26, 26, 24, 0."], [style*="rgba(26,26,24,0."],
+  [style*="rgba(45, 44, 44, 0."], [style*="rgba(45,44,44,0."]
+) { color: var(--atelier-muted) !important; }
+.reni-storefront :is([style*="rgba(201, 169, 110"], [style*="rgba(201,169,110"]) { color: #40565A !important; }
+/* Retire the previous olive-only decorative ink while retaining semantic states
+   which use the explicit atelier success token instead. */
+.reni-storefront [style*="rgb(107, 122, 62)"] { color: #40565A !important; }
+.reni-storefront .atelier-brand-wordmark,
+.reni-storefront .atelier-footer-logo {
+  display: inline-flex;
+  line-height: 0;
+}
+.reni-storefront .atelier-brand-wordmark img { max-height: 28px; }
+.reni-storefront .atelier-footer-logo img { max-height: 38px; }
+.reni-storefront .atelier-footer-logo:focus-visible { outline-color: #F3F5F2; }
+.reni-storefront .atelier-footer .atelier-footer-logo { margin-bottom: 24px; }
+.reni-storefront .atelier-footer { background: var(--atelier-graphite); }
+.reni-storefront .atelier-footer :is(input, button, a):focus-visible { outline-color: #F3F5F2; }
+.reni-storefront .atelier-footer .atelier-footer-email-row input::placeholder { color: #BFC9CA !important; opacity: 1; }
+/* PDPs retain the footer inside their light-field input scope. Keep only that
+   input's placeholder on a readable light-surface token; dark-footer routes
+   retain the #BFC9CA placeholder above. */
+.reni-storefront .atelier-product-page .atelier-footer .atelier-footer-email-row input::placeholder { color: #4D5B5E !important; }
+
+/* Portal-mounted customer feedback cannot inherit the storefront wrapper. */
+[data-customer-overlay] {
+  --atelier-paper: #F8F9F8;
+  --atelier-white: #FFFFFF;
+  --atelier-ink: #202426;
+  --atelier-muted: #4D5B5E;
+  --atelier-line: #D4DCDD;
+  --atelier-graphite: #1C2225;
+  --atelier-field: #EEF1F1;
+  --atelier-success: #3F6B5B;
+  --atelier-error: #A33A32;
+  --reni-olive: #596B70;
+  --reni-olive-light: #74878B;
+  --font-sans: "DM Sans", Arial, sans-serif;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+[data-customer-overlay] :is(h1, h2, h3, h4, [data-slot="sheet-title"], .font-display) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-style: normal;
+}
+[data-customer-overlay] :is(input, select, textarea, button, a, p, span, label) { font-family: "DM Sans", Arial, sans-serif; }
+[data-customer-overlay] :is(input, select, textarea, button, a):focus-visible {
+  outline: 2px solid #596B70;
+  outline-offset: 3px;
+}
+
+/* System feedback is consistent regardless of the originating customer route. */
+.customer-toast-root [data-sonner-toast] {
+  min-width: min(340px, calc(100vw - 32px));
+  color: #F8FAFA !important;
+  background: #20272A !important;
+  border: 1px solid #465052 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 16px 38px rgba(20, 27, 29, 0.18) !important;
+}
+.customer-toast-root [data-sonner-toast][data-type="success"] { border-color: #6F9385 !important; }
+.customer-toast-root [data-sonner-toast][data-type="error"] { border-color: #D08A83 !important; }
+.customer-toast-root [data-sonner-toast][data-type="warning"] { border-color: #B99B56 !important; }
+.customer-toast-root [data-sonner-toast] [data-description] { color: #D5DEDE !important; opacity: 1; }
+.customer-toast-root [data-sonner-toast] [data-close-button] { opacity: .85; }
+
+/* Reuse the calm product canvas and square field language on secondary routes. */
+.reni-storefront :is(.atelier-product-page, .atelier-shop-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) {
+  background: var(--atelier-paper) !important;
+}
+.reni-storefront .reni-packshot-frame { background: #EDF0F3; border-color: var(--atelier-line); }
+.reni-storefront .reni-packshot { mix-blend-mode: normal; filter: none; }
+.reni-storefront :is(.atelier-product-page, .atelier-shop-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) :is(input, select, textarea) {
+  background: #FFFFFF;
+  border-color: var(--atelier-line) !important;
+  color: var(--atelier-ink) !important;
+}
+.reni-storefront :is(.atelier-product-page, .atelier-shop-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) :is(input, select, textarea)::placeholder {
+  color: #6B7578;
+  opacity: 1;
+}
+.reni-storefront :is(.atelier-product-page, .atelier-shop-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) :is(button, [role="button"]) {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+.reni-storefront :is(.atelier-product-page, .atelier-shop-page, .atelier-cart-page, .atelier-bundle-page, .atelier-account-page) button:disabled {
+  opacity: .56;
+}
+.reni-storefront .atelier-account-page .rounded-lg { border-radius: 0 !important; }
+.reni-storefront .atelier-account-page [role="alert"] { color: var(--atelier-error) !important; }
+.reni-storefront .atelier-account-page [role="status"] { color: var(--atelier-success) !important; }
+
+/* Cart drawer: preserve all cart behaviour while matching the shared shell. */
+#cart-drawer[data-customer-overlay="cart"] { color: var(--atelier-ink); background: var(--atelier-paper) !important; }
+#cart-drawer[data-customer-overlay="cart"] [data-slot="sheet-header"] { background: #FFFFFF; border-color: var(--atelier-line) !important; }
+#cart-drawer[data-customer-overlay="cart"] [data-slot="sheet-footer"] { background: var(--atelier-field) !important; border-color: var(--atelier-line) !important; }
+#cart-drawer[data-customer-overlay="cart"] :is(a, button):focus-visible { outline-color: var(--atelier-ink); }
+#cart-drawer[data-customer-overlay="cart"] img { background: #EDF0F3; }
+
+/* Search uses the same restrained surface as the catalogue rather than a second visual system. */
+[data-customer-overlay="search"] > div { background: rgba(248,249,248,.985) !important; }
+[data-customer-overlay="search"] input {
+  color: var(--atelier-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+[data-customer-overlay="search"] input::placeholder { color: var(--atelier-muted); }
+[data-customer-overlay="search"] :is(.font-display, h1, h2, h3) { font-family: "DM Sans", Arial, sans-serif !important; }
+[data-customer-overlay="consent"] :is(p, a, button) { color: #D7E0DF !important; }
+[data-customer-overlay="consent"] button[style*="background"] { color: #F8F9F8 !important; }
+[data-customer-overlay="confirmation"] :is(p, button) { font-family: "DM Sans", Arial, sans-serif !important; }
+
+/* Customer confirmation panels, cookie controls and loading states retain readable neutral contrast. */
+.reni-storefront .reni-confirm-panel { border-radius: 0 !important; background: #FFFFFF !important; border-color: var(--atelier-line) !important; }
+.reni-storefront .reni-confirm-panel :is(h1, h2, h3, p) { color: var(--atelier-ink) !important; }
+.reni-storefront .reni-confirm-panel button:not([data-variant="destructive"]) { border-radius: 0 !important; }
+.reni-storefront [role="status"] { scroll-margin-top: 100px; }
+
+@media (max-width: 640px) {
+  .reni-storefront .atelier-brand-wordmark img { max-height: 23px; }
+  .reni-storefront .atelier-footer-logo img { max-height: 31px; }
+  #cart-drawer[data-customer-overlay="cart"] { padding-bottom: env(safe-area-inset-bottom); }
+  .customer-toast-root[data-sonner-toaster] { left: 16px !important; right: 16px !important; width: auto !important; }
+}
+
+/* Mobile navigation is fixed at the viewport edge. Keep the floating recovery
+   action wholly above it, including devices with a bottom safe-area inset. */
+@media (max-width: 767px) {
+  .reni-back-to-top { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ── Completion pass: remaining customer routes and CMS prose ──────────────── */
+.reni-storefront .atelier-policy-page :is(h1, h2, h3),
+.reni-storefront .atelier-policy-prose :is(h1, h2, h3) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  color: var(--atelier-ink) !important;
+  letter-spacing: -0.035em;
+}
+.reni-storefront .atelier-policy-prose .published-content-body,
+.reni-storefront .atelier-policy-prose .published-content-section {
+  color: var(--atelier-muted);
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+/* About: the campaign image is an explicit, contained registry asset rather than
+   a legacy CSS cover background. */
+.reni-storefront .atelier-about-page { color: var(--atelier-ink); }
+.reni-storefront .atelier-about-hero { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); min-height: min(680px, calc(100vh - 94px)); background: var(--atelier-graphite); }
+.reni-storefront .atelier-about-hero-copy { align-self: center; max-width: 610px; padding: clamp(66px, 9vw, 144px) clamp(24px, 7vw, 112px); color: #F4F6F4; }
+.reni-storefront .atelier-about-hero-copy .atelier-label { color: #C7D0D0; }
+.reni-storefront .atelier-about-hero h1 { margin: 26px 0 20px; color: #FFFFFF; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(42px, 5vw, 76px); font-weight: 400; line-height: .99; letter-spacing: -.06em; }
+.reni-storefront .atelier-about-hero-copy > p:not(.atelier-label) { max-width: 48ch; margin: 0; color: #D8E0DE; font-size: 15px; line-height: 1.8; }
+.reni-storefront .atelier-about-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 36px; }
+.reni-storefront .atelier-about-hero-media { display: grid; place-items: center; min-height: 100%; margin: 0; padding: clamp(36px, 5vw, 80px); background: #EEF1F1; overflow: hidden; }
+.reni-storefront .atelier-about-hero-media img { display: block; width: min(100%, 760px); max-height: 610px; object-fit: contain; }
+.reni-storefront .atelier-about-hero-media figcaption { align-self: end; width: 100%; margin-top: 14px; color: #536164; font-size: 10px; letter-spacing: .1em; text-align: right; text-transform: uppercase; }
+.reni-storefront .atelier-about-introduction { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 9vw, 160px); max-width: 1260px; margin: 0 auto; padding: clamp(72px, 10vw, 150px) 32px; }
+.reni-storefront .atelier-about-introduction h2,.reni-storefront .atelier-about-section-heading h2,.reni-storefront .atelier-about-aims h2 { margin: 16px 0 0; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(36px, 4.5vw, 64px); font-weight: 400; line-height: 1.02; letter-spacing: -.055em; }
+.reni-storefront .atelier-about-prose { max-width: 650px; }
+.reni-storefront .atelier-about-prose p { margin: 0 0 19px; color: var(--atelier-muted); font-size: 16px; line-height: 1.82; }
+.reni-storefront .atelier-about-packaging { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(34px, 8vw, 130px); padding: clamp(64px, 8vw, 120px) max(32px, calc((100% - 1260px)/2)); background: #FFFFFF; border-top: 1px solid var(--atelier-line); border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-about-packaging-copy h2 { margin: 16px 0; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(33px, 4vw, 58px); font-weight: 400; line-height: 1.03; letter-spacing: -.055em; }
+.reni-storefront .atelier-about-packaging-copy p:not(.atelier-label) { max-width: 39ch; margin: 0 0 24px; color: var(--atelier-muted); font-size: 14px; line-height: 1.8; }
+.reni-storefront .atelier-about-packaging-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--atelier-line); background: #EEF1F1; }
+.reni-storefront .atelier-about-packshot { display: grid; place-items: center; min-height: 250px; padding: 20px 12px 12px; border-right: 1px solid var(--atelier-line); background: #F7F9F9; }
+.reni-storefront .atelier-about-packshot:last-child { border-right: 0; }
+.reni-storefront .atelier-about-packshot img { width: 100%; height: 190px; object-fit: contain; mix-blend-mode: multiply; }
+.reni-storefront .atelier-about-packshot span { color: #556367; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.reni-storefront .atelier-about-values { max-width: 1260px; margin: 0 auto; padding: clamp(75px, 9vw, 140px) 32px; }
+.reni-storefront .atelier-about-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 52px; }
+.reni-storefront .atelier-about-section-heading h2 { max-width: 620px; }
+.reni-storefront .atelier-about-values-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-about-values-grid article { min-height: 250px; padding: 24px 22px 20px 0; border-right: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-about-values-grid article + article { padding-left: 22px; }
+.reni-storefront .atelier-about-values-grid article:last-child { border-right: 0; }
+.reni-storefront .atelier-about-values-grid span,.reni-storefront .atelier-about-aim-list > article > span { display: block; color: #596B70; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.reni-storefront .atelier-about-values-grid h3 { margin: 46px 0 12px; font-family: "DM Sans", Arial, sans-serif; font-size: 16px; font-weight: 500; letter-spacing: -.025em; }
+.reni-storefront .atelier-about-values-grid p { margin: 0; color: var(--atelier-muted); font-size: 13px; line-height: 1.75; }
+.reni-storefront .atelier-about-aims { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(40px, 9vw, 150px); padding: clamp(72px, 9vw, 140px) max(32px, calc((100% - 1260px)/2)); background: #EEF1F1; }
+.reni-storefront .atelier-about-aims-intro > p:not(.atelier-label) { max-width: 39ch; margin: 20px 0 0; color: var(--atelier-muted); font-size: 14px; line-height: 1.8; }
+.reni-storefront .atelier-about-aim-list { border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-about-aim-list article { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-about-aim-list h3 { margin: 0 0 8px; font-family: "DM Sans", Arial, sans-serif; font-size: 16px; font-weight: 500; }
+.reni-storefront .atelier-about-aim-list p { margin: 0; color: var(--atelier-muted); font-size: 13px; line-height: 1.75; }
+.reni-storefront .atelier-about-cta { padding: clamp(78px, 10vw, 145px) 32px; text-align: center; background: var(--atelier-graphite); color: #FFFFFF; }
+.reni-storefront .atelier-about-cta h2 { margin: 14px 0; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(38px, 5vw, 66px); font-weight: 400; letter-spacing: -.06em; }
+.reni-storefront .atelier-about-cta > p:not(.atelier-label) { max-width: 52ch; margin: 0 auto 28px; color: #CBD4D3; font-size: 14px; line-height: 1.75; }
+.reni-storefront .atelier-about-cta > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+/* Bundle: actual bundle pricing and cart behaviour remain unchanged. */
+.reni-storefront .atelier-bundle-page { color: var(--atelier-ink); }
+.reni-storefront .atelier-bundle-hero { padding: clamp(78px, 11vw, 155px) 0 clamp(54px, 7vw, 96px); background: var(--atelier-graphite); color: #FFFFFF; }
+.reni-storefront .atelier-bundle-hero .container { max-width: 1000px; }
+.reni-storefront .atelier-bundle-hero .atelier-label { color: #C8D2D2; }
+.reni-storefront .atelier-bundle-hero h1 { max-width: 760px; margin: 18px 0; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(42px, 6vw, 78px); font-weight: 400; line-height: .98; letter-spacing: -.065em; }
+.reni-storefront .atelier-bundle-hero p:not(.atelier-label) { max-width: 58ch; margin: 0; color: #CBD4D3; font-size: 15px; line-height: 1.75; }
+.reni-storefront .atelier-bundle-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .43fr); align-items: start; gap: clamp(38px, 7vw, 100px); padding-top: clamp(50px, 7vw, 92px); padding-bottom: clamp(74px, 9vw, 128px); }
+.reni-storefront .atelier-bundle-section-heading { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.reni-storefront .atelier-bundle-section-heading > p:last-child { color: var(--atelier-muted); font-size: 11px; }
+.reni-storefront .atelier-bundle-product-list { border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-product-row { display: grid; grid-template-columns: 34px 112px minmax(0, 1fr) auto; align-items: center; gap: 20px; min-height: 150px; border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-step { align-self: start; margin-top: 24px; color: #596B70; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.reni-storefront .atelier-bundle-product-image { display: grid; height: 116px; place-items: center; background: #EEF1F1; }
+.reni-storefront .atelier-bundle-product-image img { width: 100%; height: 100%; object-fit: contain; padding: 9px; }
+.reni-storefront .atelier-bundle-product-copy p { margin: 0 0 5px; color: #596B70; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.reni-storefront .atelier-bundle-product-copy h2 { margin: 0 0 7px; font-family: "DM Sans", Arial, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: -.02em; }
+.reni-storefront .atelier-bundle-product-copy span { color: var(--atelier-muted); font-size: 12px; line-height: 1.5; }
+.reni-storefront .atelier-bundle-product-price { display: flex; min-width: 90px; flex-direction: column; align-items: end; gap: 8px; }
+.reni-storefront .atelier-bundle-product-price strong { font-size: 13px; font-weight: 600; }
+.reni-storefront .atelier-bundle-product-price a,.reni-storefront .atelier-text-link { display: inline-flex; align-items: center; gap: 7px; color: var(--atelier-ink); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.reni-storefront .atelier-bundle-routine { margin-top: 52px; padding-top: 26px; border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-routine > div { display: grid; grid-template-columns: 1fr 1fr; margin-top: 19px; border: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-routine article { padding: 22px; background: #FFFFFF; }
+.reni-storefront .atelier-bundle-routine article + article { border-left: 1px solid var(--atelier-line); background: #EEF1F1; }
+.reni-storefront .atelier-bundle-routine h2 { margin: 0 0 12px; font-family: "DM Sans", Arial, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.reni-storefront .atelier-bundle-routine ol { margin: 0; padding-left: 18px; color: var(--atelier-muted); font-size: 12px; line-height: 1.95; }
+.reni-storefront .atelier-bundle-purchase { position: sticky; top: 104px; padding: 28px; background: #FFFFFF; border: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-purchase h2 { margin: 13px 0 24px; font-family: "DM Sans", Arial, sans-serif; font-size: 27px; font-weight: 400; letter-spacing: -.045em; }
+.reni-storefront .atelier-bundle-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 9px; padding-bottom: 20px; border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-bundle-price strong { font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
+.reni-storefront .atelier-bundle-price p { margin: 0; color: var(--atelier-muted); font-size: 11px; }
+.reni-storefront .atelier-bundle-price span { color: #3F6B5B; font-size: 11px; font-weight: 700; }
+.reni-storefront .atelier-bundle-purchase ul { display: grid; gap: 10px; margin: 22px 0; padding: 0; list-style: none; }
+.reni-storefront .atelier-bundle-purchase li { display: flex; gap: 9px; align-items: flex-start; color: var(--atelier-muted); font-size: 12px; line-height: 1.5; }
+.reni-storefront .atelier-bundle-purchase li svg { flex: 0 0 auto; margin-top: 2px; color: #3F6B5B; }
+.reni-storefront .atelier-bundle-primary,.reni-storefront .atelier-bundle-buy-now { display: inline-flex; width: 100%; justify-content: center; align-items: center; gap: 8px; min-height: 47px; border: 1px solid var(--atelier-graphite); font-family: "DM Sans", Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.reni-storefront .atelier-bundle-primary { color: #FFFFFF; background: var(--atelier-graphite); }
+.reni-storefront .atelier-bundle-buy-now { margin-top: 9px; color: var(--atelier-ink); background: #FFFFFF; }
+.reni-storefront .atelier-bundle-support { margin: 17px 0 0; color: var(--atelier-muted); font-size: 10px; line-height: 1.7; }
+.reni-storefront .atelier-bundle-skeleton,.reni-storefront .atelier-bundle-price-loading { min-height: 148px; background: linear-gradient(90deg, #EEF1F1 25%, #F8F9F8 50%, #EEF1F1 75%); background-size: 200% 100%; animation: atelier-shimmer 1.2s infinite; }
+.reni-storefront .atelier-bundle-price-loading { min-height: 48px; margin: 16px 0; }
+.reni-storefront .atelier-bundle-cta { padding: 80px 0; background: #EEF1F1; text-align: center; }
+.reni-storefront .atelier-bundle-cta h2 { margin: 13px 0 23px; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(32px, 4vw, 54px); font-weight: 400; letter-spacing: -.055em; }
+
+/* Product evidence defaults: old images remain private/unrendered unless an owner
+   publishes a reviewed record with a visible scope label. */
+.reni-storefront .atelier-product-best-for { color: var(--atelier-ink); }
+.reni-storefront .atelier-product-best-for > span:last-child { color: var(--atelier-muted) !important; }
+.reni-storefront .atelier-product-page [data-journey="managed-evidence"] { padding: 16px; background: #FFFFFF; border: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-product-page [data-journey="managed-evidence"] + [data-journey="managed-evidence"] { margin-top: 18px; }
+.reni-storefront .atelier-sticky-cart { color: #FFFFFF; background: var(--atelier-graphite); border-top: 1px solid #475355; }
+.reni-storefront .atelier-sticky-cart-image { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; background: #EEF1F1; }
+.reni-storefront .atelier-sticky-cart-image img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.reni-storefront .atelier-sticky-cart strong { display: block; overflow: hidden; color: #FFFFFF; font-size: 11px; font-weight: 600; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.reni-storefront .atelier-sticky-cart span { display: block; margin-top: 3px; color: #CBD4D3; font-size: 10px; }
+.reni-storefront .atelier-sticky-cart-rule { width: 1px; height: 30px; background: #526062; }
+.reni-storefront .atelier-sticky-cart-price { text-align: right; }
+.reni-storefront .atelier-sticky-cart-price strong { font-size: 13px; }
+.reni-storefront .atelier-sticky-cart button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; color: var(--atelier-ink); background: #FFFFFF; border: 1px solid #FFFFFF; font-family: "DM Sans", Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.reni-storefront .atelier-sticky-cart button:focus-visible,.reni-storefront .atelier-quiz-option:focus-visible { outline: 2px solid #596B70; outline-offset: 3px; }
+
+/* Quiz and Journal retain their underlying routing/data while using the neutral system. */
+.reni-storefront .atelier-quiz-option-index { color: currentColor; font-family: "DM Sans", Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.reni-storefront .atelier-journal-page,.reni-storefront .atelier-journal-article-page { color: var(--atelier-ink); }
+.reni-storefront .atelier-journal-card-media img { mix-blend-mode: multiply; }
+.reni-storefront .atelier-journal-article-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 570px; background: var(--atelier-graphite); }
+.reni-storefront .atelier-journal-article-copy { align-self: center; max-width: 680px; padding: clamp(64px, 9vw, 138px) clamp(28px, 8vw, 130px); color: #FFFFFF; }
+.reni-storefront .atelier-journal-back { display: inline-flex; align-items: center; gap: 7px; color: #D5DEDC; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.reni-storefront .atelier-journal-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 38px; color: #CBD4D3; font-size: 10px; letter-spacing: .06em; }
+.reni-storefront .atelier-journal-meta > span:first-child,.reni-storefront .atelier-journal-more-link > span { display: inline-flex; width: fit-content; padding: 4px 7px; color: #FFFFFF; font-size: 8px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.reni-storefront .atelier-journal-article-copy h1 { margin: 19px 0; font-family: "DM Sans", Arial, sans-serif; font-size: clamp(38px, 5vw, 68px); font-weight: 400; line-height: 1; letter-spacing: -.06em; }
+.reni-storefront .atelier-journal-article-copy > p { max-width: 50ch; margin: 0; color: #D6DFDE; font-size: 14px; line-height: 1.8; }
+.reni-storefront .atelier-journal-article-media { display: grid; place-items: center; margin: 0; padding: clamp(42px, 6vw, 90px); background: #EEF1F1; overflow: hidden; }
+.reni-storefront .atelier-journal-article-media img { display: block; width: min(100%, 620px); max-height: 470px; object-fit: contain; mix-blend-mode: multiply; }
+.reni-storefront .atelier-journal-article-media figcaption { align-self: end; width: 100%; margin-top: 14px; color: #536164; font-size: 9px; letter-spacing: .12em; text-align: right; text-transform: uppercase; }
+.reni-storefront .atelier-journal-article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .34fr); gap: clamp(42px, 9vw, 150px); max-width: 1160px; padding-top: clamp(60px, 8vw, 112px); padding-bottom: clamp(70px, 9vw, 132px); }
+.reni-storefront .atelier-journal-article-body { max-width: 690px; }
+.reni-storefront .atelier-journal-article-body p { margin: 0 0 23px; color: #3E4C50; font-size: 16px; line-height: 1.9; }
+.reni-storefront .atelier-journal-article-body strong { color: var(--atelier-ink); font-weight: 650; }
+.reni-storefront .atelier-journal-disclosure { margin-top: 38px; padding: 16px; color: #536164; background: #EEF1F1; border-left: 2px solid #596B70; font-size: 11px; line-height: 1.7; }
+.reni-storefront .atelier-journal-sidebar { display: grid; align-content: start; gap: 42px; }
+.reni-storefront .atelier-journal-sidebar section > div { margin-top: 13px; border-top: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-journal-product-link { display: grid; grid-template-columns: 54px minmax(0, 1fr) 14px; align-items: center; gap: 11px; padding: 13px 0; border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-journal-product-link figure { display: grid; width: 54px; height: 64px; place-items: center; margin: 0; background: #EEF1F1; }
+.reni-storefront .atelier-journal-product-link img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.reni-storefront .atelier-journal-product-link strong,.reni-storefront .atelier-journal-product-link small,.reni-storefront .atelier-journal-product-link b { display: block; }
+.reni-storefront .atelier-journal-product-link strong { color: var(--atelier-ink); font-size: 11px; }
+.reni-storefront .atelier-journal-product-link small { margin-top: 4px; color: var(--atelier-muted); font-size: 10px; line-height: 1.35; }
+.reni-storefront .atelier-journal-product-link b { margin-top: 5px; color: #40565A; font-size: 10px; }
+.reni-storefront .atelier-journal-more-link { display: grid; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--atelier-line); }
+.reni-storefront .atelier-journal-more-link strong { color: var(--atelier-ink); font-size: 12px; line-height: 1.4; }
+.reni-storefront .atelier-journal-more-link small { color: var(--atelier-muted); font-size: 10px; }
+
+@keyframes atelier-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 900px) {
+  .reni-storefront .atelier-about-hero,.reni-storefront .atelier-about-introduction,.reni-storefront .atelier-about-packaging,.reni-storefront .atelier-about-aims,.reni-storefront .atelier-journal-article-hero,.reni-storefront .atelier-journal-article-layout { grid-template-columns: 1fr; }
+  .reni-storefront .atelier-about-hero-copy,.reni-storefront .atelier-journal-article-copy { padding: 70px 28px; }
+  .reni-storefront .atelier-about-hero-media { min-height: 420px; }
+  .reni-storefront .atelier-about-packaging { padding-left: 28px; padding-right: 28px; }
+  .reni-storefront .atelier-about-values-grid { grid-template-columns: 1fr 1fr; }
+  .reni-storefront .atelier-about-values-grid article:nth-child(2) { border-right: 0; }
+  .reni-storefront .atelier-about-values-grid article:nth-child(n + 3) { border-top: 1px solid var(--atelier-line); }
+  .reni-storefront .atelier-bundle-layout { grid-template-columns: 1fr; }
+  .reni-storefront .atelier-bundle-purchase { position: static; }
+  .reni-storefront .atelier-journal-article-media { min-height: 360px; }
+}
+@media (max-width: 600px) {
+  .reni-storefront .atelier-about-hero-copy,.reni-storefront .atelier-journal-article-copy { padding: 56px 22px; }
+  .reni-storefront .atelier-about-introduction,.reni-storefront .atelier-about-values { padding-left: 22px; padding-right: 22px; }
+  .reni-storefront .atelier-about-packaging-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reni-storefront .atelier-about-packshot { min-height: 190px; border-bottom: 1px solid var(--atelier-line); }
+  .reni-storefront .atelier-about-packshot:nth-child(2) { border-right: 0; }
+  .reni-storefront .atelier-about-packshot img { height: 138px; }
+  .reni-storefront .atelier-about-values-grid { grid-template-columns: 1fr; }
+  .reni-storefront .atelier-about-values-grid article,.reni-storefront .atelier-about-values-grid article + article { min-height: auto; padding: 22px 0; border-right: 0; border-top: 1px solid var(--atelier-line); }
+  .reni-storefront .atelier-about-values-grid article:first-child { border-top: 0; }
+  .reni-storefront .atelier-about-values-grid h3 { margin-top: 27px; }
+  .reni-storefront .atelier-bundle-layout { padding-left: 20px; padding-right: 20px; }
+  .reni-storefront .atelier-bundle-product-row { grid-template-columns: 24px 70px minmax(0, 1fr); gap: 11px; min-height: 125px; }
+  .reni-storefront .atelier-bundle-product-image { height: 80px; }
+  .reni-storefront .atelier-bundle-product-price { grid-column: 3; align-items: start; margin-top: -15px; }
+  .reni-storefront .atelier-bundle-product-copy h2 { font-size: 13px; }
+  .reni-storefront .atelier-bundle-product-copy span { font-size: 10px; }
+  .reni-storefront .atelier-bundle-routine > div { grid-template-columns: 1fr; }
+  .reni-storefront .atelier-bundle-routine article + article { border-top: 1px solid var(--atelier-line); border-left: 0; }
+  .reni-storefront .atelier-sticky-cart { padding-bottom: env(safe-area-inset-bottom); }
+  .reni-storefront .atelier-journal-article-media { min-height: 290px; padding: 30px; }
+  .reni-storefront .atelier-journal-article-layout { padding: 52px 22px 76px; }
+  .reni-storefront .atelier-journal-article-body p { font-size: 15px; }
+}
+
+
+/* Legacy customer information routes retain their content and links, while using the
+   same cool-neutral, readable Atelier system as the current storefront. These rules
+   are deliberately scoped to explicit page roots so admin and editable public content
+   are not affected. */
+.reni-storefront .reni-customer-legacy-page {
+  --legacy-paper: #F8F9F8;
+  --legacy-field: #EEF1F1;
+  --legacy-ink: #202426;
+  --legacy-muted: #4C575A;
+  --legacy-quiet: #647174;
+  --legacy-panel: #202426;
+  --legacy-panel-text: #F5F8F8;
+  --legacy-panel-muted: #D0DBDA;
+  color: var(--legacy-ink);
+  background: var(--legacy-paper) !important;
+}
+.reni-storefront .reni-customer-legacy-page :is(h1, h2, h3, h4, .font-display) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-style: normal;
+  letter-spacing: -.035em;
+}
+.reni-storefront .reni-customer-legacy-page em {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.02em;
+}
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(234, 234, 223)"] { background: var(--legacy-field) !important; }
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(250, 250, 247)"] { background: var(--legacy-paper) !important; }
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(45, 44, 44)"],
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(26, 26, 24)"] { background: var(--legacy-panel) !important; }
+.reni-storefront .reni-customer-legacy-page [style*="color: rgb(45, 44, 44)"],
+.reni-storefront .reni-customer-legacy-page [style*="color: rgb(26, 26, 24)"] { color: var(--legacy-ink) !important; }
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgba(45, 44, 44,"] { color: var(--legacy-muted) !important; opacity: 1 !important; }
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgba(26, 26, 24,"] { color: var(--legacy-muted) !important; opacity: 1 !important; }
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgb(234, 234, 223)"],
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgb(250, 250, 248)"],
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgba(234, 234, 223,"],
+.reni-storefront .reni-customer-legacy-page :is(p, span, small, label, a, button)[style*="color: rgba(250, 250, 248,"] { color: var(--legacy-panel-text) !important; opacity: 1 !important; }
+.reni-storefront .reni-customer-legacy-page [style*="color: rgb(107, 122, 62)"],
+.reni-storefront .reni-customer-legacy-page [style*="color: rgb(201, 169, 110)"] { color: #405F69 !important; }
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(107, 122, 62)"],
+.reni-storefront .reni-customer-legacy-page [style*="background: rgb(201, 169, 110)"] { background: #405F69 !important; }
+.reni-storefront .reni-customer-legacy-page :is(input, textarea, select) {
+  color: var(--legacy-ink) !important;
+  background: #FFFFFF !important;
+  border-color: #B7C3C4 !important;
+  border-radius: 0 !important;
+}
+.reni-storefront .reni-customer-legacy-page :is(input, textarea, select)::placeholder { color: #5C696C; opacity: 1; }
+.reni-storefront .reni-customer-legacy-page :is(button, a, input, textarea, select):focus-visible { outline: 2px solid #405F69; outline-offset: 3px; }
+.reni-storefront .reni-customer-legacy-page :is(button, [role="button"]) { border-radius: 0; }
+.reni-storefront .reni-customer-legacy-page :is(.reni-divider, [class*="border"]) { border-color: #CED7D8; }
+.reni-storefront .reni-customer-legacy-page .btn-reni-dark { color: #FFFFFF; background: var(--legacy-panel); border-color: var(--legacy-panel); }
+.reni-storefront .reni-customer-legacy-page .btn-reni-cream { color: var(--legacy-ink); background: #FFFFFF; border-color: #FFFFFF; }
+
+/* Shared light-surface service controls; deliberately excludes checkout and admin. */
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) :is(input, select, textarea, [data-slot="select-trigger"]) {
+  min-width: 0;
+  width: 100%;
+  color: var(--atelier-ink) !important;
+  background: #FFFFFF !important;
+  border: 1px solid #647174 !important;
+  border-radius: 0 !important;
+  padding: 12px 14px;
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) :is(input, select, textarea)::placeholder { color: #5C696C; opacity: 1; }
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) [data-slot="select-trigger"] { min-height: 46px; height: auto; white-space: normal; text-align: left; }
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) [aria-invalid="true"] { border-color: #B3261E !important; }
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) label { color: #4C575A !important; font-size: 12px; }
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) button { border-radius: 0; font-family: "DM Sans", Arial, sans-serif; font-size: 12px; line-height: 1.5; }
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) :is(input, select, textarea, button, a):focus-visible {
+  outline: 2px solid var(--atelier-ink) !important;
+  outline-offset: 3px;
+}
+.reni-storefront :is(.reni-contact-form, .atelier-service-form, .atelier-policy-page) .atelier-service-primary {
+  min-height: 44px;
+  padding: 12px 20px;
+  color: #FFFFFF !important;
+  background: var(--atelier-graphite) !important;
+  border: 1px solid var(--atelier-graphite) !important;
+  border-radius: 0;
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) .atelier-service-secondary {
+  min-height: 44px;
+  padding: 12px 20px;
+  color: var(--atelier-ink) !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--atelier-ink) !important;
+  white-space: normal;
+}
+.reni-storefront :is(.reni-contact-form, .atelier-service-form) .atelier-service-text { color: var(--atelier-ink) !important; }
+.reni-storefront .atelier-returns-portal :is(h1, h2) { font-family: "DM Sans", Arial, sans-serif !important; font-weight: 500; letter-spacing: -.035em; line-height: 1.2; }
+.reni-storefront .atelier-returns-portal h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.reni-storefront .atelier-returns-portal h2 { font-size: 1.5rem; }
+/* Explicit portal class keeps the Returns select menus coherent without restyling admin. */
+.atelier-service-select-menu { color: #202426 !important; background: #FFFFFF !important; border-color: #647174 !important; border-radius: 0 !important; font-family: "DM Sans", Arial, sans-serif; }
+.atelier-service-select-menu [data-slot="select-item"] { border-radius: 0; }
+.atelier-service-select-menu [data-highlighted] { color: #202426 !important; background: #EEF1F1 !important; }
+/* Only the specified Bundle and empty Cart actions receive the larger action scale. */
+.reni-storefront .atelier-bundle-page :is(.atelier-bundle-primary, .atelier-bundle-buy-now, .atelier-text-link, .atelier-button),
+.reni-storefront .atelier-bundle-product-price a,
+.reni-storefront .atelier-cart-empty :is(.btn-reni-dark, .btn-reni-outline) { font-size: 12px; }
+
+.reni-storefront .reni-stockists-page .reni-divider { background: #405F69; }
+.reni-storefront .reni-membership-page [style*="background: rgb(45, 44, 44)"] :is(p, span, strong) { color: var(--legacy-panel-text) !important; }
+.reni-storefront .reni-protocol-page [style*="background: rgb(26, 26, 24)"] :is(p, span, h1, h2, h3) { color: var(--legacy-panel-text) !important; }
+.reni-storefront .reni-protocol-page [style*="background: rgb(26, 26, 24)"] .font-display { font-family: "DM Sans", Arial, sans-serif !important; }
+
+@media (max-width: 640px) {
+  .reni-storefront .reni-customer-legacy-page .container { padding-left: 20px; padding-right: 20px; }
+  .reni-storefront .reni-customer-legacy-page .grid { min-width: 0; }
+}

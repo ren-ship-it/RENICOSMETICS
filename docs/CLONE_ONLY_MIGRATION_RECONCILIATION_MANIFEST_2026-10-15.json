@@ -1,0 +1,85 @@
+{
+  "status": "source-only; not a production backup, clone, restore, or migration result",
+  "generatedAtUtc": "2026-10-15T07:09:00Z",
+  "sourceMigrationCount": 32,
+  "observedProductionLedger": {
+    "ledgerRows": 17,
+    "knownSourceHashMatches": 16,
+    "pendingSourceMigrations": 16,
+    "unknownLedgerHashes": 1
+  },
+  "cloneOnlyRequiredOrder": [
+    "0005_tranquil_jack_power",
+    "0006_warm_unus",
+    "0007_deep_jimmy_woo",
+    "0008_lame_solo",
+    "0009_unknown_tempest",
+    "0010_lyrical_donald_blake",
+    "0011_sudden_serpent_society",
+    "0012_tired_mephisto",
+    "0013_wide_taskmaster",
+    "0014_lucky_bullseye",
+    "0015_little_siren",
+    "0027_audit_integrity",
+    "0028_session_journeys",
+    "0029_launch_readiness",
+    "0030_mfa_encryption",
+    "0031_launch_operations"
+  ],
+  "migrationClasses": {
+    "ddlOnlyOrDefaultedSchemaChanges": [
+      "0005_tranquil_jack_power",
+      "0006_warm_unus",
+      "0007_deep_jimmy_woo",
+      "0008_lame_solo",
+      "0009_unknown_tempest",
+      "0010_lyrical_donald_blake",
+      "0011_sudden_serpent_society",
+      "0012_tired_mephisto",
+      "0013_wide_taskmaster",
+      "0014_lucky_bullseye",
+      "0015_little_siren",
+      "0028_session_journeys",
+      "0029_launch_readiness",
+      "0030_mfa_encryption",
+      "0031_launch_operations"
+    ],
+    "containsDataMutation": [
+      {
+        "migration": "0027_audit_integrity",
+        "operation": "UPDATE orders SET refundedAmount = total + COALESCE(giftCardDiscount,0) + COALESCE(storeCreditApplied,0), restocked = true WHERE paymentStatus = 'refunded'"
+      }
+    ]
+  },
+  "knownDependencyConflictsToResolveInClone": [
+    "processedWebhookEvents is present in the observed production schema while source migration 0011 remains pending by source-hash comparison.",
+    "Migration 0027 creates checkoutAttempts, commerceOutbox, accountClaims and refundOperations, alters orders/users, and contains an UPDATE; it must not be applied without a clone-specific compatibility review.",
+    "Migration 0031 creates emailDeliveryEvents and emailSuppressions required for delivery-event/suppression persistence."
+  ],
+  "sourceHashes": {
+    "0005_tranquil_jack_power.sql": "3a235eea84dafd9176fdfd9ce34fd6f7eaf60d7637459aa9a9376d90a353ee45",
+    "0006_warm_unus.sql": "68323e60521672d46e2ec2e14deb69944ef4314e901da6c15761c1d8c003603d",
+    "0007_deep_jimmy_woo.sql": "57433184a1f6a9ca0c7368ea50fc86611752d825317818b3d96bc39653868470",
+    "0008_lame_solo.sql": "15da609530821e0d682af4d03a3a30b0336ddf57ca49180a8e2c0ee861c461b0",
+    "0009_unknown_tempest.sql": "a4340eb3a5b71f450501d238fe1f657e0a883f63c5090fb83638acf75d310471",
+    "0010_lyrical_donald_blake.sql": "9b9c8ada853952635c5fd03075776b34c1ac8a3c33339d8d78ea05b61d421c07",
+    "0011_sudden_serpent_society.sql": "b80f1af28065c0721d9f63ea4082ebc3db92fca0423d8d50beaefd19ef4bacd8",
+    "0012_tired_mephisto.sql": "927f51dd23fd90471583ff0c391e9875d3eeae49bb4b800f5f951db8e4be8e98",
+    "0013_wide_taskmaster.sql": "28e4ece4f68565347787e766672d71a8a19c10bdb52597415aafdb1ede2936f4",
+    "0014_lucky_bullseye.sql": "343251219e81b0707b67843196711ba48ef623bd0b304dfe3e004ddcda99a1a9",
+    "0015_little_siren.sql": "79962d88e6382f7c5f999971a08b48303dcf66807a3f0f9a837461195fb3dcf2",
+    "0027_audit_integrity.sql": "722d29a13faf7f66b3df25047ae0c1824b0b380366edb1e3521ff09f1ba291dd",
+    "0028_session_journeys.sql": "21b9341811df5e0bd3b69fb1d35b7a259520de7673b54bd5eb387929a7e46246",
+    "0029_launch_readiness.sql": "16a3a1905df640993fd8616462494f24d0ce63c1bbe218e31aa84341c4784afe",
+    "0030_mfa_encryption.sql": "932d252991ce764ebe9a1508aabcf0936bbbb633c75d63af3de290df6f528ffc",
+    "0031_launch_operations.sql": "11831c58a37903f6cd03865bda58894d07e429ecc32bc1bb1d84db1180c1029a"
+  },
+  "prohibitedUntilSeparateApproval": [
+    "any production DDL, migration, backfill or ledger write",
+    "manual insertion of ledger hashes",
+    "application startup against a clone with live Stripe or Resend credentials",
+    "outbound email, webhook delivery, fulfilment, stock sync or scheduled jobs",
+    "payment session creation, charge, refund, order or customer communication",
+    "backup deletion or clone destruction"
+  ]
+}

@@ -1,0 +1,20 @@
+CREATE TABLE `productBatches` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`batchNumber` varchar(64) NOT NULL,
+	`productSlug` varchar(128) NOT NULL,
+	`productName` varchar(256) NOT NULL,
+	`manufacturedAt` date,
+	`expiresAt` date,
+	`coaUrl` varchar(512),
+	`ph` varchar(32),
+	`viscosity` varchar(64),
+	`appearance` varchar(128),
+	`microbialStatus` varchar(128),
+	`status` enum('active','recalled','expired') NOT NULL DEFAULT 'active',
+	`recallReason` text,
+	`notes` text,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `productBatches_id` PRIMARY KEY(`id`),
+	CONSTRAINT `productBatches_batchNumber_unique` UNIQUE(`batchNumber`)
+);

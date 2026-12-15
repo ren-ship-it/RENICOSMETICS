@@ -1,0 +1,21 @@
+CREATE TABLE `subscriptions` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`customerEmail` varchar(255) NOT NULL,
+	`customerName` varchar(255),
+	`productId` varchar(128) NOT NULL,
+	`productName` varchar(255) NOT NULL,
+	`productSlug` varchar(255),
+	`productImage` varchar(512),
+	`priceAud` int NOT NULL,
+	`intervalDays` int NOT NULL DEFAULT 30,
+	`status` varchar(32) NOT NULL DEFAULT 'active',
+	`stripeSubscriptionId` varchar(128),
+	`nextDeliveryAt` timestamp,
+	`lastDeliveryAt` timestamp,
+	`pausedAt` timestamp,
+	`cancelledAt` timestamp,
+	`cancellationReason` text,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `subscriptions_id` PRIMARY KEY(`id`)
+);

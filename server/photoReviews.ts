@@ -1,0 +1,69 @@
+/**
+ * Photo Reviews Router
+ * Handles photo uploads attached to review submissions.
+ * Photos are stored in S3; only the URL is saved to the DB.
+ */
+import { z } from "zod";
+import { router, publicProcedure, protectedProcedure , adminProcedure} from "./_core/trpc";
+import { TRPCError } from "@trpc/server";
+import { getDb } from "./db";
+import { reviewPhotos } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
+import { storagePut } from "./storage";
+
+
+
+function randomSuffix() {
+  return Math.random().toString(36).substring(2, 10);
+}
+
+export const photoReviewsRouter = router({
+  // Upload a photo for a review (base64 encoded)
+  upload: publicProcedure
+    .input(z.object({
+      reviewId: z.number().int().positive(),
+      base64: z.string().max(5_000_000), // ~3.75MB file limit
+      mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    }))
+    .mutation(async ({ input }) => {
+      const dbConn = await getDb();
+      if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const ext = input.mimeType === "image/png" ? "png" : input.mimeType === "image/webp" ? "webp" : "jpg";
+      const key = `review-photos/${input.reviewId}-${randomSuffix()}.${ext}`;
+      const buffer = Buffer.from(input.base64, "base64");
+
+      const { url } = await storagePut(key, buffer, input.mimeType);
+
+      await dbConn.insert(reviewPhotos).values({
+        reviewId: input.reviewId,
+        url,
+        s3Key: key,
+      });
+
+      return { url };
+    }),
+
+  // Get photos for a review
+  getByReview: publicProcedure
+    .input(z.object({ reviewId: z.number().int().positive() }))
+    .query(async ({ input }) => {
+      const dbConn = await getDb();
+      if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      return dbConn.select({ id: reviewPhotos.id, url: reviewPhotos.url })
+        .from(reviewPhotos)
+        .where(eq(reviewPhotos.reviewId, input.reviewId));
+    }),
+
+  // Admin: delete a photo
+  adminDelete: adminProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      const dbConn = await getDb();
+      if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      await dbConn.delete(reviewPhotos).where(eq(reviewPhotos.id, input.id));
+      return { success: true };
+    }),
+});

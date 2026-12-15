@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: integration-only
+          MYSQL_DATABASE: reni_audit
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pintegration-only"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10.34.5
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # AUD-53: Security audit — fail on high/critical vulnerabilities
+      - name: Security audit
+        run: pnpm audit --audit-level=high
+        continue-on-error: false
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: pnpm test
+        env:
+          JWT_SECRET: test-only-ci-session-secret-at-least-32-bytes
+          VITE_APP_ID: test-app-id
+          OAUTH_SERVER_URL: https://oauth.example.com
+          VITE_OAUTH_PORTAL_URL: https://portal.example.com
+          BUILT_IN_FORGE_API_URL: https://api.example.com
+          BUILT_IN_FORGE_API_KEY: test-key
+          VITE_FRONTEND_FORGE_API_KEY: test-key
+          VITE_FRONTEND_FORGE_API_URL: https://api.example.com
+          RESEND_API_KEY: test-resend-key
+          OWNER_EMAIL: test@example.com
+          OWNER_NAME: Test Owner
+          OWNER_OPEN_ID: test-open-id
+
+      - name: Apply migrations to disposable database
+        run: pnpm exec drizzle-kit migrate
+        env:
+          DATABASE_URL: mysql://root:integration-only@127.0.0.1:3306/reni_audit
+
+      - name: Transaction and authorization regression tests
+        run: pnpm exec vitest run server/audit-integrity.integration.test.ts --maxWorkers=1
+        env:
+          AUDIT_TEST_DATABASE_URL: mysql://root:integration-only@127.0.0.1:3306/reni_audit
+          JWT_SECRET: test-only-ci-session-secret-at-least-32-bytes
+
+      - name: Production build
+        run: pnpm build

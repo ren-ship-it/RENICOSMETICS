@@ -1,0 +1,5 @@
+Contact: mailto:hello@renicosmetics.com
+Preferred-Languages: en
+Canonical: https://renicosmetics.com/.well-known/security.txt
+Policy: https://renicosmetics.com/privacy
+Expires: 2027-01-01T00:00:00.000Z

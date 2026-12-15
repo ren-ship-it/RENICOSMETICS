@@ -1,0 +1,25 @@
+{
+  "name": "Reni Cosmetics",
+  "short_name": "Reni",
+  "description": "Science-driven luxury skincare. Clinical-grade peptide serums for structural anti-ageing.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAF7",
+  "theme_color": "#2D2C2C",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["shopping", "beauty", "health"],
+  "lang": "en-AU",
+  "dir": "ltr"
+}
