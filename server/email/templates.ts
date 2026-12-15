@@ -384,14 +384,14 @@ ${p("Consistency is the most important variable in any skincare protocol. Don't 
 export function orderCancellationEmail(o: { orderNumber: string; customerName?: string | null; reason?: string }): EmailContent {
   const name = o.customerName ? `, ${escapeEmailText(o.customerName)}` : "";
   const body = `${p(`Hi${name}, your order <strong>#${escapeEmailText(o.orderNumber)}</strong> has been cancelled.`)}
-${o.reason ? `${p(`<strong>Reason:</strong> ${o.reason}`)}` : ""}
-${p("If a payment was made, a full refund will be processed to your original payment method within 5–10 business days.")}
+${o.reason ? `${p(`<strong>Reason:</strong> ${escapeEmailText(o.reason)}`)}` : ""}
+${p("If you were charged for this order, we will confirm your refund in a separate email once it has been processed.")}
 ${p("If you have any questions, please contact us at <a href=\"mailto:hello@renicosmetics.com\" style=\"color:#2D2C2C;\">hello@renicosmetics.com</a>.")}
 <div style="text-align:center;margin:24px 0;">${button("https://renicosmetics.com/shop", "Continue Shopping")}</div>`;
   return {
     subject: `Your order #${escapeEmailText(o.orderNumber)} has been cancelled`,
     html: shell("Order Cancelled", body),
-    text: `Hi${name}, your order #${escapeEmailText(o.orderNumber)} has been cancelled.${o.reason ? ` Reason: ${o.reason}.` : ""} If a payment was made, a full refund will be processed within 5–10 business days.`,
+    text: `Hi${name}, your order #${escapeEmailText(o.orderNumber)} has been cancelled.${o.reason ? ` Reason: ${escapeEmailText(o.reason)}.` : ""} If you were charged for this order, we will confirm your refund in a separate email once it has been processed.`,
   };
 }
 
@@ -572,4 +572,22 @@ export function campaignEmail(o: CampaignEmailData): string {
   const unsubNote = `<p style="font-size:11px;color:${MUTED};margin:24px 0 0;text-align:center;">You're receiving this because you subscribed to Reni Cosmetics updates. <a href="https://renicosmetics.com/unsubscribe" style="color:${MUTED};">Unsubscribe</a></p>`;
   const bodyHtml = `${greeting}${p(o.headline.replace(/\n/g, "<br/>"))}${p(o.body.replace(/\n/g, "<br/>"))}${cta}${unsubNote}`;
   return shell(o.headline, bodyHtml);
+}
+
+// ─── Enquiry acknowledgement (admin-controlled; off until approved) ─────────
+/**
+ * Confirms only that the enquiry was saved and gives its reference. It must not
+ * imply that a person has read or reviewed the enquiry.
+ */
+export function enquiryAcknowledgementEmail(o: { reference: string; name?: string | null }): EmailContent {
+  const name = o.name ? ` ${escapeEmailText(o.name)}` : "";
+  const ref = escapeEmailText(o.reference);
+  const body = `${p(`Hi${name}, this is an automated confirmation that your enquiry has been received and saved.`)}
+${p(`Your reference is <strong>${ref}</strong>. Please quote it if you contact us about this enquiry.`)}
+${p("This message is sent automatically and does not mean your enquiry has been reviewed yet. Please do not send your enquiry again.")}`;
+  return {
+    subject: `Enquiry received - ${ref}`,
+    html: shell("Enquiry Received", body),
+    text: `Hi${name}, this is an automated confirmation that your enquiry has been received and saved. Your reference is ${ref}. This message is sent automatically and does not mean your enquiry has been reviewed yet. Please do not send your enquiry again.`,
+  };
 }

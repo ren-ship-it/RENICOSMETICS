@@ -1015,7 +1015,12 @@ export const commerceOutbox = mysqlTable("commerceOutbox", {
   payload: json("payload").notNull(),
   deliveredAt: timestamp("deliveredAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+  /** pending | delivered | failed (retries exhausted) | suppressed (recipient bounced/complained). */
+  status: varchar("status", { length: 16 }).default("pending").notNull(),
+  attempts: int("attempts").default(0).notNull(),
+  lastError: varchar("lastError", { length: 255 }),
+  nextAttemptAt: timestamp("nextAttemptAt"),
+}, t => [index("outbox_due").on(t.status, t.nextAttemptAt)]);
 
 // ─── Store Credit ─────────────────────────────────────────────────────────────
 export const storeCredit = mysqlTable("storeCredit", {

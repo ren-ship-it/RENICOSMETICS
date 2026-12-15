@@ -24,11 +24,26 @@ const GROUP_META: Record<string, { label: string; icon: React.ReactNode; descrip
   business: {
     label: "Business",
     icon: <Building2 size={14} />,
-    description: "Legal and business details used in emails and structured data.",
+    description: "Legal and business details.",
+  },
+  compliance: {
+    label: "Licences & certifications",
+    icon: <Building2 size={14} />,
+    description: "Licence numbers stay private unless you switch on public display. Certification records are private and never shown on the website.",
+  },
+  communications: {
+    label: "Customer communications",
+    icon: <Mail size={14} />,
+    description: "Automated customer messages. Each is off until you approve it.",
+  },
+  homepage: {
+    label: "Homepage",
+    icon: <Globe size={14} />,
+    description: "Homepage editorial text.",
   },
 };
 
-const GROUP_ORDER = ["general", "social", "contact", "business"];
+const GROUP_ORDER = ["general", "homepage", "social", "contact", "business", "compliance", "communications"];
 
 export default function AdminSettings() {
   const utils = trpc.useUtils();
@@ -43,26 +58,27 @@ export default function AdminSettings() {
   });
 
   const [form, setForm] = useState<Record<string, string>>({});
-  const [dirty, setDirty] = useState(false);
+  const [changed, setChanged] = useState<Set<string>>(new Set());
+  const dirty = changed.size > 0;
 
   useEffect(() => {
     if (settings) {
       const initial: Record<string, string> = {};
       settings.forEach(s => { initial[s.key] = s.value; });
       setForm(initial);
-      setDirty(false);
+      setChanged(new Set());
     }
   }, [settings]);
 
   const handleChange = (key: string, value: string) => {
     setForm(prev => ({ ...prev, [key]: value }));
-    setDirty(true);
+    setChanged(prev => new Set(prev).add(key));
   };
 
   const handleSave = () => {
-    const updates = Object.entries(form).map(([key, value]) => ({ key, value }));
+    // Only changed settings are sent; the form stays dirty until the server confirms the save.
+    const updates = Array.from(changed).map(key => ({ key, value: form[key] ?? "" }));
     setBulk.mutate(updates);
-    setDirty(false);
   };
 
   if (isLoading) {
@@ -134,23 +150,38 @@ export default function AdminSettings() {
                 {rows.map(s => (
                   <div key={s.key}>
                     <label className={labelCls}>{s.label}</label>
-                    {(s.key === "announcement_bar" || s.key === "announcement_bar_text") ? (
+                    {s.kind === "boolean" ? (
+                      <label className="flex items-center gap-2 text-sm text-[#2D2C2C]">
+                        <input
+                          type="checkbox"
+                          checked={form[s.key] === "true"}
+                          onChange={e => handleChange(s.key, e.target.checked ? "true" : "false")}
+                          data-setting={s.key}
+                        />
+                        {form[s.key] === "true" ? "On" : "Off"}
+                      </label>
+                    ) : s.kind === "textarea" ? (
                       <textarea
                         className={`${fieldCls} resize-none`}
                         rows={2}
                         value={form[s.key] ?? ""}
                         onChange={e => handleChange(s.key, e.target.value)}
                         placeholder="Leave blank to hide"
+                        data-setting={s.key}
                       />
                     ) : (
                       <input
-                        type={s.key.includes("email") ? "email" : "text"}
+                        type={s.kind === "email" ? "email" : s.kind === "url" ? "url" : "text"}
+                        data-setting={s.key}
                         className={fieldCls}
                         value={form[s.key] ?? ""}
                         onChange={e => handleChange(s.key, e.target.value)}
                         placeholder={s.key.includes("url") || s.key.includes("social") ? "https://" : ""}
                       />
                     )}
+                    {s.help && <p className="text-[11px] text-gray-600 mt-1">{s.help}</p>}
+                    {!s.storefrontEffect && <p className="text-[11px] text-amber-700 mt-1">Stored only: not currently shown on the website.</p>}
+                    {!s.public && s.key !== "licence_numbers" && <p className="text-[11px] text-gray-600 mt-1">Private: never shown on the website.</p>}
                   </div>
                 ))}
               </div>

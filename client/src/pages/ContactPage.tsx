@@ -43,6 +43,10 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
+  const [ackQueued, setAckQueued] = useState(false);
+  const { data: siteSettings } = trpc.siteSettings.getAll.useQuery(undefined, { staleTime: 60_000 });
+  // Owner-controlled switch (off by default). Copy must stay truthful either way.
+  const ackEnabled = siteSettings?.enquiry_ack_email_enabled === "true";
   const successRef = useRef<HTMLDivElement>(null);
   // One idempotency key per enquiry: pressing Send again after a lost response or
   // network error returns the same saved enquiry instead of creating a duplicate.
@@ -75,6 +79,7 @@ export default function ContactPage() {
         requestId: requestIdRef.current,
       });
       setReference(result.reference);
+      setAckQueued(result.acknowledgement === "queued");
       setSubmitted(true);
       toast.success(`Enquiry received. We will respond ${responsePromise}.`);
     } catch (_) {
@@ -113,7 +118,7 @@ export default function ContactPage() {
               <em>A real person. Every time.</em>
             </h1>
             <p className="text-sm max-w-lg" style={{ color: "rgba(45,44,44,0.5)" }}>
-              Every enquiry is read and responded to personally by the Reni team. We do not use automated replies.
+              Every enquiry is read and responded to personally by the Reni team.{ackEnabled ? " An automatic email confirms that your enquiry has been received; every reply comes from a person." : " We do not use automated replies."}
               The team responds {responsePromise}.
             </p>
           </div>
@@ -180,7 +185,7 @@ export default function ContactPage() {
               <div className="p-4" style={{ background: "#EAEADF" }}>
                 <p className="text-xs font-semibold mb-1" style={{ color: "#2D2C2C" }}>Our commitment</p>
                 <p className="text-xs leading-relaxed" style={{ color: "rgba(45,44,44,0.6)" }}>
-                  Every enquiry is read and responded to personally. We do not use automated responses for customer queries.
+                  Every enquiry is read and responded to personally.{ackEnabled ? " The only automated message is an email confirming your enquiry was received." : " We do not use automated responses for customer queries."}
                 </p>
               </div>
             </div>
@@ -196,10 +201,10 @@ export default function ContactPage() {
                     Your enquiry has been received. A member of the Reni team will respond to <strong>{form.email}</strong> {responsePromise}.
                   </p>
                   {reference && (
-                    <p className="text-xs mb-6" style={{ color: "rgba(45,44,44,0.55)" }}>Reference: <strong>{reference}</strong></p>
+                    <p className="text-xs mb-6" style={{ color: "rgba(45,44,44,0.55)" }}>Reference: <strong>{reference}</strong>{ackQueued ? " · A confirmation email with this reference is on its way." : ""}</p>
                   )}
                   <button
-                    onClick={() => { requestIdRef.current = newRequestId(); setReference(null); setSubmitted(false); setForm({ name: "", email: "", topic: "", message: "" }); }}
+                    onClick={() => { requestIdRef.current = newRequestId(); setReference(null); setAckQueued(false); setSubmitted(false); setForm({ name: "", email: "", topic: "", message: "" }); }}
                     className="text-xs tracking-widest uppercase font-medium hover:opacity-70 transition-opacity atelier-service-text"
                     style={{ color: "#2D2C2C" }}
                   >

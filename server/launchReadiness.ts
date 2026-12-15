@@ -11,7 +11,7 @@ import {
   commerceOutbox,
   privacyRequests,
 } from "../drizzle/schema";
-import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { ENV } from "./_core/env";
 export const LAUNCH_EVIDENCE_KEYS=['payments','shipping_and_tax','email_delivery','backup_restore','policies_and_claims','host_security','ai_evaluation'] as const;
 export const launchReadinessRouter = router({
@@ -50,9 +50,12 @@ export const launchReadinessRouter = router({
           .select({ count: sql<number>`count(*)` })
           .from(commerceOutbox)
           .where(
-            and(
-              isNull(commerceOutbox.deliveredAt),
-              lt(commerceOutbox.createdAt, new Date(Date.now() - 15 * 60000))
+            or(
+              eq(commerceOutbox.status, "failed"),
+              and(
+                eq(commerceOutbox.status, "pending"),
+                lt(commerceOutbox.createdAt, new Date(Date.now() - 15 * 60000))
+              )
             )
           ),
         db
@@ -131,7 +134,7 @@ export const launchReadinessRouter = router({
         {
           label: "No stale commerce email backlog",
           passed: Number(outbox[0]?.count) === 0,
-          detail: `${Number(outbox[0]?.count)} messages have been pending over 15 minutes.`,
+          detail: `${Number(outbox[0]?.count)} customer emails have failed or been pending over 15 minutes. Review Admin → Messages → Email delivery.`,
         },
         {
           label: "No overdue privacy requests",

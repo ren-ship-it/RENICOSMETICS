@@ -40,6 +40,7 @@ export default function Footer() {
   const tiktok = settings?.social_tiktok ?? "https://tiktok.com/@renicosmetics";
   const youtube = settings?.social_youtube ?? "";
   const abn = settings?.business_abn ?? "92 692 713 821";
+  const licenceNumbers = settings?.licence_numbers ?? "";
   const footerTagline = settings?.footer_tagline ?? "Considered cosmetic skincare with clear formula information and practical routine guidance.";
 
   const handleSubscribe = async (event: React.FormEvent) => {
@@ -95,6 +96,7 @@ export default function Footer() {
 
         <div className="atelier-footer-bottom">
           <p>© {new Date().getFullYear()} Reni Cosmetics.{abn ? ` ABN ${abn}.` : ""} Melbourne, Australia.</p>
+          {licenceNumbers && <p data-licence-numbers>{licenceNumbers}</p>}
           <div>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms of Use</Link>

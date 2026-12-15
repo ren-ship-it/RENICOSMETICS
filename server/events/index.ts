@@ -101,17 +101,9 @@ export function registerEventHandlers(): void {
     recomputeCustomerInsights().catch(() => {});
   });
 
-  // Order shipped - send tracking notification to customer.
-  on("order.shipped", async ({ orderNumber, email, trackingNumber, carrier }) => {
-    const { shipmentEmail } = await import("../email/templates");
-    sendEmail({ to: email, ...shipmentEmail({ orderNumber, trackingNumber, trackingUrl: `${appOrigin()}/track-order` }) }).catch(() => {});
-  });
-
-  // Order delivered - send delivery confirmation with review prompt.
-  on("order.delivered", async ({ orderNumber, email, customerName }) => {
-    const { deliveryConfirmationEmail } = await import("../email/templates");
-    sendEmail({ to: email, ...deliveryConfirmationEmail({ orderNumber, customerName }) }).catch(() => {});
-  });
+  // Dispatch, delivery and cancellation emails are queued in the durable
+  // commerceOutbox by the order-status procedures (server/commerce/worker.ts),
+  // not sent from in-process event handlers that are lost on a restart.
 
   // Customer deleted - notify owner.
   on("customer.deleted", async ({ customerId, email }) => {

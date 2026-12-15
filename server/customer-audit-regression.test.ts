@@ -277,8 +277,9 @@ describe("AUD-2026 storefront integration guards", () => {
   });
 
   it("passes a customer-safe tracking-page link into shipment emails", () => {
-    const events = read("server/events/index.ts");
-    expect(events).toContain("trackingUrl: `${appOrigin()}/track-order`");
+    // Shipment emails are now delivered by the durable outbox worker.
+    const worker = read("server/commerce/worker.ts");
+    expect(worker).toContain("trackingUrl: `${appOrigin()}/track-order`");
   });
 
   it("does not present an unsubstantiated dermatologist-testing claim in cart trust copy", () => {

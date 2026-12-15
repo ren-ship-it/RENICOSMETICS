@@ -22,6 +22,25 @@ import { analyticsRouter } from "./analytics/router";
 import { logAiDecision } from "./analytics/decisionLog";
 import { getStripe } from "./_core/stripe";
 import { emit } from "./events";
+import { drainCommerceOutbox, enqueueCustomerEmail, outboxOverview, retryOutboxEmail } from "./commerce/worker";
+
+/** Queue the dispatch/delivery/cancellation email once per order and status. */
+async function queueOrderStatusEmail(
+  order: { id: number; orderNumber: string; customerEmail: string | null; customerName?: string | null; trackingNumber?: string | null },
+  status: "shipped" | "delivered" | "cancelled",
+  trackingNumber?: string,
+) {
+  if (!order.customerEmail) return false;
+  const kind = status === "shipped" ? "order_shipped" : status === "delivered" ? "order_delivered" : "order_cancelled";
+  const queued = await enqueueCustomerEmail(`${status}:${order.id}`, kind, {
+    email: order.customerEmail,
+    orderNumber: order.orderNumber,
+    customerName: order.customerName ?? undefined,
+    trackingNumber: trackingNumber ?? order.trackingNumber ?? undefined,
+  });
+  void drainCommerceOutbox().catch(error => console.error("[Commerce outbox] Delivery pending", error));
+  return queued;
+}
 import { customerAuthRouter } from "./auth/router";
 import { adminAuthRouter } from "./auth/adminRouter";
 import { contentRouter } from "./content/router";
@@ -1092,34 +1111,16 @@ export const appRouter = router({
         requireStaffCapability(ctx.user, "manage_fulfilment");
         await db.updateOrderStatus(input.id, input.status, input.trackingNumber, input.trackingUrl, ctx.user.email);
         const order = await db.getOrderById(input.id).catch(() => undefined);
-        // Notify the customer when their order ships (branded email, best-effort).
-        if (input.status === "shipped" && order?.customerEmail) {
-          // Emit domain event so all downstream handlers (email, analytics) fire (B-12).
-          emit("order.shipped", {
-            orderId: input.id,
-            orderNumber: order.orderNumber,
-            email: order.customerEmail,
-            trackingNumber: input.trackingNumber ?? order.trackingNumber ?? undefined,
-          });
-        }
-        // Emit delivery confirmation event when order is marked delivered.
-        if (input.status === "delivered" && order?.customerEmail) {
-          emit("order.delivered", {
-            orderId: input.id,
-            orderNumber: order.orderNumber,
-            email: order.customerEmail,
-            customerName: order.customerName ?? undefined,
-          });
-        }
-        // Send cancellation email when order is cancelled.
-        if (input.status === "cancelled" && order?.customerEmail) {
-          import("./email/templates").then(({ orderCancellationEmail }) => {
-            const emailContent = orderCancellationEmail({
-              orderNumber: order.orderNumber,
-              customerName: order.customerName,
-            });
-            sendEmail({ to: order.customerEmail!, ...emailContent }).catch(() => {});
-          }).catch(() => {});
+        // Customer emails are queued durably (deduplicated per order and status) and
+        // delivered by the outbox worker; a delivery failure never changes the order.
+        let customerEmailQueued: boolean | null = null;
+        if (order?.customerEmail && ["shipped", "delivered", "cancelled"].includes(input.status)) {
+          customerEmailQueued = await queueOrderStatusEmail(order, input.status as "shipped" | "delivered" | "cancelled", input.trackingNumber)
+            .catch(error => { console.error("[Order email] could not be queued", input.id, error); return false; });
+          if (input.status === "shipped")
+            emit("order.shipped", { orderId: input.id, orderNumber: order.orderNumber, email: order.customerEmail, trackingNumber: input.trackingNumber ?? order.trackingNumber ?? undefined });
+          if (input.status === "delivered")
+            emit("order.delivered", { orderId: input.id, orderNumber: order.orderNumber, email: order.customerEmail, customerName: order.customerName ?? undefined });
         }
         // Log admin action (B-11).
         const dbConn = await db.getDb();
@@ -1134,7 +1135,7 @@ export const appRouter = router({
             detail: `Status set to ${input.status}${input.trackingNumber ? ` (tracking: ${input.trackingNumber})` : ""}`,
           }).catch(() => {});
         }
-        return { success: true };
+        return { success: true, customerEmailQueued };
       }),
 
     // Refund (and optionally restock) an order via Stripe.
@@ -1170,6 +1171,8 @@ export const appRouter = router({
             await db.updateOrderStatus(id, 'shipped', input.trackingNumber, undefined, ctx.user.email);
             const order = await db.getOrderById(id).catch(() => undefined);
             if (order?.customerEmail) {
+              await queueOrderStatusEmail(order, "shipped", input.trackingNumber)
+                .catch(error => console.error("[Order email] could not be queued", id, error));
               emit('order.shipped', {
                 orderId: id,
                 orderNumber: order.orderNumber,
@@ -1540,7 +1543,7 @@ export const appRouter = router({
         // Saving is the customer-visible outcome. Owner notification is recorded
         // separately and can fail without turning a saved enquiry into an error.
         const result = await submitEnquiry(input);
-        return { success: true, reference: result.reference, duplicate: result.duplicate };
+        return { success: true, reference: result.reference, duplicate: result.duplicate, acknowledgement: result.acknowledgement ?? null };
       }),
 
     retryNotification: adminProcedure
@@ -1549,6 +1552,20 @@ export const appRouter = router({
         const outcome = await notifyEnquiry(input.id);
         if (outcome === "missing") throw new TRPCError({ code: "NOT_FOUND", message: "Enquiry not found" });
         return { notification: outcome };
+      }),
+
+    /** Customer email queue (order, refund, dispatch, delivery, cancellation, enquiry acknowledgement). */
+    emailDelivery: adminProcedure.query(async () => {
+      await requireAdminData("Email delivery records");
+      return outboxOverview();
+    }),
+    retryEmail: adminProcedure
+      .input(z.object({ id: z.string().min(1).max(100) }))
+      .mutation(async ({ input }) => {
+        const reset = await retryOutboxEmail(input.id);
+        if (!reset) throw new TRPCError({ code: "NOT_FOUND", message: "Only failed emails can be retried." });
+        const result = await drainCommerceOutbox().catch(() => null);
+        return { requeued: true, deliveredNow: (result?.delivered ?? 0) > 0 };
       }),
 
     markRead: adminProcedure

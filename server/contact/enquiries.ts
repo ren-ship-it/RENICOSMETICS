@@ -12,6 +12,27 @@ import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { contactMessages } from "../../drizzle/schema";
 import { getDb } from "../db";
 import { notifyOwner } from "../_core/notification";
+import { isSettingEnabled } from "../content/siteSettingsStore";
+import { drainCommerceOutbox, enqueueCustomerEmail } from "../commerce/worker";
+
+export const ENQUIRY_ACK_SETTING = "enquiry_ack_email_enabled";
+
+/**
+ * Optional customer acknowledgement (admin switch, off by default). Queued only
+ * after the enquiry is saved, deduplicated per enquiry, and delivered by the
+ * durable outbox. Failure to queue never fails the saved enquiry.
+ */
+export async function queueEnquiryAcknowledgement(id: number, input: { email: string; name?: string | null }): Promise<"queued" | "disabled" | "failed"> {
+  try {
+    if (!(await isSettingEnabled(ENQUIRY_ACK_SETTING))) return "disabled";
+    await enqueueCustomerEmail(`enquiry_ack:${id}`, "enquiry_ack", { email: input.email, name: input.name ?? undefined, reference: enquiryReference(id) });
+    void drainCommerceOutbox().catch(() => {});
+    return "queued";
+  } catch (error) {
+    console.error("[Enquiry] acknowledgement could not be queued", id, error);
+    return "failed";
+  }
+}
 
 export const MAX_NOTIFICATION_ATTEMPTS = 5;
 export const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
@@ -75,6 +96,8 @@ export interface SubmitResult {
   reference: string;
   /** True when this requestId had already been saved (retry / lost response). */
   duplicate: boolean;
+  /** Customer acknowledgement email: queued, switched off, or not queued (enquiry still saved). Absent for duplicates. */
+  acknowledgement?: "queued" | "disabled" | "failed";
   notification: "sent" | "failed" | "pending";
 }
 
@@ -106,7 +129,8 @@ export async function submitEnquiry(input: EnquiryInput, notify: Notifier = noti
     throw error;
   }
   const outcome = await notifyEnquiry(id, notify);
-  return { id, reference: enquiryReference(id), duplicate: false, notification: outcome === "sent" ? "sent" : "failed" };
+  const acknowledgement = await queueEnquiryAcknowledgement(id, input);
+  return { id, reference: enquiryReference(id), duplicate: false, notification: outcome === "sent" ? "sent" : "failed", acknowledgement };
 }
 
 function toResult(row: typeof contactMessages.$inferSelect, duplicate: boolean): SubmitResult {

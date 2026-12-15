@@ -148,7 +148,12 @@ integration("content workspace durable workflow", async () => {
     expect((await genericAdminPolicy.policyAdminList()).map(row => row.slug)).not.toContain("cw_home_global");
     await expect(genericAdminPolicy.policySave({ slug: "cw_home_global", title: "blocked", contentHtml: "<p>blocked</p>" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(genericSettings.set({ key: "cw_home_global", value: "blocked" })).rejects.toThrow(/Reserved content workspace keys/i);
-    expect(await siteSettingsRouter.createCaller(publicContext).getAll()).toEqual({});
+    // Public settings expose only registered public keys (with defaults), never workspace records.
+    const publicSettings = await siteSettingsRouter.createCaller(publicContext).getAll();
+    expect(publicSettings).not.toHaveProperty("cw_home_global");
+    const { SITE_SETTINGS } = await import("../shared/siteSettingsRegistry");
+    const allowed = new Set(SITE_SETTINGS.filter(s => s.public).map(s => s.key));
+    expect(Object.keys(publicSettings).every(k => allowed.has(k))).toBe(true);
   });
 
   it("loads the current returns wording as a policy baseline and publishes one replacement body", async () => {

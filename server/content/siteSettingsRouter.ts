@@ -16,61 +16,57 @@ import { getDb } from "../db";
 import { siteSettings } from "../../drizzle/schema";
 import { isReservedContentSettingKey } from "./workspaceRouter";
 import { DELIVERY_CONFIGURATION_KEYS } from "../../shared/deliveryConfiguration";
+import { readStoredSettings } from "./siteSettingsStore";
+import { SITE_SETTINGS, SITE_SETTINGS_BY_KEY, isRegisteredSiteSetting, normaliseSettingValue, publicSettings } from "../../shared/siteSettingsRegistry";
 
-const PUBLIC_KEYS=new Set(['press_strip_headline','press_strip_subtext','press_strip_cta_label','press_strip_cta_href','footer_tagline','announcement_bar_text','social_instagram','social_facebook','social_tiktok','social_youtube','contact_email','contact_phone','contact_address','business_name','business_abn','business_address']);
 const editableKey=z.string().min(1).max(120)
   .refine(key=>!DELIVERY_CONFIGURATION_KEYS.includes(key as typeof DELIVERY_CONFIGURATION_KEYS[number]),'Use the validated Shipping & Packaging settings controls.')
-  .refine(key=>!isReservedContentSettingKey(key),'Reserved content workspace keys cannot be accessed through site settings.');
-export const siteSettingsRouter = router({
-  /** Public: read all settings as a key-value map */
-  getAll: publicProcedure.query(async () => {
-    const db = await getDb();
-    if (!db) return {} as Record<string, string>;
-    const rows = await db.select().from(siteSettings);
-    return Object.fromEntries(rows.filter(r=>PUBLIC_KEYS.has(r.key)).map((r: { key: string; value: string }) => [r.key, r.value])) as Record<string, string>;
-  }),
+  .refine(key=>!isReservedContentSettingKey(key),'Reserved content workspace keys cannot be accessed through site settings.')
+  .refine(key=>isRegisteredSiteSetting(key),'Unknown setting. Only registered site settings can be saved.');
 
-  /** Public: read a single setting by key */
+/** Upsert registered settings in one transaction so a bulk save is all-or-nothing. */
+export async function saveSettings(entries:Array<{key:string;value:string}>){
+  const db = await getDb();
+  if (!db) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Settings cannot be saved while the database is unavailable." });
+  await db.transaction(async tx=>{
+    for (const {key,value} of entries) {
+      const def=SITE_SETTINGS_BY_KEY.get(key);
+      if(!def) throw new TRPCError({code:"BAD_REQUEST",message:`Unknown setting: ${key}`});
+      const v=normaliseSettingValue(def,value);
+      await tx.insert(siteSettings).values({key,value:v,label:def.label,group:def.group})
+        .onDuplicateKeyUpdate({set:{value:v,label:def.label,group:def.group}});
+    }
+  });
+  return entries.length;
+}
+
+export const siteSettingsRouter = router({
+  /** Public: registered public settings only (licence numbers only when their public switch is on). */
+  getAll: publicProcedure.query(async () => publicSettings(await readStoredSettings())),
+
+  /** Public: read a single public setting by key */
   get: publicProcedure
     .input(z.object({ key: z.string() }))
-    .query(async ({ input }) => {
-      if(!PUBLIC_KEYS.has(input.key))return "";
-      const db = await getDb();
-      if (!db) return "";
-      const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, input.key));
-      return row?.value ?? "";
-    }),
+    .query(async ({ input }) => publicSettings(await readStoredSettings())[input.key] ?? ""),
 
-  /** Admin: list all settings with labels and groups */
+  /** Admin: every registered setting (stored value or default), with labels, groups and storefront effect. */
   adminList: adminProcedure.query(async () => {
     const db = await getDb();
-    if (!db) return [];
-    return (await db.select().from(siteSettings).orderBy(siteSettings.group, siteSettings.key))
-      .filter(r=>!DELIVERY_CONFIGURATION_KEYS.includes(r.key as typeof DELIVERY_CONFIGURATION_KEYS[number])&&!isReservedContentSettingKey(r.key));
+    if (!db) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Settings are unavailable while the database is unavailable." });
+    const stored = await readStoredSettings();
+    return SITE_SETTINGS.map(def=>({
+      key:def.key,label:def.label,group:def.group,kind:def.kind,public:def.public,help:def.help??null,
+      storefrontEffect:def.storefrontEffect,value:stored[def.key] ?? def.defaultValue,saved:def.key in stored,
+    }));
   }),
 
-  /** Admin: upsert a setting value */
+  /** Admin: upsert a registered setting value */
   set: adminProcedure
     .input(z.object({ key: editableKey, value: z.string().max(2048) }))
-    .mutation(async ({ input }) => {
-      const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      await db
-        .update(siteSettings)
-        .set({ value: input.value })
-        .where(eq(siteSettings.key, input.key));
-      return { success: true };
-    }),
+    .mutation(async ({ input }) => { await saveSettings([input]); return { success: true }; }),
 
-  /** Admin: bulk upsert multiple settings at once */
+  /** Admin: bulk upsert registered settings atomically */
   setBulk: adminProcedure
-    .input(z.array(z.object({ key: editableKey, value: z.string().max(2048) })))
-    .mutation(async ({ input }) => {
-      const db = await getDb();
-      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-      for (const { key, value } of input) {
-        await db.update(siteSettings).set({ value }).where(eq(siteSettings.key, key));
-      }
-      return { success: true, updated: input.length };
-    }),
+    .input(z.array(z.object({ key: editableKey, value: z.string().max(2048) })).max(100))
+    .mutation(async ({ input }) => ({ success: true, updated: await saveSettings(input) })),
 });

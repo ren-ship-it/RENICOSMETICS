@@ -199,6 +199,68 @@ export default function AdminMessages() {
           )}
         </DialogContent>
       </Dialog>
+      <div className="max-w-5xl mx-auto mt-8">
+        <EmailDeliveryPanel />
+      </div>
     </AdminLayout>
+  );
+}
+
+const KIND_LABEL: Record<string, string> = {
+  order_paid: "Order confirmation",
+  refund: "Refund confirmation",
+  order_shipped: "Dispatch notice",
+  order_delivered: "Delivery confirmation",
+  order_cancelled: "Cancellation notice",
+  enquiry_ack: "Enquiry acknowledgement",
+};
+
+/** Customer email queue: what was delivered, what is retrying, and what needs staff attention. */
+function EmailDeliveryPanel() {
+  const utils = trpc.useUtils();
+  const overview = trpc.messages.emailDelivery.useQuery(undefined, { retry: 1 });
+  const retry = trpc.messages.retryEmail.useMutation({
+    onSuccess: r => { toast.success(r.deliveredNow ? "Email delivered" : "Email returned to the queue"); utils.messages.emailDelivery.invalidate(); },
+    onError: e => toast.error(e.message),
+  });
+  if (overview.isLoading) return <p className="text-sm text-gray-600">Loading email delivery…</p>;
+  if (overview.isError || !overview.data)
+    return (
+      <div className="p-4 border border-amber-300 bg-amber-50 text-sm" data-email-delivery="unavailable">
+        Email delivery status is unavailable right now. This is not the same as “no problems”.{" "}
+        <button type="button" className="underline" onClick={() => overview.refetch()}>Retry</button>
+      </div>
+    );
+  const { counts, attention, providerConfigured } = overview.data;
+  return (
+    <section className="bg-[#F4F4F0] border border-[#2D2C2C]/8 p-5" data-email-delivery="ready" aria-labelledby="email-delivery-heading">
+      <h2 id="email-delivery-heading" className="text-sm font-semibold text-[#2D2C2C]">Email delivery</h2>
+      <p className="text-xs text-gray-600 mt-1">
+        Customer emails are queued and retried automatically. A failed email never changes the order or enquiry.
+      </p>
+      {!providerConfigured && (
+        <p className="text-xs text-amber-700 mt-2">The email provider is not configured, so customer emails are waiting in the queue.</p>
+      )}
+      <p className="text-xs text-[#2D2C2C] mt-3">
+        Delivered {counts.delivered ?? 0} · Waiting {counts.pending ?? 0} · Failed {counts.failed ?? 0} · Blocked (bounced/complaint) {counts.suppressed ?? 0}
+      </p>
+      {attention.length > 0 && (
+        <ul className="mt-3 divide-y divide-[#2D2C2C]/8">
+          {attention.map(row => (
+            <li key={row.id} className="py-2 flex items-center justify-between gap-3 text-xs">
+              <span>
+                <strong>{KIND_LABEL[row.kind] ?? row.kind}</strong> · {row.id} · {row.status === "failed" ? "Failed" : row.status === "suppressed" ? "Blocked: recipient bounced or complained" : `Retrying (attempt ${row.attempts})`}
+                {row.lastError ? <span className="block text-gray-600">{row.lastError}</span> : null}
+              </span>
+              {row.status === "failed" && (
+                <button type="button" className="underline font-medium" disabled={retry.isPending} onClick={() => retry.mutate({ id: row.id })}>
+                  Retry
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
