@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented synthetic TOTP test vectors (base32 of ASCII digits), not credentials"
+regexes = ['''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
+paths = ['''server/.*\.test\.ts''']

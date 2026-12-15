@@ -18,7 +18,7 @@ export function mfaEncryptionConfigured() {
 }
 export function encryptMfaSecret(secret: string) {
   const iv = randomBytes(12),
-    cipher = createCipheriv("aes-256-gcm", key(), iv);
+    cipher = createCipheriv("aes-256-gcm", key(), iv, { authTagLength: 16 });
   const ciphertext = Buffer.concat([
     cipher.update(secret, "utf8"),
     cipher.final(),
@@ -37,12 +37,16 @@ export function decryptMfaSecret(secret: string | null | undefined) {
   const [prefix, version, iv, tag, data, ...extra] = secret.split(":");
   if (prefix !== "enc" || version !== "v1" || extra.length || !data)
     throw Error("Invalid encrypted MFA secret");
+  const authTag = Buffer.from(tag, "base64");
+  // Reject truncated tags: GCM would otherwise accept a shorter, forgeable tag.
+  if (authTag.length !== 16) throw Error("Invalid encrypted MFA secret");
   const decipher = createDecipheriv(
     "aes-256-gcm",
     key(),
-    Buffer.from(iv, "base64")
+    Buffer.from(iv, "base64"),
+    { authTagLength: 16 }
   );
-  decipher.setAuthTag(Buffer.from(tag, "base64"));
+  decipher.setAuthTag(authTag);
   return Buffer.concat([
     decipher.update(Buffer.from(data, "base64")),
     decipher.final(),
