@@ -843,6 +843,30 @@ describe.skipIf(!url)(
           .where(eq(analyticsEvents.eventType, "journey_purchase"))
       ).toHaveLength(1);
     });
+
+    it("records one verified purchase exactly once under concurrent returns (two tabs, two browsers, retries)", async () => {
+      const { session } = await paidOrder();
+      const callFor = async (visitorId: string) => {
+        const context = ctx(), caller = appRouter.createCaller(context);
+        await caller.analytics.recordConsent({ visitorId, analytics: false, journeys: true, marketing: false, personalisation: false });
+        context.req.headers.cookie = CONSENT_COOKIE + "=" + (context.res.cookie as any).mock.calls.find((c: any) => c[0] === CONSENT_COOKIE)[1];
+        return caller;
+      };
+      const callers = [await callFor("concurrent-a"), await callFor("concurrent-a"), await callFor("concurrent-b")];
+      const results = await Promise.all(
+        Array.from({ length: 9 }, (_, i) =>
+          callers[i % 3].analytics.confirmJourneyPurchase({
+            visitorId: i % 3 === 2 ? "concurrent-b" : "concurrent-a",
+            sessionId: `session-concurrent-${i % 3}`,
+            stripeSessionId: session.id,
+          })
+        )
+      );
+      expect(results.every(r => r.accepted)).toBe(true);
+      expect(
+        await (await database()).select().from(analyticsEvents).where(eq(analyticsEvents.eventType, "journey_purchase"))
+      ).toHaveLength(1);
+    });
     it("saves a validated private AI report and reuses it across reloads and cost-guarded refresh", async () => {
       await paidOrder();
       const interpretation = {

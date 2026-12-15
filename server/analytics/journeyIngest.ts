@@ -136,9 +136,14 @@ export const confirmJourneyPurchase = publicProcedure
     if (prior) return { accepted: true };
     const now = Date.now(),
       req = deriveRequestContext(ctx.req);
+    // The select above is only a fast path: two concurrent returns (two tabs,
+    // a retry) can both pass it. The UNIQUE dedupeKey makes the database the
+    // arbiter, so one verified purchase is recorded exactly once.
+    try {
     await db
       .insert(analyticsEvents)
       .values({
+        dedupeKey: receiptKey,
         visitorId: input.visitorId,
         sessionId: input.sessionId,
         classification: "pseudonymised",
@@ -159,5 +164,10 @@ export const confirmJourneyPurchase = publicProcedure
           version: 1,
         },
       });
+    } catch (error) {
+      const e = error as { code?: string; errno?: number; cause?: { code?: string; errno?: number } };
+      const duplicate = [e?.code, e?.cause?.code].includes("ER_DUP_ENTRY") || [e?.errno, e?.cause?.errno].includes(1062);
+      if (!duplicate) throw error;
+    }
     return { accepted: true };
   });

@@ -384,6 +384,8 @@ export const analyticsEvents = mysqlTable("analyticsEvents", {
   customerId: int("customerId"),
   // Arbitrary, non-sensitive structured detail
   metadata: json("metadata"),
+  /** Database-enforced idempotency key (e.g. verified purchase receipt). NULL for ordinary events; unique when set. */
+  dedupeKey: varchar("dedupeKey", { length: 64 }).unique(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, table => [index("analytics_journey_window").on(table.consentJourneys, table.createdAt)]);
 
