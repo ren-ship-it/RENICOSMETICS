@@ -14,6 +14,22 @@ export const BUNDLE_PRODUCT_SLUGS = [
 /** The verified current saving: $1,190 individual total less $90 = $1,100. */
 export const PROTOCOL_BUNDLE_DISCOUNT_AUD = 90;
 
+/**
+ * Protocol-saving policy. This is the single switch for every surface (product
+ * pages, cart, drawer, checkout, server payment creation, orders, emails).
+ *
+ *  - "exact-one-set"   : the CURRENT, released rule. A$90 only for a basket that
+ *                        is exactly one set of the four products.
+ *  - "per-complete-set": PROPOSED owner policy (RC-012 option 1). A$90 for each
+ *                        complete four-product set; extra paid items keep the
+ *                        saving; an incomplete further set earns nothing.
+ *
+ * "per-complete-set" is implemented and tested but is NOT active: changing this
+ * constant is a commercial decision that requires owner approval.
+ */
+export type BundlePolicy = "exact-one-set" | "per-complete-set";
+export const ACTIVE_BUNDLE_POLICY: BundlePolicy = "exact-one-set";
+
 /** The only zero-price cart line accepted as a complimentary purchase gift. */
 export const COMPLIMENTARY_GIFT_SLUG = "gwp-hydration-booster-5ml";
 
@@ -56,21 +72,42 @@ export function isComplimentaryGift(line: CommerceLine, giftSlug = COMPLIMENTARY
   return isConfiguredComplimentaryGift(line, giftSlug) && lineQuantity(line) === 1;
 }
 
-/**
- * Returns the fixed current protocol saving only for one exact set of the
- * four live Phase 1 products. Extra paid products, duplicate quantities and
- * partial protocols never receive the discount, so it cannot silently stack.
- */
-export function calculateBundleDiscount(lines: CommerceLine[], giftSlug = COMPLIMENTARY_GIFT_SLUG): number {
-  const paidLines = lines.filter(line => !isComplimentaryGift(line, giftSlug) && linePrice(line) > 0 && lineQuantity(line) > 0);
+function paidQuantitiesBySlug(lines: CommerceLine[], giftSlug: string): Map<string, number> {
   const quantities = new Map<string, number>();
-  for (const line of paidLines) {
+  for (const line of lines) {
+    if (isComplimentaryGift(line, giftSlug) || linePrice(line) <= 0 || lineQuantity(line) <= 0) continue;
     const slug = lineSlug(line);
     quantities.set(slug, (quantities.get(slug) ?? 0) + lineQuantity(line));
   }
+  return quantities;
+}
 
-  const hasOnlyProtocolProducts = paidLines.every(line =>
-    (BUNDLE_PRODUCT_SLUGS as readonly string[]).includes(lineSlug(line)),
+/**
+ * Number of complete four-product protocol sets in the paid lines: the lowest
+ * paid quantity across the four Phase 1 products. Complimentary gifts and any
+ * unrelated products never reduce or increase the count.
+ */
+export function countCompleteProtocolSets(lines: CommerceLine[], giftSlug = COMPLIMENTARY_GIFT_SLUG): number {
+  const quantities = paidQuantitiesBySlug(lines, giftSlug);
+  return Math.min(...BUNDLE_PRODUCT_SLUGS.map(slug => quantities.get(slug) ?? 0));
+}
+
+/**
+ * Protocol saving for the given policy. The default is the released
+ * "exact-one-set" rule: extra paid products, duplicate quantities and partial
+ * protocols never receive the discount, so it cannot silently stack.
+ */
+export function calculateBundleDiscount(
+  lines: CommerceLine[],
+  giftSlug = COMPLIMENTARY_GIFT_SLUG,
+  policy: BundlePolicy = ACTIVE_BUNDLE_POLICY,
+): number {
+  if (policy === "per-complete-set") {
+    return countCompleteProtocolSets(lines, giftSlug) * PROTOCOL_BUNDLE_DISCOUNT_AUD;
+  }
+  const quantities = paidQuantitiesBySlug(lines, giftSlug);
+  const hasOnlyProtocolProducts = Array.from(quantities.keys()).every(slug =>
+    (BUNDLE_PRODUCT_SLUGS as readonly string[]).includes(slug),
   );
   const hasOneOfEach = BUNDLE_PRODUCT_SLUGS.every(slug => quantities.get(slug) === 1);
 
@@ -79,11 +116,15 @@ export function calculateBundleDiscount(lines: CommerceLine[], giftSlug = COMPLI
     : 0;
 }
 
-export function getBundlePricing(lines: CommerceLine[], giftSlug = COMPLIMENTARY_GIFT_SLUG): BundlePricing {
+export function getBundlePricing(
+  lines: CommerceLine[],
+  giftSlug = COMPLIMENTARY_GIFT_SLUG,
+  policy: BundlePolicy = ACTIVE_BUNDLE_POLICY,
+): BundlePricing {
   const merchandiseSubtotal = lines
     .filter(line => !isComplimentaryGift(line, giftSlug))
     .reduce((sum, line) => sum + linePrice(line) * lineQuantity(line), 0);
-  const bundleDiscount = Math.min(calculateBundleDiscount(lines, giftSlug), merchandiseSubtotal);
+  const bundleDiscount = Math.min(calculateBundleDiscount(lines, giftSlug, policy), merchandiseSubtotal);
   return {
     eligible: bundleDiscount > 0,
     merchandiseSubtotal,

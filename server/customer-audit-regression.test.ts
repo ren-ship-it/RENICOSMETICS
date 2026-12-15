@@ -240,7 +240,9 @@ describe("AUD-2026 storefront integration guards", () => {
   it("uses a branded accessible missing-product page and a human-readable privacy update date", () => {
     const product = read("client/src/pages/ProductPage.tsx");
     const privacy = read("client/src/pages/PrivacyPage.tsx");
-    expect(product).toContain('PageErrorBoundary pageName="Product not found"');
+    // A confirmed-missing product keeps the branded page; loading/unavailable use distinct states.
+    expect(product).toContain('state === "missing" ? "Product not found" : "Product loading"');
+    expect(product).toContain('data-catalogue-state={state}');
     expect(product).toContain('className="container pt-40 pb-24 text-center"');
     expect(product).toContain("Browse the collection");
     expect(privacy).toContain('const PRIVACY_POLICY_UPDATED_DATE = "22 September 2026"');
@@ -449,7 +451,8 @@ describe("AUD-2026 storefront integration guards", () => {
   it("does not expose static Phase 2 records as purchasable fallbacks while the live catalogue is loading", () => {
     const hook = read("client/src/hooks/useStorefrontProducts.ts");
     expect(hook).toContain(".filter(p => p.phase === 1)");
-    expect(hook).toContain("Phase 2\n    // presentation records are intentionally excluded");
+    expect(hook).toContain("Phase 2 presentation records stay excluded");
+    expect(hook).toContain("availabilityConfirmed: false");
   });
 
   it("uses substantiable transparency language on high-visibility trust surfaces", () => {
