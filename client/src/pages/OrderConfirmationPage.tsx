@@ -145,24 +145,7 @@ export default function OrderConfirmationPage() {
             {/* Post-purchase upsell — one complementary product */}
             <PostPurchaseUpsell />
 
-            {/* Referral CTA — highest-intent moment for referral conversion */}
-            <div
-              className="text-left p-6 mb-10"
-              style={{ background: "#2D2C2C" }}
-            >
-              <p className="text-xs font-medium tracking-widest uppercase mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>Give $20, Get $20</p>
-              <h2 className="font-display text-base font-medium mb-3" style={{ color: "#FAFAF7" }}>
-                Share Reni with someone who takes their skin seriously.
-              </h2>
-              <p className="text-xs mb-5" style={{ color: "rgba(255,255,255,0.6)", lineHeight: "1.7" }}>
-                When they place their first order using your referral link, you both receive <strong style={{ color: "#FAFAF7" }}>$20 off</strong> your next purchase. No limits on referrals.
-              </p>
-              <Link href="/referral">
-                <button className="btn-reni-outline flex items-center gap-2" style={{ borderColor: "rgba(255,255,255,0.3)", color: "#FAFAF7" }}>
-                  Get Your Referral Link <ArrowRight size={13} />
-                </button>
-              </Link>
-            </div>
+            {/* Referral promotion removed while the referral programme is paused (terms not yet approved). */}
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/shop">

@@ -5,27 +5,19 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageErrorBoundary from "@/components/PageErrorBoundary";
 import { useSEO } from "@/hooks/useSEO";
-import { Star, Gift, ShoppingBag, MessageSquare, Users, Calendar } from "lucide-react";
+import { Gift } from "lucide-react";
 
-const EARN_RULES = [
-  { icon: <ShoppingBag size={20} />, label: "Every purchase", points: "1 point per $1 spent" },
-  { icon: <MessageSquare size={20} />, label: "Write a review", points: "50 points" },
-  { icon: <Users size={20} />, label: "Refer a friend", points: "100 points" },
-  { icon: <Calendar size={20} />, label: "Birthday bonus", points: "200 points" },
-  { icon: <Star size={20} />, label: "Account sign-up", points: "100 points" },
-];
-
-const REDEEM_TIERS = [
-  { points: 500, reward: "$5 off your next order" },
-  { points: 1000, reward: "$10 off your next order" },
-  { points: 2500, reward: "$30 off your next order" },
-  { points: 5000, reward: "$75 off your next order" },
-];
+/*
+ * Points are not earned or redeemed automatically: no earning or redemption
+ * rule is implemented at checkout and none has been approved. This page must
+ * not advertise rewards the store does not deliver. Existing balances are
+ * preserved and shown to their verified owner.
+ */
 
 export default function LoyaltyPage() {
   useSEO({
     title: "Reni Rewards",
-    description: "Earn points on every purchase and redeem them for exclusive rewards.",
+    description: "An update on Reni Rewards points.",
     url: "/loyalty",
   });
 
@@ -48,56 +40,16 @@ export default function LoyaltyPage() {
                 Reni Rewards
               </p>
               <h1 className="text-[clamp(2rem,5vw,2.75rem)] font-sans font-medium tracking-[-0.03em] mb-4" style={{ color: "#2D2C2C" }}>
-                Every purchase, <em className="font-display font-normal">rewarded.</em>
+                Reni Rewards <em className="font-display font-normal">update.</em>
               </h1>
               <p className="text-sm leading-relaxed mx-auto" style={{ color: "rgba(45,44,44,0.6)", maxWidth: "520px" }}>
-                Earn points on every order, review, and referral. Redeem them for money off your next purchase.
+                Points are not currently earned or redeemed automatically while we finalise the programme terms. Any points already in your account are kept, and you can contact us about using them.
               </p>
             </div>
 
-            {/* Earn Rules */}
-            <section className="mb-16">
-              <p className="text-[10px] tracking-[0.25em] uppercase mb-6" style={{ color: "rgba(45,44,44,0.6)" }}>
-                How to Earn
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {EARN_RULES.map((rule, i) => (
-                  <div
-                    key={i}
-                    className="p-6 flex items-start gap-4"
-                    style={{ background: "#fff", border: "1px solid rgba(45,44,44,0.08)" }}
-                  >
-                    <div className="mt-0.5" style={{ color: "rgba(45,44,44,0.5)" }}>{rule.icon}</div>
-                    <div>
-                      <p className="text-sm font-medium mb-0.5" style={{ color: "#2D2C2C" }}>{rule.label}</p>
-                      <p className="text-xs" style={{ color: "rgba(45,44,44,0.5)" }}>{rule.points}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Redeem Tiers */}
-            <section className="mb-16">
-              <p className="text-[10px] tracking-[0.25em] uppercase mb-6" style={{ color: "rgba(45,44,44,0.6)" }}>
-                Redeem Your Points
-              </p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {REDEEM_TIERS.map((tier, i) => (
-                  <div
-                    key={i}
-                    className="p-6 text-center"
-                    style={{ background: "#fff", border: "1px solid rgba(45,44,44,0.08)" }}
-                  >
-                    <div className="text-2xl font-light mb-1" style={{ color: "#2D2C2C", fontFamily: "Cormorant Garamond, serif" }}>
-                      {tier.points.toLocaleString()}
-                    </div>
-                    <p className="text-[10px] tracking-widest uppercase mb-3" style={{ color: "rgba(45,44,44,0.6)" }}>points</p>
-                    <p className="text-xs font-medium" style={{ color: "#2D2C2C" }}>{tier.reward}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <p className="text-sm mb-12 text-center">
+              <Link href="/contact" className="underline underline-offset-4" style={{ color: "#2D2C2C" }}>Contact customer support about an existing balance</Link>
+            </p>
 
             {/* Balance Checker */}
             <section className="p-8" style={{ background: "#fff", border: "1px solid rgba(45,44,44,0.08)" }}>
@@ -131,7 +83,7 @@ export default function LoyaltyPage() {
 
                   {balanceData.balance === 0 && (
                     <p className="text-sm" style={{ color: "rgba(45,44,44,0.5)" }}>
-                      No points found for this email. Points are earned on qualifying purchases.
+                      There are no points on this account.
                     </p>
                   )}
 

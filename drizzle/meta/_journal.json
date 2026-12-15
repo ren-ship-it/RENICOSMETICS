@@ -246,6 +246,13 @@
       "when": 1797346690436,
       "tag": "0034_commerce_outbox_delivery_state",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "5",
+      "when": 1797378875975,
+      "tag": "0035_gift_card_kind",
+      "breakpoints": true
     }
   ]
 }

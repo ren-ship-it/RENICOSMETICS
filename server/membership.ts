@@ -38,23 +38,25 @@ export function computeTier(cumulativeSpend: number): MembershipTier {
 
 // ── Tier benefits copy ───────────────────────────────────────────────────────
 export const TIER_BENEFITS: Record<MembershipTier, string[]> = {
+  // Kept identical to the storefront membership page. Only benefits the store
+  // actually provides may be listed; no discount or free-shipping benefit is
+  // implemented at checkout, so none is advertised.
   protocol: [
     "Early access to new product launches",
-    "Exclusive member-only content & protocols",
-    "Birthday reward",
+    "Member-only updates and content",
+    "Birthday message",
   ],
   advanced: [
     "Everything in Protocol",
-    "Free standard shipping on every order",
-    "10% loyalty discount on all products",
-    "Priority customer support",
+    "Current delivery terms shown at checkout",
+    "Priority support where available",
+    "Early information about selected releases",
   ],
   clinical: [
     "Everything in Advanced",
-    "15% loyalty discount on all products",
-    "Complimentary skin consultation",
-    "Exclusive Clinical-grade formulations access",
-    "Dedicated account manager",
+    "Priority updates about selected releases",
+    "Access subject to current availability",
+    "Membership support through the standard contact channels",
   ],
 };
 

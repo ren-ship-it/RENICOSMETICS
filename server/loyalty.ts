@@ -4,6 +4,7 @@ import { randomInt } from "crypto";
  * Loyalty, Gift Cards, and Store Credit Router
  */
 import { z } from "zod";
+import { GIFT_CARD_KINDS, validateGiftCardExpiry } from "../shared/giftCardPolicy";
 import { router, publicProcedure, protectedProcedure, customerProcedure , adminProcedure} from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
@@ -135,9 +136,12 @@ export const giftCardsRouter = router({
       recipientName: z.string().max(256).optional(),
       message: z.string().max(2000).optional(),
       expiresInDays: z.number().int().min(1).max(3650).optional(),
+      kind: z.enum(GIFT_CARD_KINDS),
     }))
     .mutation(async ({ ctx, input }) => {
       requireStaffCapability(ctx.user, "issue_value");
+      const expiryProblem = validateGiftCardExpiry(input.kind, input.expiresInDays);
+      if (expiryProblem) throw new TRPCError({ code: "BAD_REQUEST", message: expiryProblem });
       const dbConn = await getDb();
       if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
@@ -156,9 +160,10 @@ export const giftCardsRouter = router({
         message: input.message ?? null,
         status: "active",
         expiresAt,
+        kind: input.kind,
       });
 
-      return { code, amount: input.amount };
+      return { code, amount: input.amount, expiresAt };
     }),
 
   // Admin: list all gift cards

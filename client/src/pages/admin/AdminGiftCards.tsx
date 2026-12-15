@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { PURCHASED_GIFT_CARD_MIN_DAYS, validateGiftCardExpiry } from "@shared/giftCardPolicy";
 import { Gift, Plus, Copy, RefreshCw } from "lucide-react";
 
 export default function AdminGiftCards() {
@@ -19,6 +20,7 @@ export default function AdminGiftCards() {
     recipientName: "",
     message: "",
     expiresInDays: "",
+    kind: "" as "" | "purchased" | "promotional",
   });
   const [issuedCode, setIssuedCode] = useState<string | null>(null);
 
@@ -30,16 +32,21 @@ export default function AdminGiftCards() {
     onSuccess: (data) => {
       setIssuedCode(data.code);
       utils.giftCards.adminList.invalidate();
-      setForm({ amount: "", recipientEmail: "", recipientName: "", message: "", expiresInDays: "" });
+      setForm({ amount: "", recipientEmail: "", recipientName: "", message: "", expiresInDays: "", kind: "" });
     },
-    onError: () => toast.error("Failed to issue gift card"),
+    onError: (error) => toast.error(error.message || "Failed to issue gift card"),
   });
 
   const handleIssue = (e: React.FormEvent) => {
     e.preventDefault();
     const amount = parseFloat(form.amount);
     if (isNaN(amount) || amount <= 0) { toast.error("Please enter a valid amount."); return; }
+    if (!form.kind) { toast.error("Choose whether this card was purchased or is promotional."); return; }
+    const days = form.expiresInDays ? parseInt(form.expiresInDays) : undefined;
+    const problem = validateGiftCardExpiry(form.kind, days);
+    if (problem) { toast.error(problem); return; }
     issueMutation.mutate({
+      kind: form.kind,
       amount,
       recipientEmail: form.recipientEmail.trim() || undefined,
       recipientName: form.recipientName.trim() || undefined,
@@ -132,11 +139,25 @@ export default function AdminGiftCards() {
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Expires In (days, leave blank for 3 years)</Label>
+                    <Label className="text-xs" htmlFor="gift-card-kind">Card type</Label>
+                    <select
+                      id="gift-card-kind"
+                      className="mt-1 w-full border rounded-sm p-2 text-sm bg-white"
+                      value={form.kind}
+                      onChange={e => setForm(f => ({ ...f, kind: e.target.value as "" | "purchased" | "promotional" }))}
+                      required
+                    >
+                      <option value="">Choose…</option>
+                      <option value="purchased">Purchased by a customer (minimum 3-year validity)</option>
+                      <option value="promotional">Promotional / free (not sold)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <Label className="text-xs">Expires in (days). Leave blank for no expiry.</Label>
                     <Input
                       type="number"
                       min="1"
-                      placeholder="1095"
+                      placeholder={form.kind === "purchased" ? `${PURCHASED_GIFT_CARD_MIN_DAYS} or more` : "Optional"}
                       value={form.expiresInDays}
                       onChange={e => setForm(f => ({ ...f, expiresInDays: e.target.value }))}
                       className="mt-1"
@@ -175,6 +196,8 @@ export default function AdminGiftCards() {
                   <th className="text-right p-3 text-xs text-muted-foreground font-medium">Initial</th>
                   <th className="text-left p-3 text-xs text-muted-foreground font-medium">Status</th>
                   <th className="text-left p-3 text-xs text-muted-foreground font-medium">Issued</th>
+                  <th className="text-left p-3 text-xs text-muted-foreground font-medium">Expires</th>
+                  <th className="text-left p-3 text-xs text-muted-foreground font-medium">Type</th>
                 </tr>
               </thead>
               <tbody>
@@ -195,6 +218,12 @@ export default function AdminGiftCards() {
                     </td>
                     <td className="p-3 text-xs text-muted-foreground">
                       {new Date(card.createdAt).toLocaleDateString("en-AU")}
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground">
+                      {card.expiresAt ? new Date(card.expiresAt).toLocaleDateString("en-AU") : "No expiry"}
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground">
+                      {card.kind === "purchased" ? "Purchased" : card.kind === "promotional" ? "Promotional" : "Not recorded"}
                     </td>
                   </tr>
                 ))}

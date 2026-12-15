@@ -155,11 +155,11 @@ export default function GiftCardsPage() {
                     <p className="text-3xl font-light" style={{ color: "#2D2C2C", fontFamily: "Cormorant Garamond, serif" }}>
                       ${parseFloat(cardData.currentBalance ?? "0").toFixed(2)} {cardData.currency}
                     </p>
-                    {cardData.expiresAt && (
-                      <p className="text-xs mt-2" style={{ color: "rgba(45,44,44,0.5)" }}>
-                        Expires {new Date(cardData.expiresAt).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}
-                      </p>
-                    )}
+                    <p className="text-xs mt-2" style={{ color: "rgba(45,44,44,0.5)" }} data-gift-card-expiry>
+                      {cardData.expiresAt
+                        ? `Expires ${new Date(cardData.expiresAt).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}`
+                        : "No expiry date"}
+                    </p>
                   </div>
                 )}
               </section>
@@ -170,7 +170,8 @@ export default function GiftCardsPage() {
               <p className="text-[10px] tracking-widest uppercase mb-3" style={{ color: "rgba(45,44,44,0.6)" }}>Gift Card Terms</p>
               <ul className="space-y-1">
                 {[
-                  "Gift cards are valid for 3 years from date of issue.",
+                  "Purchased gift cards are valid for at least 3 years from the date of issue. The expiry date, if any, is shown with your balance.",
+                  "Complimentary or promotional cards show their own expiry date with the balance.",
                   "Gift cards cannot be exchanged for cash.",
                   "Gift cards can be used in conjunction with promotional codes.",
                   "Lost or stolen gift cards cannot be replaced.",

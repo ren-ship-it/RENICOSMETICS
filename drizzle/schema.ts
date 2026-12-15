@@ -972,6 +972,8 @@ export const giftCards = mysqlTable("giftCards", {
   status: mysqlEnum("status", ["active", "redeemed", "expired", "cancelled"]).default("active").notNull(),
   expiresAt: timestamp("expiresAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  /** purchased (ACCC 3-year minimum applies) | promotional (free/promotional) | unspecified (issued before this field existed). */
+  kind: varchar("kind", { length: 16 }).default("unspecified").notNull(),
 });
 export type GiftCard = typeof giftCards.$inferSelect;
 export type InsertGiftCard = typeof giftCards.$inferInsert;

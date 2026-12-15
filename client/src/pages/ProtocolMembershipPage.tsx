@@ -26,7 +26,7 @@ const TIER_BENEFITS: Record<string, string[]> = {
   protocol: [
     "Early access to new product launches",
     "Member-only updates and content",
-    "Birthday recognition gift",
+    "Birthday message",
   ],
   advanced: [
     "Everything in Protocol",

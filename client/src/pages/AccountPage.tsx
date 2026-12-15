@@ -1085,15 +1085,15 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
           style={{ background: "rgba(45,44,44,0.04)", border: `1px solid ${CREAM_BORDER}` }}
         >
           <div>
-            <p className="text-sm font-medium mb-1" style={{ color: OBSIDIAN }}>Introduce a friend to the protocol.</p>
-            <p className="text-[12px]" style={{ color: MUTED }}>When they place their first order using your link, they receive a welcome discount and you receive a reward code for your next order.</p>
+            <p className="text-sm font-medium mb-1" style={{ color: OBSIDIAN }}>Referral programme update</p>
+            <p className="text-[12px]" style={{ color: MUTED }}>New referral links are temporarily unavailable while we update the programme. Questions about an existing referral or reward can be sent to customer support.</p>
           </div>
           <Link href="/referral">
             <span
               className="flex-shrink-0 px-5 py-2.5 text-[11px] tracking-widest uppercase font-semibold transition-opacity hover:opacity-80 whitespace-nowrap"
               style={{ background: OBSIDIAN, color: ALABASTER }}
             >
-              Get your link
+              Read the update
             </span>
           </Link>
         </div>

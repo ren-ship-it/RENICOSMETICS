@@ -630,7 +630,7 @@ export default function CheckoutPage() {
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B7A3E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                       <span style={{ color: "#6B7A3E" }}>
-                        Referral code <strong>{referralCode.toUpperCase()}</strong> will be auto-applied at checkout.
+                        Referral code <strong>{referralCode.toUpperCase()}</strong> is recorded with this order. It does not change the price shown.
                       </span>
                     </div>
                   )}
