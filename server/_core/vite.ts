@@ -5,6 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
+import { registerProductRoute } from "../seo/productRoute";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -30,6 +31,12 @@ export async function setupVite(app: Express, server: Server) {
       return;
     }
     next();
+  });
+  registerProductRoute(app, async req => {
+    const clientTemplate = path.resolve(import.meta.dirname, "../..", "client", "index.html");
+    let template = await fs.promises.readFile(clientTemplate, "utf-8");
+    template = template.replace(`src="/src/main.tsx"`, `src="/src/main.tsx?v=${nanoid()}"`);
+    return vite.transformIndexHtml(req.originalUrl, template);
   });
   app.use("*", async (req, res, next) => {
     const url = req.originalUrl;
@@ -74,6 +81,8 @@ export function serveStatic(app: Express) {
   app.use("/assets", express.static(path.join(distPath,"assets"),{immutable:true,maxAge:"1y"}));
   app.use("/assets", (_req,res)=>res.status(404).type("text/plain").send("Asset unavailable. Reload the page."));
   app.use(express.static(distPath,{setHeaders:(res,file)=>{if((file.endsWith(".html")||file.endsWith("release.json"))&&!res.hasHeader("Cache-Control"))res.setHeader("Cache-Control","no-cache");}}));
+
+  registerProductRoute(app, async () => fs.promises.readFile(path.resolve(distPath, "index.html"), "utf-8"));
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {

@@ -722,6 +722,9 @@ export const appRouter = router({
     // Public catalogue for the storefront (DB is the source of truth; the client
     // merges these over the static presentational defaults).
     listPublic: publicProcedure.query(async () => {
+      // An unreachable store must read as UNAVAILABLE, not as an empty catalogue
+      // (the storefront treats an empty answer as authoritative).
+      if (!(await db.getDb())) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "Catalogue temporarily unavailable" });
       return db.getPublicProducts();
     }),
 
