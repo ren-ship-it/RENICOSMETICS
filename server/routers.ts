@@ -1078,6 +1078,22 @@ export const appRouter = router({
       }),
   }),
 
+//  Admin: Financial summary (authoritative order/refund records only)
+  finance: router({
+    report: adminProcedure
+      .input(z.object({ from: z.string().datetime(), to: z.string().datetime() }))
+      .query(async ({ ctx, input }) => {
+        requireStaffCapability(ctx.user, "view_insights");
+        await requireAdminData("Financial records");
+        const { getFinancialReport } = await import("./analytics/financialReport");
+        try {
+          return await getFinancialReport({ from: new Date(input.from), to: new Date(input.to) });
+        } catch (error) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: error instanceof Error ? error.message : "Report unavailable" });
+        }
+      }),
+  }),
+
 //  Admin: Orders
   orders: router({
     list: adminProcedure

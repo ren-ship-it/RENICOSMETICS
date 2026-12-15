@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowUpRight, RefreshCw, ShieldCheck, Info } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { trpc } from "@/lib/trpc";
+import FinancialSummaryPanel from "@/components/FinancialSummaryPanel";
 const money = (n: number) =>
   new Intl.NumberFormat("en-AU", {
     style: "currency",
@@ -26,6 +27,7 @@ export default function AdminAnalytics() {
   return (
     <AdminLayout>
       <div className="admin-dashboard">
+        <FinancialSummaryPanel />
         <div className="admin-dashboard-heading">
           <div>
             <p className="admin-eyebrow">
