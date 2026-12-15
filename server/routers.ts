@@ -369,6 +369,20 @@ const batchRouter = router({
     }),
 });
 
+
+/**
+ * Admin read contract (RENI-022). Shared list helpers return [] when no
+ * database handle exists, which the admin UI would render as "no records".
+ * Admin list procedures call this first so an unavailable store is reported as
+ * unavailable. It is deliberately NOT applied to shared/public helpers, whose
+ * storefront fallbacks are intentional.
+ */
+async function requireAdminData(what: string): Promise<void> {
+  if (!(await db.getDb())) {
+    throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: `${what} are temporarily unavailable. This is not an empty list. Retry shortly.` });
+  }
+}
+
 export const appRouter = router({
   emailOperations: emailOperationsRouter,
   shipping: shippingRouter,
@@ -693,6 +707,7 @@ export const appRouter = router({
     list: adminProcedure
       .input(z.object({ search: z.string().optional(), available: z.boolean().optional() }))
       .query(async ({ input }) => {
+        await requireAdminData("Products");
         return db.getAllProducts(input);
       }),
 
@@ -930,6 +945,7 @@ export const appRouter = router({
         emailVerified: z.boolean().optional(),
       }))
       .query(async ({ input }) => {
+        await requireAdminData("Customers");
         return db.getAllCustomers(input);
       }),
 
@@ -1048,6 +1064,7 @@ export const appRouter = router({
         offset: z.number().default(0),
       }))
       .query(async ({ input }) => {
+        await requireAdminData("Orders");
         return db.getAllOrders(input);
       }),
 
@@ -1501,6 +1518,7 @@ export const appRouter = router({
     list: adminProcedure
       .input(z.object({ unreadOnly: z.boolean().default(false) }))
       .query(async ({ input }) => {
+        await requireAdminData("Messages");
         return db.getAllContactMessages(input.unreadOnly);
       }),
 

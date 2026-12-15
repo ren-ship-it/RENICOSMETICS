@@ -196,6 +196,9 @@ function downloadCsv(rows: any[]) {
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
+/** Maximum orders requested per admin list load; surfaced in the header when reached. */
+const ORDER_LIST_LIMIT = 200;
+
 export default function AdminOrders() {
   const searchParams=useSearch();
   const [, navigate] = useLocation();
@@ -232,10 +235,10 @@ export default function AdminOrders() {
   }, [requestedStatus, statusFilter]);
 
   const utils = trpc.useUtils();
-  const { data: orders, isLoading } = trpc.orders.list.useQuery({
+  const { data: orders, isLoading, isError: ordersUnavailable, refetch: refetchOrders, isFetching: ordersFetching } = trpc.orders.list.useQuery({
     search: search || undefined,
     status: statusFilter !== "all" ? statusFilter : undefined,
-    limit: 200,
+    limit: ORDER_LIST_LIMIT,
   });
 
   const { data: orderDetail } = trpc.orders.byId.useQuery(
@@ -398,7 +401,13 @@ export default function AdminOrders() {
         {/* Header */}
         <AdminPageHeader
           title="Orders"
-          description={`${orders?.length ?? 0} orders · $${totalRevenue.toLocaleString("en-AU", { minimumFractionDigits: 2 })} revenue`}
+          description={
+            !orders
+              ? (ordersUnavailable ? "Order data unavailable" : "Loading orders…")
+              : orders.length >= ORDER_LIST_LIMIT
+                ? `Showing the latest ${ORDER_LIST_LIMIT} orders (list limit) · $${totalRevenue.toLocaleString("en-AU", { minimumFractionDigits: 2 })} paid revenue across these orders only`
+                : `${orders.length} orders · $${totalRevenue.toLocaleString("en-AU", { minimumFractionDigits: 2 })} paid revenue`
+          }
           backHref="/admin"
           backLabel="Back to Dashboard"
           actions={
@@ -487,15 +496,27 @@ export default function AdminOrders() {
             <div className="col-span-2">Status</div>
           </div>
 
+          {ordersUnavailable && orders && (
+            <div role="alert" data-admin-state="stale" className="px-5 py-3 text-xs flex items-center justify-between gap-3" style={{ background: "#FFF7E6", color: "#7A4B00" }}>
+              <span>Showing the last successfully loaded orders. They may be out of date; the latest request failed.</span>
+              <button type="button" onClick={() => void refetchOrders()} disabled={ordersFetching} className="underline font-medium">{ordersFetching ? "Retrying…" : "Retry"}</button>
+            </div>
+          )}
           {isLoading ? (
-            <div className="px-5 py-12 text-center">
+            <div className="px-5 py-12 text-center" data-admin-state="loading" role="status" aria-label="Loading orders">
               <div className="w-6 h-6 border-2 border-[#6B7A3E] border-t-transparent rounded-full animate-spin mx-auto" />
             </div>
+          ) : ordersUnavailable && !orders ? (
+            <div className="px-5 py-16 text-center" data-admin-state="unavailable" role="alert">
+              <p className="text-sm font-medium text-gray-800">Orders are temporarily unavailable</p>
+              <p className="text-xs text-gray-600 mt-1">This is not an empty order list. No order data could be loaded.</p>
+              <button type="button" onClick={() => void refetchOrders()} disabled={ordersFetching} className="mt-4 px-4 py-2 text-xs border border-gray-400">{ordersFetching ? "Retrying…" : "Retry"}</button>
+            </div>
           ) : !orders || orders.length === 0 ? (
-            <div className="px-5 py-16 text-center">
+            <div className="px-5 py-16 text-center" data-admin-state="empty">
               <ShoppingCart size={36} className="text-gray-700 mx-auto mb-3" />
-              <p className="text-sm text-gray-600">No orders yet</p>
-              <p className="text-xs text-gray-600 mt-1">Orders will appear here once customers purchase</p>
+              <p className="text-sm text-gray-600">{search || statusFilter !== "all" ? "No orders match these filters" : "No orders yet"}</p>
+              <p className="text-xs text-gray-600 mt-1">{search || statusFilter !== "all" ? "Clear the search or status filter to see all orders" : "Orders will appear here once customers purchase"}</p>
             </div>
           ) : (
             <div className="divide-y divide-[#2D2C2C]/5">

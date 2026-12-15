@@ -162,9 +162,10 @@ function Navigation({
   allowedPages: string[];
   location: string;
   onNavigate: () => void;
-  pendingOrders: number;
-  lowStock: number;
-  unread: number;
+  /** null = count unknown (stats unavailable); never rendered as zero. */
+  pendingOrders: number | null;
+  lowStock: number | null;
+  unread: number | null;
 }) {
   return (
     <nav aria-label="Admin navigation" className="admin-navigation">
@@ -203,7 +204,9 @@ function Navigation({
                 >
                   <Icon size={16} />
                   <span>{item.label}</span>
-                  {count > 0 && <span className="admin-count">{count}</span>}
+                  {count === null
+                    ? <span className="admin-count" title="Count unavailable" aria-label="Count unavailable" data-count-state="unknown">–</span>
+                    : count > 0 && <span className="admin-count">{count}</span>}
                 </Link>
               );
             })}
@@ -282,9 +285,9 @@ function AdminLayoutContent({
       allowedPages={user?.allowedAdminPages ?? []}
       location={location}
       onNavigate={() => setOpen(false)}
-      pendingOrders={stats.data?.pendingOrders ?? 0}
-      lowStock={stats.data?.lowStockCount ?? 0}
-      unread={stats.data?.unreadMessages ?? 0}
+      pendingOrders={stats.data ? stats.data.pendingOrders : null}
+      lowStock={stats.data ? stats.data.lowStockCount : null}
+      unread={stats.data ? stats.data.unreadMessages : null}
     />
   );
   const commandMatches = NAV_GROUPS
