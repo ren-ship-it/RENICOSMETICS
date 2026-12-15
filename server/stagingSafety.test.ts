@@ -10,7 +10,7 @@ const safeStaging = {
   RENI_STAGING_MODE: "true",
   DATABASE_URL: "mysql://root@127.0.0.1:3312/reni_staging_checkout",
   APP_URL: "http://127.0.0.1:3312",
-  RENI_STRIPE_SECRET_KEY: "[REDACTED_STRIPE_SECRET]",
+  RENI_STRIPE_SECRET_KEY: "sk_test_synthetic_not_real",
   STRIPE_WEBHOOK_SECRET: "whsec_test_only",
   RENI_SESSION_SECRET: "x".repeat(32),
 } as const;
@@ -41,7 +41,7 @@ describe("staging runtime safety boundary", () => {
   it("rejects production-like database, origin and payment settings", () => {
     const assessment = assessStagingRuntime({
       ...safeStaging,
-      DATABASE_URL: "[REDACTED_NONLOCAL_CONNECTION_LITERAL]",
+      DATABASE_URL: "mysql://user:pw@db.example.invalid:3306/production",
       APP_URL: "https://renicosmetics.com",
       RENI_STRIPE_SECRET_KEY: "sk_live_not_allowed",
     });
@@ -70,7 +70,7 @@ describe("staging runtime safety boundary", () => {
       ...safeStaging,
       RENI_STAGING_TEST_EMAIL_DELIVERY: "true",
       RENI_STAGING_EMAIL_ALLOWLIST: STAGING_ALLOWED_EMAIL,
-      RESEND_[REDACTED_CREDENTIAL_ASSIGNMENT],
+      RESEND_API_KEY: "re_synthetic_not_real",
     };
     expect(assessStagingRuntime(emailEnabled).safe).toBe(true);
     expect(isStagingEmailAllowed(STAGING_ALLOWED_EMAIL, emailEnabled)).toBe(true);

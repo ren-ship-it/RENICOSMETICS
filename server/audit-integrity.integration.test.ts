@@ -51,9 +51,9 @@ if (url) {
 }
 vi.hoisted(() => {
   process.env.MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
-  process.env.BUILT_IN_FORGE_[REDACTED_CREDENTIAL_ASSIGNMENT];
+  process.env.BUILT_IN_FORGE_API_KEY = "synthetic-forge-key-not-real";
   // Keep the launch-readiness assertion independent from any configured host key.
-  process.env.RENI_STRIPE_SECRET_KEY = "[REDACTED_STRIPE_SECRET]";
+  process.env.RENI_STRIPE_SECRET_KEY = "sk_test_synthetic_not_real";
 });
 const fake = vi.hoisted(() => ({
   llm: vi.fn(),
