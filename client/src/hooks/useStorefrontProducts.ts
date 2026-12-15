@@ -22,6 +22,7 @@ import { PRODUCTS, type Product, type Active, type ProductSpec } from "@/data/pr
 import { applyRegisteredPresentation } from "@/data/productMedia";
 import { trpc } from "@/lib/trpc";
 import { normaliseProductHowToUseForPublic } from "@shared/productContentSafety";
+import { classifyCatalogue, type CatalogueStatus } from "@/lib/catalogueState";
 
 export type ProductStatus = "live" | "coming_soon" | "out_of_stock";
 
@@ -30,6 +31,11 @@ export type StorefrontProduct = Product & {
   lowStockThreshold?: number;
   /** Derived from DB status field. True only when status === "live". */
   available: boolean;
+  /**
+   * True only when this product came from a live server row. Built-in fallback
+   * presentation records are never confirmed stock, price or availability.
+   */
+  availabilityConfirmed?: boolean;
   /** The 3-state admin status. Defaults to "live" for static-catalogue products. */
   status: ProductStatus;
   /** Crossed-out RRP shown next to the retail price when set. Formatted as "$X.XX AUD". */
@@ -191,20 +197,29 @@ function fromDb(db: DbProduct): StorefrontProduct {
 }
 
 export function useStorefrontProducts() {
-  const query = trpc.products.listPublic.useQuery(undefined, { staleTime: 30_000 });
+  const query = trpc.products.listPublic.useQuery(undefined, { staleTime: 30_000, retry: 1, retryDelay: 800 });
+
+  const rows = query.data as unknown as DbProduct[] | undefined;
+  const catalogue: CatalogueStatus = useMemo(
+    () => classifyCatalogue({ isPending: query.isPending, isError: query.isError, rows }),
+    [query.isPending, query.isError, rows],
+  );
 
   const products = useMemo<StorefrontProduct[]>(() => {
-    const rows = (query.data ?? []) as unknown as DbProduct[];
-    // DB empty/unreachable → keep the core Phase 1 collection available. Phase 2
-    // presentation records are intentionally excluded because no source of truth
-    // can confirm that they are purchasable while the catalogue request is absent.
-    if (rows.length === 0) {
+    // No confirmed live rows (pending, failed or successfully empty): keep the
+    // core Phase 1 presentation so browsing never breaks, but mark every record
+    // as unconfirmed. Phase 2 presentation records stay excluded because no
+    // source of truth can confirm they are purchasable.
+    if (!rows || rows.length === 0) {
       return PRODUCTS
         .filter(p => p.phase === 1)
-        .map(p => applyRegisteredPresentation({
-          ...p,
-          howToUse: publicHowToUse(p.slug, p.howToUse),
-          status: "live" as ProductStatus,
+        .map(p => ({
+          ...applyRegisteredPresentation({
+            ...p,
+            howToUse: publicHowToUse(p.slug, p.howToUse),
+            status: "live" as ProductStatus,
+          }),
+          availabilityConfirmed: false,
         }));
     }
     // DB is authoritative once populated.
@@ -222,11 +237,22 @@ export function useStorefrontProducts() {
       })
       .map(r => {
         const base = staticBySlug.get(r.slug);
-        return base ? merge(base, r) : fromDb(r);
+        const product = base ? merge(base, r) : fromDb(r);
+        return { ...product, availabilityConfirmed: true };
       });
-  }, [query.data]);
+  }, [rows]);
 
   const bySlug = useMemo(() => new Map(products.map(p => [p.slug, p])), [products]);
 
-  return { products, bySlug, isLoading: query.isLoading, isError: query.isError };
+  return {
+    products,
+    bySlug,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    /** Explicit catalogue state contract; see client/src/lib/catalogueState.ts. */
+    catalogue,
+    /** Re-run the catalogue request after an unavailable or stale state. */
+    retry: () => { void query.refetch(); },
+    isRetrying: query.isFetching && !query.isPending,
+  };
 }

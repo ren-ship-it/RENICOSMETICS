@@ -18,6 +18,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { ShoppingBag, ChevronDown, ArrowLeft, ArrowRight, Star, CheckCircle2, Leaf, FlaskConical, Rabbit } from "lucide-react";
 import { useStorefrontProducts } from "@/hooks/useStorefrontProducts";
+import { purchasable, resolveProduct } from "@/lib/catalogueState";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageErrorBoundary from "@/components/PageErrorBoundary";
@@ -339,8 +340,9 @@ const HOWTO_STEPS: Record<string, { name: string; description: string; steps: Ar
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { products, bySlug } = useStorefrontProducts();
+  const { products, bySlug, catalogue, retry, isRetrying } = useStorefrontProducts();
   const product = bySlug.get(slug);
+  const resolution = resolveProduct(Boolean(product), catalogue);
   const { addItem, isInCart } = useCart();
   const { trackViewItem, trackAddToCart } = useAnalytics();
   const [, navigate] = useLocation();
@@ -404,13 +406,14 @@ export default function ProductPage() {
   const howtoData = product ? HOWTO_STEPS[product.slug] : undefined;
 
   useSEO({
-    title: managedProduct?.seoTitle || (seoMeta ? seoMeta.title : (product ? `${product.name} - ${product.tagline}` : "Product Not Found")),
+    title: managedProduct?.seoTitle || (seoMeta ? seoMeta.title : (product ? `${product.name} - ${product.tagline}` : resolution.kind === "missing" ? "Product Not Found" : "Reni Cosmetics product")),
     description: managedProduct?.seoDescription || (seoMeta ? seoMeta.description : (product
       ? `${product.description.slice(0, 155)}...`
-      : "This product could not be found.")),
+      : resolution.kind === "missing" ? "This product could not be found." : "Loading Reni Cosmetics product information.")),
     image: product?.image,
     url: `/products/${slug}`,
     type: "product",
+    noindex: resolution.kind !== "found",
     keywords: product ? KEYWORDS[product.slug] : undefined,
     structuredData: product ? {
       type: "product" as const,
@@ -418,7 +421,8 @@ export default function ProductPage() {
       description: product.description,
       price: product.price.replace(/[^0-9.]/g, ""),
       currency: "AUD",
-      availability: product.available ? "InStock" : "OutOfStock",
+      // Only live server rows may assert availability to crawlers.
+      availability: product.availabilityConfirmed === false ? undefined : (product.available ? "InStock" : "OutOfStock"),
       sku: product.id,
       brand: "Reni Cosmetics",
       image: product.image,
@@ -437,16 +441,40 @@ export default function ProductPage() {
   });
 
   if (!product) {
+    // Never present a loading or unavailable catalogue as a confirmed missing product.
+    const state = resolution.kind;
+    const heading =
+      state === "loading" ? "Loading product" :
+      state === "unavailable" ? "We couldn’t load this product" :
+      "Product not found";
     return (
-      <PageErrorBoundary pageName="Product not found">
+      <PageErrorBoundary pageName={state === "missing" ? "Product not found" : "Product loading"}>
         <div className="min-h-screen" style={{ background: "#F8F9F8" }}>
           <Navbar />
         <main id="main-content" tabIndex={-1}>
-          <div className="container pt-40 pb-24 text-center">
+          <div className="container pt-40 pb-24 text-center" data-catalogue-state={state} aria-busy={state === "loading"}>
             <p className="reni-tag mb-5">Product information</p>
-            <h1 className="font-display font-light mb-4" style={{ fontSize: "clamp(2rem, 5vw, 3.2rem)", color: "#202426" }}>Product not found</h1>
-            <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed" style={{ color: "rgba(32,36,38,0.65)" }}>This product is not available as a public Reni Cosmetics product page.</p>
-            <Link href="/shop" className="atelier-primary-action inline-flex">Browse the collection <ArrowRight size={15} aria-hidden="true" /></Link>
+            <h1 className="font-display font-light mb-4" style={{ fontSize: "clamp(2rem, 5vw, 3.2rem)", color: "#202426" }}>{heading}</h1>
+            {state === "loading" && (
+              <p role="status" className="mx-auto mb-8 max-w-md text-sm leading-relaxed" style={{ color: "rgba(32,36,38,0.65)" }}>Retrieving the latest product information…</p>
+            )}
+            {state === "unavailable" && (
+              <>
+                <p role="alert" className="mx-auto mb-8 max-w-md text-sm leading-relaxed" style={{ color: "rgba(32,36,38,0.65)" }}>
+                  Product information is temporarily unavailable. This does not mean the product has been removed — please try again.
+                </p>
+                <button type="button" onClick={retry} disabled={isRetrying} className="atelier-primary-action inline-flex mr-3">
+                  {isRetrying ? "Retrying…" : "Try again"}
+                </button>
+                <Link href="/shop" className="atelier-primary-action inline-flex">Browse the collection <ArrowRight size={15} aria-hidden="true" /></Link>
+              </>
+            )}
+            {state === "missing" && (
+              <>
+                <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed" style={{ color: "rgba(32,36,38,0.65)" }}>This product is not available as a public Reni Cosmetics product page.</p>
+                <Link href="/shop" className="atelier-primary-action inline-flex">Browse the collection <ArrowRight size={15} aria-hidden="true" /></Link>
+              </>
+            )}
           </div>
           </main>
         <Footer />
@@ -472,7 +500,10 @@ export default function ProductPage() {
   };
 
   // Purchasability: only "live" status allows add-to-cart
-  const isPurchasable = product.status === "live" || (!product.status && product.available);
+  const statusPurchasable = product.status === "live" || (!product.status && product.available);
+  const purchaseGate = purchasable(catalogue, product.status ?? (statusPurchasable ? "live" : "out_of_stock"));
+  const isPurchasable = statusPurchasable && purchaseGate.allowed;
+  const availabilityUnconfirmed = product.availabilityConfirmed === false && catalogue.state !== "loading";
   const isComingSoon = product.status === "coming_soon";
   const isOutOfStock = product.status === "out_of_stock";
   const showProductDetails = isPurchasable || isOutOfStock || isComingSoon;
@@ -673,6 +704,14 @@ export default function ProductPage() {
 
               {/* Add to Cart section */}
               <div ref={addToCartRef}>
+                {availabilityUnconfirmed && (
+                  <div role="status" data-catalogue-notice="unconfirmed" className="mb-4 p-3 text-[11px] leading-relaxed" style={{ background: "#F5F5F5", color: "rgba(26,26,24,0.72)" }}>
+                    {catalogue.state === "empty"
+                      ? "Live availability is not currently published."
+                      : "We couldn\u2019t confirm live availability and price just now. Availability and final price are confirmed at checkout."}{" "}
+                    <button type="button" onClick={retry} disabled={isRetrying} className="underline">{isRetrying ? "Retrying\u2026" : "Check again"}</button>
+                  </div>
+                )}
                 {isPurchasable ? (
                   <>
                     {/* Quantity */}
@@ -741,6 +780,10 @@ export default function ProductPage() {
                       Full use guidance, ingredient details and care information are set out below.
                     </p>
                   </>
+                ) : purchaseGate.reason === "catalogue_empty" ? (
+                  <div className="p-6 text-center" style={{ background: "#F5F5F5" }}>
+                    <p className="text-xs font-medium" style={{ color: "#1A1A18" }}>Purchasing is temporarily unavailable</p>
+                  </div>
                 ) : (
                   <div className="p-6 text-center" style={{ background: "#F5F5F5" }}>
                     <p className="text-xs font-medium mb-3" style={{ color: "#1A1A18" }}>

@@ -121,7 +121,8 @@ function buildStructuredData(sd: StructuredData): object {
         "@type": "Offer",
         priceCurrency: sd.currency ?? "AUD",
         price: sd.price,
-        availability: `https://schema.org/${sd.availability ?? "InStock"}`,
+        // Omitted (not defaulted) when availability has not been confirmed.
+        ...(sd.availability ? { availability: `https://schema.org/${sd.availability}` } : {}),
         seller: {
           "@type": "Organization",
           name: BRAND,
