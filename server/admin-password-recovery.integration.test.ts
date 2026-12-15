@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SignJWT } from "jose";
 import { and, eq, like } from "drizzle-orm";
 
-const testDatabaseUrl = process.env.AUDIT_TEST_DATABASE_URL;
+const testDatabaseUrl = process.env.ADMIN_RECOVERY_TEST_DATABASE_URL;
 if (testDatabaseUrl) {
   const parsed = new URL(testDatabaseUrl);
   const allowedSchemas = new Set(['/reni_audit', '/reni_admin_recovery']);
