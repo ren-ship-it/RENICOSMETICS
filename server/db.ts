@@ -337,8 +337,11 @@ export async function getAllProducts(opts?: { search?: string; available?: boole
   const db = await getDb();
   if (!db) return [];
   let query = db.select().from(products).$dynamic();
-  if (opts?.search) query = query.where(like(products.name, `%${opts.search}%`));
-  if (opts?.available !== undefined) query = query.where(eq(products.available, opts.available));
+  // `.where()` replaces earlier conditions, so combine them explicitly.
+  const productConditions = [];
+  if (opts?.search) productConditions.push(like(products.name, `%${opts.search}%`));
+  if (opts?.available !== undefined) productConditions.push(eq(products.available, opts.available));
+  if (productConditions.length) query = query.where(and(...productConditions));
   return query.orderBy(desc(products.createdAt));
 }
 
@@ -417,11 +420,9 @@ export async function getAllCustomers(opts?: { search?: string; limit?: number; 
   if (opts?.emailVerified !== undefined) {
     conditions.push(sql`${customers.emailVerified} = ${opts.emailVerified ? 1 : 0}`);
   }
-  if (conditions.length === 1) {
-    query = query.where(conditions[0]);
-  } else if (conditions.length > 1) {
-    query = query.where(sql`(${conditions.join(" AND ")})`);
-  }
+  // `.join()` on SQL fragments produced "[object Object] AND [object Object]";
+  // combine with drizzle's `and()` instead.
+  if (conditions.length) query = query.where(and(...conditions));
   query = query.orderBy(desc(customers.createdAt));
   if (opts?.limit) query = query.limit(opts.limit);
   if (opts?.offset) query = query.offset(opts.offset);
@@ -467,13 +468,18 @@ export async function getCustomerCount() {
 export async function getAllOrders(opts?: { search?: string; status?: string; limit?: number; offset?: number; dateFrom?: Date; dateTo?: Date }) {
   const db = await getDb();
   if (!db) return [];
-  let query = db.select().from(orders).$dynamic();
-  if (opts?.status) query = query.where(eq(orders.status, opts.status as any));
-  if (opts?.dateFrom) query = query.where(gte(orders.createdAt, opts.dateFrom));
-  if (opts?.dateTo) query = query.where(lte(orders.createdAt, opts.dateTo));
+  // Drizzle's `.where()` REPLACES any earlier condition, so every filter is
+  // collected and combined with AND (previously the last filter silently won).
+  const conditions = [];
+  if (opts?.status) conditions.push(eq(orders.status, opts.status as any));
+  if (opts?.dateFrom) conditions.push(gte(orders.createdAt, opts.dateFrom));
+  if (opts?.dateTo) conditions.push(lte(orders.createdAt, opts.dateTo));
   if (opts?.search) {
-    query = query.where(sql`(${orders.orderNumber} LIKE ${`%${opts.search}%`} OR ${orders.customerEmail} LIKE ${`%${opts.search}%`} OR ${orders.customerName} LIKE ${`%${opts.search}%`})`);
+    const needle = `%${opts.search}%`;
+    conditions.push(sql`(${orders.orderNumber} LIKE ${needle} OR ${orders.customerEmail} LIKE ${needle} OR ${orders.customerName} LIKE ${needle})`);
   }
+  let query = db.select().from(orders).$dynamic();
+  if (conditions.length) query = query.where(and(...conditions));
   query = query.orderBy(desc(orders.createdAt));
   if (opts?.limit) query = query.limit(opts.limit);
   if (opts?.offset) query = query.offset(opts.offset);
