@@ -72,6 +72,8 @@ describe("admin password recovery security", () => {
     const dbSource = readFileSync(new URL("./db.ts", import.meta.url), "utf8");
     const routerSource = readFileSync(new URL("./auth/adminRouter.ts", import.meta.url), "utf8");
     const serverSource = readFileSync(new URL("./_core/index.ts", import.meta.url), "utf8");
+    // Round 4 moved the limiter registrations into rateLimits.ts (installed from index.ts).
+    const limiterSource = readFileSync(new URL("./_core/rateLimits.ts", import.meta.url), "utf8");
     const resetPage = readFileSync(new URL("../client/src/pages/admin/AdminResetPassword.tsx", import.meta.url), "utf8");
     const customerRouter = readFileSync(new URL("./auth/router.ts", import.meta.url), "utf8");
 
@@ -86,7 +88,8 @@ describe("admin password recovery security", () => {
     expect(routerSource).toContain("consumeAdminPasswordReset");
     expect(routerSource).not.toContain("customerAuth.requestPasswordReset");
     expect(customerRouter).not.toContain("adminPasswordResetUrl");
-    expect(serverSource).toContain('"adminAuth.requestPasswordReset", "adminAuth.resetPassword"');
+    expect(limiterSource).toContain('"adminAuth.requestPasswordReset", "adminAuth.resetPassword"');
+    expect(serverSource).toContain("installApiRateLimits(app,");
     expect(serverSource).toContain('"Referrer-Policy", "no-referrer"');
     expect(resetPage).toContain('window.history.replaceState({}, document.title, "/admin/reset-password")');
     expect(resetPage).not.toContain("signAdminSession");

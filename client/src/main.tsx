@@ -7,11 +7,23 @@ import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import superjson from "superjson";
 import App from "./App";
+import { toast } from "sonner";
+import { ADMIN_QUERY_DEFAULTS, isRateLimited, shouldShowRateLimitNotice, STOREFRONT_QUERY_DEFAULTS } from "@/lib/requestPolicy";
 import "./index.css";
-function AreaProviders({ children }: { children: ReactNode }) {
+function AreaProviders({ area, children }: { area: "admin" | "storefront"; children: ReactNode }) {
   const [queryClient] = useState(() => {
-    const client = new QueryClient();
-    const handle = (error: unknown) => {
+    const client = new QueryClient({
+      defaultOptions: { queries: area === "admin" ? ADMIN_QUERY_DEFAULTS : STOREFRONT_QUERY_DEFAULTS },
+    });
+    const handle = (error: unknown, source: "query" | "mutation") => {
+      // Background queries have no screen of their own to explain a 429; mutations report it where the action was taken.
+      if (source === "query" && isRateLimited(error) && shouldShowRateLimitNotice()) {
+        toast.message(area === "admin" ? "Too many requests just now" : "The shop is very busy right now", {
+          description: area === "admin"
+            ? "Wait a minute, then retry. Nothing you saved has been lost."
+            : "Please wait a minute and try again. Your cart is saved on this device.",
+        });
+      }
       if (
         error instanceof TRPCClientError &&
         error.message === UNAUTHED_ERR_MSG &&
@@ -21,11 +33,11 @@ function AreaProviders({ children }: { children: ReactNode }) {
     };
     client.getQueryCache().subscribe(event => {
       if (event.type === "updated" && event.action.type === "error")
-        handle(event.query.state.error);
+        handle(event.query.state.error, "query");
     });
     client.getMutationCache().subscribe(event => {
       if (event.type === "updated" && event.action.type === "error")
-        handle(event.mutation.state.error);
+        handle(event.mutation.state.error, "mutation");
     });
     return client;
   });
@@ -56,7 +68,7 @@ function Application() {
       : "storefront";
   // A new provider/cache on crossing areas prevents staff results leaking into customer UI state.
   return (
-    <AreaProviders key={area}>
+    <AreaProviders key={area} area={area}>
       <App />
     </AreaProviders>
   );

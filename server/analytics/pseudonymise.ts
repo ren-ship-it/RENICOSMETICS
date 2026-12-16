@@ -18,12 +18,13 @@ export function hashIdentifier(value: string | undefined | null): string | null 
   return createHmac("sha256", SALT).update(value).digest("hex").slice(0, 32);
 }
 
-/** Best-effort client IP from common proxy headers. Never stored raw. */
+/**
+ * Client address as resolved by Express from the trusted proxy hops (TRUST_PROXY_HOPS),
+ * the same identity the rate limiter uses. The left-most X-Forwarded-For entry is
+ * client-supplied and is not used. Never stored raw.
+ */
 function getClientIp(req: Request): string | undefined {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.length) return xff.split(",")[0]!.trim();
-  if (Array.isArray(xff) && xff.length) return xff[0]!.split(",")[0]!.trim();
-  return req.socket?.remoteAddress ?? undefined;
+  return req.ip ?? req.socket?.remoteAddress ?? undefined;
 }
 
 function firstHeader(req: Request, names: string[]): string | undefined {

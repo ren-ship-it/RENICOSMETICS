@@ -12,11 +12,14 @@ describe("global API rate limit", () => {
     expect(globalApiRateLimit("999999")).toBe(20000);
   });
 
-  it("keeps the strict limiters on sign-in, recovery and discount procedures", () => {
+  it("installs the shared limiter module (behaviour is proven in rate-limit-architecture.test.ts)", () => {
+    // Round 4 moved the limiters out of index.ts so they can be exercised with
+    // synthetic traffic; this source check now guards that the server uses them.
     const index = readFileSync("server/_core/index.ts", "utf8");
-    expect(index).toContain("max: globalApiRateLimit(process.env.API_RATE_LIMIT_PER_15_MIN)");
-    expect(index).toMatch(/procedureLimiter\(\["adminAuth\.login"/);
-    expect(index).toMatch(/customerAuth\.login/);
-    expect(index).toContain("const authLimiter = rateLimit({\n    windowMs: 15 * 60 * 1000,\n    max: 30,");
+    expect(index).toContain("installApiRateLimits(app, rateLimitOptionsFromEnv(process.env));");
+    const limits = readFileSync("server/_core/rateLimits.ts", "utf8");
+    expect(limits).toMatch(/procedureLimiter\(\["adminAuth\.login"/);
+    expect(limits).toMatch(/customerAuth\.login/);
+    expect(limits).toContain('const authLimiter = strict(15 * 60 * 1000, 30,');
   });
 });

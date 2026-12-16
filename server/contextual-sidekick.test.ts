@@ -126,7 +126,8 @@ describe("contextual Sidekick safeguards", () => {
   });
 
   it("registers contextual generation under the existing admin AI rate limit", () => {
-    const serverEntry = readFileSync(resolve(process.cwd(), "server/_core/index.ts"), "utf8");
+    // Round 4 moved the limiter registrations into rateLimits.ts (installed from index.ts).
+    const serverEntry = readFileSync(resolve(process.cwd(), "server/_core/rateLimits.ts"), "utf8");
     expect(serverEntry).toContain('"contextualSidekick.request"');
     expect(serverEntry).toContain("adminAiLimiter");
   });

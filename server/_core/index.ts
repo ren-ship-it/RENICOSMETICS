@@ -1,13 +1,11 @@
 import {registerResendWebhook} from "../email/webhook";
-import { globalApiRateLimit } from "./rateLimits";
+import { installApiRateLimits, rateLimitOptionsFromEnv, trustedProxyHops } from "./rateLimits";
 import "dotenv/config";
-import type { RequestHandler } from "express";
 import { sessionSecret } from "./env";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
 import helmet from "helmet";
-import { rateLimit } from "express-rate-limit";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
@@ -47,10 +45,14 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
 
-  // Trust the first proxy hop (required for rate-limiting behind Manus/nginx)
-  const proxyHops=Number(process.env.TRUST_PROXY_HOPS??0);
-  if(!Number.isInteger(proxyHops)||proxyHops<0||proxyHops>5)throw Error("TRUST_PROXY_HOPS must be an integer from 0 to 5");
+  // Number of reverse proxies in front of the app. With 0, every request seen
+  // through the Manus edge carries the proxy's address and ALL customers share
+  // one rate-limit bucket; set TRUST_PROXY_HOPS to the verified hop count
+  // (docs/release/RATE_LIMIT_ARCHITECTURE.md). Never set it higher than the
+  // real number of proxies, or clients can choose their own address.
+  const proxyHops=trustedProxyHops(process.env.TRUST_PROXY_HOPS);
   app.set("trust proxy", proxyHops);
+  if(proxyHops===0&&process.env.NODE_ENV==="production")console.warn("[rate-limit] TRUST_PROXY_HOPS=0: if this server runs behind the Manus edge, every customer shares one rate-limit allowance. Verify the hop count (system.requestOrigin) and set TRUST_PROXY_HOPS.");
 
   // Wire domain-event handlers (order.paid → notify + email + analytics, etc.).
   registerEventHandlers();
@@ -131,111 +133,14 @@ async function startServer() {
   // Remove X-Powered-By header to avoid fingerprinting
   app.disable("x-powered-by");
 
-  // Global API rate limiter per client IP. The earlier fixed cap of 200 per 15 minutes was reached by about
-  // 25 storefront page loads, or by a single administrator in one working session, and mobile carriers place
-  // many customers behind one shared address. Sensitive procedures keep their own strict limiters below.
-  const globalLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: globalApiRateLimit(process.env.API_RATE_LIMIT_PER_15_MIN),
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many requests. Please try again shortly." },
-    // Don't rate-limit OAuth or the Stripe webhook (Stripe retries from its own IPs).
-    skip: (req) => req.path.startsWith("/api/oauth") || req.path === "/api/stripe/webhook" || req.path === "/api/email/webhook",
-  });
-  app.use("/api", globalLimiter);
+  // All /api rate limiters (global per-client and per-staff ceilings, strict
+  // sign-in/recovery/discount/submission limits). See server/_core/rateLimits.ts.
+  installApiRateLimits(app, rateLimitOptionsFromEnv(process.env));
 
   // Stripe webhook MUST be registered with a raw body parser BEFORE express.json
   // so the signature can be verified against the unparsed payload.
   registerStripeWebhook(app);
   registerResendWebhook(app);
-
-  const procedureLimiter = (names:string[], limiter:RequestHandler) => {
-    app.use("/api/trpc", (req,res,next)=>{
-      const procedures=req.path.slice(1).split(",");
-      const matching=procedures.filter(p=>names.some(name=>p===name||p.startsWith(name+".")));
-      if(matching.length===0)return next();
-      if(procedures.length>1)return res.status(400).json({error:"Sensitive operations must be submitted individually."});
-      return limiter(req,res,next);
-    });
-  };
-  // Stricter rate limiter for chat endpoint - 20 per 10 minutes per IP
-  const chatLimiter = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    max: 20,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many messages. Please wait a moment before trying again." },
-  });
-  procedureLimiter(["chat"], chatLimiter);
-
-  // Strict limiter for auth endpoints - brute-force / credential-stuffing defence.
-  const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 30,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many attempts. Please wait a few minutes and try again." },
-  });
-  procedureLimiter(["marketing.requestLink", "marketing.unsubscribe", "customerAuth.signup", "customerAuth.login", "customerAuth.requestPasswordReset", "customerAuth.resetPassword", "customerAuth.changePassword", "customerAuth.verifyEmail", "customerAuth.resendVerification"], authLimiter);
-  procedureLimiter(["adminAuth.login", "adminAuth.mfaBeginEnroll", "adminAuth.mfaConfirm", "adminAuth.mfaDisable"], authLimiter);
-  const adminRecoveryLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 5,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many recovery attempts. Please wait a few minutes and try again." },
-  });
-  procedureLimiter(["adminAuth.requestPasswordReset", "adminAuth.resetPassword"], adminRecoveryLimiter);
-
-  // Strict rate limiter for discount code validation - prevents brute-force
-  // enumeration of valid promo codes. 10 requests per minute per IP.
-  const discountLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    max: 10,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many discount code attempts. Please wait a minute and try again." },
-  });
-  procedureLimiter(["discounts.validateCode"], discountLimiter);
-
-  // Rate limiter for public contact/subscriber/waitlist endpoints - prevents spam.
-  // 5 submissions per 10 minutes per IP is generous for legitimate use.
-  const contactLimiter = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    max: 5,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many submissions. Please wait a few minutes and try again." },
-  });
-  procedureLimiter(["messages.save"], contactLimiter);
-  procedureLimiter(["subscribers.add", "subscribers.sendQuizProtocol", "referral.requestLink"], contactLimiter);
-  procedureLimiter(["waitlist.add"], contactLimiter);
-  procedureLimiter(["reviews.submit"], contactLimiter);
-
-  // Rate limiter for admin AI ask endpoint - prevents LLM cost abuse.
-  // 30 requests per 10 minutes per IP is generous for legitimate admin use.
-  const adminAiLimiter = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    max: 30,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many AI requests. Please wait a moment before trying again." },
-  });
-  procedureLimiter(["analytics.ask", "copilot.ask", "copilot.fillField", "copilot.generateBrief", "copilot.explainJourney", "contextualSidekick.request"], adminAiLimiter);
-  procedureLimiter(["aiProposals.generate"], adminAiLimiter);
-  procedureLimiter(["aiProposals.suggest"], adminAiLimiter);
-
-  // Rate limiter for public analytics track endpoint - prevents event spam.
-  // 120 events per 5 minutes per IP covers normal browsing behaviour.
-  const trackLimiter = rateLimit({
-    windowMs: 5 * 60 * 1000,
-    max: 120,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: "Too many tracking requests." },
-  });
-  procedureLimiter(["analytics.track", "analytics.recordJourney", "analytics.confirmJourneyPurchase"], trackLimiter);
 
   // Configure body parser with reasonable size limit
   app.use(express.json({ limit: "5mb" }));

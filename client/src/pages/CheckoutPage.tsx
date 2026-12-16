@@ -15,6 +15,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useCustomerAuth } from "@/hooks/useCustomerAuth";
 import { useReniToast } from "@/hooks/useReniToast";
 import { trpc } from "@/lib/trpc";
+import { isRateLimited } from "@/lib/requestPolicy";
 import { useDeliveryConfiguration } from "@/hooks/useDeliveryConfiguration";
 import { isComplimentaryGift } from "@shared/bundle";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
@@ -162,7 +163,12 @@ export default function CheckoutPage() {
     onError: (err) => {
       if(err.message.startsWith("This checkout has expired.")){checkoutAttempt.current=null;try{sessionStorage.removeItem("reni_checkout_attempt");}catch{}}
       console.error("Stripe session error:", err);
-      toast.error(err.message.startsWith("Your order total changed") ? "Your order total changed. Refresh checkout to review the latest prices before paying." : "Payment could not be initiated. Please try again.");
+      toast.error(err.message.startsWith("Your order total changed")
+        ? "Your order total changed. Refresh checkout to review the latest prices before paying."
+        : isRateLimited(err)
+          // The attempt key is kept, so pressing Pay again resumes this same checkout rather than creating a second one.
+          ? "The shop is very busy right now. Your details and cart are kept. Please wait a minute and press Pay again; you will not be charged twice."
+          : "Payment could not be initiated. Please try again.");
       // Track payment failure for checkout error analysis (C-13).
       trackEvent("checkout_error", { metadata: { stage: "stripe_session", message: err.message?.slice(0, 200) } });
       setProcessing(false);
