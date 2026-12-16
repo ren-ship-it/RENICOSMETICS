@@ -1,6 +1,6 @@
 import { storedJson } from "./rules";
 import type Stripe from "stripe";
-import { and, asc, desc, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import {
   checkoutAttempts,
   commerceOutbox,
@@ -133,6 +133,13 @@ async function deliverOutboxRow(row: typeof commerceOutbox.$inferSelect): Promis
 export async function drainCommerceOutbox() {
   const db = await database();
   const now = new Date();
+  // Roll-forward repair: code from before the status column marks delivery with deliveredAt only. If such code
+  // ran after migration 0034 (a rollback window), its rows read as pending. They are never re-sent (deliveredAt
+  // is checked below and at send time), but they would raise a false stale-outbox alarm until repaired.
+  await db
+    .update(commerceOutbox)
+    .set({ status: "delivered" })
+    .where(and(eq(commerceOutbox.status, "pending"), isNotNull(commerceOutbox.deliveredAt)));
   const pending = await db
     .select()
     .from(commerceOutbox)

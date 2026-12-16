@@ -15,12 +15,15 @@ const suite = url ? describe : describe.skip;
 const sent: Array<{ to: string; subject: string; text: string; idempotencyKey?: string }> = [];
 let providerConfigured = true;
 let accept: (to: string) => boolean = () => true;
+let crashAfterSend = false;
 vi.mock("./email", async original => ({
   ...(await original<typeof import("./email")>()),
   isEmailConfigured: () => providerConfigured,
   sendEmail: vi.fn(async (args: { to: string; subject: string; text: string; idempotencyKey?: string }) => {
     if (!accept(args.to)) return false;
     sent.push(args);
+    // Simulates the process dying after the provider accepted the message but before the row was committed.
+    if (crashAfterSend) throw new Error("process terminated after provider acceptance");
     return true;
   }),
 }));
@@ -56,6 +59,7 @@ suite("customer communications (real database, recorded provider)", () => {
     sent.length = 0;
     providerConfigured = true;
     accept = () => true;
+    crashAfterSend = false;
   });
   afterAll(async () => {
     const c = await db.getDb();
@@ -82,6 +86,33 @@ suite("customer communications (real database, recorded provider)", () => {
     await worker.drainCommerceOutbox();
     expect(sent).toHaveLength(1);
     expect(sent[0].idempotencyKey).toBe("shipped:2");
+  });
+
+  it("restart after a crash mid-delivery retries with the same provider idempotency key (no duplicate email)", async () => {
+    await ship(20);
+    crashAfterSend = true;
+    const first = await worker.drainCommerceOutbox();
+    expect(first.delivered).toBe(0);
+    const afterCrash = await row("shipped:20");
+    expect(afterCrash.status).toBe("pending");
+    expect(afterCrash.deliveredAt).toBeNull();
+    // "Restart": a fresh drain once the row is due again.
+    crashAfterSend = false;
+    await (await conn()).update(schema.commerceOutbox).set({ nextAttemptAt: null });
+    const second = await worker.drainCommerceOutbox();
+    expect(second.delivered).toBe(1);
+    expect((await row("shipped:20")).status).toBe("delivered");
+    // Two provider calls, one key: Resend de-duplicates by Idempotency-Key, so the customer receives one email.
+    expect(sent.map(m => m.idempotencyKey)).toEqual(["shipped:20", "shipped:20"]);
+  });
+
+  it("rows delivered by pre-0034 code during a rollback window are marked delivered and never re-sent", async () => {
+    await ship(21);
+    await (await conn()).update(schema.commerceOutbox).set({ deliveredAt: new Date(), status: "pending" });
+    const r = await worker.drainCommerceOutbox();
+    expect(r.examined).toBe(0);
+    expect(sent).toHaveLength(0);
+    expect((await row("shipped:21")).status).toBe("delivered");
   });
 
   it("a provider rejection backs off with the error recorded, then fails after the attempt limit; staff can retry", async () => {

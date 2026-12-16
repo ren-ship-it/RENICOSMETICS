@@ -1,1 +1,1 @@
-ALTER TABLE `giftCards` ADD `kind` varchar(16) DEFAULT 'unspecified' NOT NULL;
+ALTER TABLE `giftCards` ADD COLUMN IF NOT EXISTS `kind` varchar(16) DEFAULT 'unspecified' NOT NULL;
