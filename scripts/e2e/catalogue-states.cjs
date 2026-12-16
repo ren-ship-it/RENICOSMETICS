@@ -55,7 +55,9 @@ async function page(mode) {
     await b.close(); }
   // 4. Authoritative answer with the slug absent => confirmed missing.
   { const { b, p } = await page('ok');
-    await p.goto(`${BASE}/products/definitely-not-a-product`, { waitUntil: 'domcontentloaded' }); await p.locator('[data-catalogue-state]').waitFor({ timeout: 15000 });
+    await p.goto(`${BASE}/products/definitely-not-a-product`, { waitUntil: 'domcontentloaded' });
+    // Wait for a settled state (the page may briefly report "loading" first); it must then be "missing".
+    await p.waitForFunction(() => { const e = document.querySelector('[data-catalogue-state]'); return e && e.getAttribute('data-catalogue-state') !== 'loading'; }, null, { timeout: 15000 });
     check('missing: confirmed from authoritative catalogue', (await p.locator('[data-catalogue-state="missing"]').count()) === 1);
     await b.close(); }
   // 5. Fallback never presented as confirmed stock; empty catalogue blocks purchase.

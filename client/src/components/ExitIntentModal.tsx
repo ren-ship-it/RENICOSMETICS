@@ -13,7 +13,8 @@ const INACTIVITY_MS = 30_000;          // 30 seconds of no interaction
 const MIN_SCROLL_DEPTH_PX = 300;       // must have scrolled this far down first
 const SCROLL_BACK_PX = 200;            // simple scroll-back threshold (existing signal)
 const RAPID_SCROLL_VELOCITY = 8;       // px/ms — rapid upward scroll velocity threshold
-const NEAR_TOP_PX = 80;               // within 80px of top = "returning to top"
+const NEAR_TOP_PX = 80;
+const SCROLL_SIGNAL_SETTLE_MS = 1000; // no touch for this long after a scroll signal before opening               // within 80px of top = "returning to top"
 
 /**
  * Exit-intent email capture modal.
@@ -103,8 +104,20 @@ export default function ExitIntentModal() {
 
       resetInactivity();
 
+      // Scroll signals open the modal only after the visitor has stopped touching
+      // the screen for a moment. Flicking back up and then tapping (for example
+      // Add to Cart) is not exit intent: the tap cancels the pending open, so the
+      // modal can no longer appear under a tap aimed at the page (R4-3, S19).
+      let pendingShow: ReturnType<typeof setTimeout> | null = null;
+      const scheduleShow = () => {
+        if (triggered || pendingShow) return;
+        pendingShow = setTimeout(() => { pendingShow = null; markShown(); }, SCROLL_SIGNAL_SETTLE_MS);
+      };
+      const cancelPendingShow = () => { if (pendingShow) { clearTimeout(pendingShow); pendingShow = null; } };
+      cleanupFns.push(cancelPendingShow);
+
       const interactionEvents = ["touchstart", "touchmove", "click"] as const;
-      const handleInteraction = () => resetInactivity();
+      const handleInteraction = () => { cancelPendingShow(); resetInactivity(); };
       interactionEvents.forEach(ev => window.addEventListener(ev, handleInteraction, { passive: true }));
       cleanupFns.push(() => {
         if (inactivityTimer) clearTimeout(inactivityTimer);
@@ -130,18 +143,18 @@ export default function ExitIntentModal() {
             const dy = lastScrollYForVelocity - currentY; // positive = scrolling up
             const velocity = dy / dt; // px/ms
             if (velocity >= RAPID_SCROLL_VELOCITY) {
-              markShown();
+              scheduleShow();
             }
           }
 
           // Signal 3: returned near top of page
           if (currentY <= NEAR_TOP_PX) {
-            markShown();
+            scheduleShow();
           }
 
           // Signal 4: simple scroll-back (200px+ upward after 300px+ down)
           if (lastScrollY - currentY > SCROLL_BACK_PX) {
-            markShown();
+            scheduleShow();
           }
         }
 
@@ -155,7 +168,7 @@ export default function ExitIntentModal() {
 
       // Signal 5: back-button (popstate)
       const handlePopState = () => {
-        if (maxScrollY > 100) markShown();
+        if (maxScrollY > 100) scheduleShow();
       };
       window.addEventListener("popstate", handlePopState);
       cleanupFns.push(() => window.removeEventListener("popstate", handlePopState));

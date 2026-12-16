@@ -505,6 +505,14 @@ export default function ProductPage() {
   const purchaseGate = purchasable(catalogue, product.status ?? (statusPurchasable ? "live" : "out_of_stock"));
   const isPurchasable = statusPurchasable && purchaseGate.allowed;
   const availabilityUnconfirmed = product.availabilityConfirmed === false && catalogue.state !== "loading";
+  const availabilityNotice = (spacing: string) => (
+    <div role="status" data-catalogue-notice="unconfirmed" className={`${spacing} p-3 text-[11px] leading-relaxed`} style={{ background: "#F5F5F5", color: "rgba(26,26,24,0.72)" }}>
+      {catalogue.state === "empty"
+        ? "Live availability is not currently published."
+        : "We couldn\u2019t confirm live availability and price just now. Availability and final price are confirmed at checkout."}{" "}
+      <button type="button" onClick={retry} disabled={isRetrying} className="underline">{isRetrying ? "Retrying\u2026" : "Check again"}</button>
+    </div>
+  );
   const isComingSoon = product.status === "coming_soon";
   const isOutOfStock = product.status === "out_of_stock";
   const showProductDetails = isPurchasable || isOutOfStock || isComingSoon;
@@ -706,14 +714,10 @@ export default function ProductPage() {
 
               {/* Add to Cart section */}
               <div ref={addToCartRef}>
-                {availabilityUnconfirmed && (
-                  <div role="status" data-catalogue-notice="unconfirmed" className="mb-4 p-3 text-[11px] leading-relaxed" style={{ background: "#F5F5F5", color: "rgba(26,26,24,0.72)" }}>
-                    {catalogue.state === "empty"
-                      ? "Live availability is not currently published."
-                      : "We couldn\u2019t confirm live availability and price just now. Availability and final price are confirmed at checkout."}{" "}
-                    <button type="button" onClick={retry} disabled={isRetrying} className="underline">{isRetrying ? "Retrying\u2026" : "Check again"}</button>
-                  </div>
-                )}
+                {/* While purchasable the notice is shown BELOW the Add to Cart button: inserting it above
+                    moved the button ~94px down a few seconds after load (R4-3), so a tap aimed at the
+                    button could land on the notice instead. */}
+                {availabilityUnconfirmed && !isPurchasable && availabilityNotice("mb-4")}
                 {isPurchasable ? (
                   <>
                     {/* Quantity */}
@@ -753,6 +757,7 @@ export default function ProductPage() {
                       <ShoppingBag size={14} />
                       {added ? "Added to Cart" : isInCart(product.id) ? "Add Another" : "Add to Cart"}
                     </button>
+                    {availabilityUnconfirmed && availabilityNotice("mb-3")}
 
                     {/* Wishlist */}
                     <button

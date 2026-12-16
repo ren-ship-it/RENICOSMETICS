@@ -14,32 +14,29 @@ interface Props {
 export default function PageTransition({ children, className }: Props) {
   const [location] = useLocation();
   const [visible, setVisible] = useState(false);
-  const [key, setKey] = useState(location);
 
   useEffect(() => {
     setVisible(false);
-    const t1 = setTimeout(() => {
-      setKey(location);
-      setVisible(true);
-    }, 60);
+    const t1 = setTimeout(() => setVisible(true), 60);
     return () => clearTimeout(t1);
   }, [location]);
 
-  useEffect(() => {
-    setVisible(true);
-  }, []);
-
-  // Admin uses fixed navigation; a transformed ancestor would anchor it to the page instead of the viewport.
+  // Admin uses fixed navigation; keep it outside any transition wrapper.
   if (location === "/admin" || location.startsWith("/admin/")) return <>{children}</>;
 
+  // Opacity only. A transform (even translateY(0)) makes this wrapper the
+  // containing block for every position:fixed descendant, which anchored the
+  // phone sticky Add to Cart bar and the mobile menu to the document instead
+  // of the screen (Round 4, R4-3). The page subtree is keyed by location so a
+  // new route (or product) mounts fresh immediately, instead of being mounted
+  // once and then remounted 60 ms later.
   return (
     <div
-      key={key}
+      key={location}
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(8px)",
-        transition: "opacity var(--dur-slow, 480ms) var(--ease-reni-out, cubic-bezier(0,0,0.2,1)), transform var(--dur-slow, 480ms) var(--ease-reni-out, cubic-bezier(0,0,0.2,1))",
+        transition: "opacity var(--dur-slow, 480ms) var(--ease-reni-out, cubic-bezier(0,0,0.2,1))",
       }}
     >
       {children}

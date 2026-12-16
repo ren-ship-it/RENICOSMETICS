@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Home, ShoppingBag, BookOpen, User, Search } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -13,9 +14,25 @@ const NAV_ITEMS = [
 export default function MobileBottomNav() {
   const [location] = useLocation();
   const { count } = useCart();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Publish the bar's rendered height (0 on desktop, where it is hidden) so other
+  // bottom-anchored controls, such as the product sticky Add to Cart bar, sit
+  // above it instead of underneath it.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--reni-mobile-nav-height", `${nav.getBoundingClientRect().height}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(nav);
+    return () => { observer.disconnect(); root.style.removeProperty("--reni-mobile-nav-height"); };
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
       style={{
         background: "#1C2225",

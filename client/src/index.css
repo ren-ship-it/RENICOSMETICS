@@ -1478,7 +1478,8 @@ textarea:focus-visible,
   .reni-storefront .atelier-bundle-product-copy span { font-size: 10px; }
   .reni-storefront .atelier-bundle-routine > div { grid-template-columns: 1fr; }
   .reni-storefront .atelier-bundle-routine article + article { border-top: 1px solid var(--atelier-line); border-left: 0; }
-  .reni-storefront .atelier-sticky-cart { padding-bottom: env(safe-area-inset-bottom); }
+  /* The mobile bottom navigation (below the bar) already pads for the home indicator. */
+  .reni-storefront .atelier-sticky-cart { padding-bottom: 0; }
   .reni-storefront .atelier-journal-article-media { min-height: 290px; padding: 30px; }
   .reni-storefront .atelier-journal-article-layout { padding: 52px 22px 76px; }
   .reni-storefront .atelier-journal-article-body p { font-size: 15px; }
