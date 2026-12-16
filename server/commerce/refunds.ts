@@ -30,6 +30,9 @@ export interface RefundInput {
   requestKey: string;
 }
 
+export const REFUND_FAILED_MESSAGE =
+  "The provider declined this refund, so no money was returned and the order's refundable balance is unchanged. Check the Stripe refund record, then start a new refund (card or store credit).";
+
 /** Persist intent before calling Stripe. A pending intent reserves refundable value. */
 export async function processRefund(input: RefundInput, user: User) {
   const db = await database();
@@ -55,7 +58,7 @@ export async function processRefund(input: RefundInput, user: User) {
   const cashRemaining =
     cents(order.total) -
     history
-      .filter(op => op.method === "stripe")
+      .filter(op => op.method === "stripe" && op.status !== "failed")
       .reduce((sum, op) => sum + cents(op.amount), 0);
   const amount =
     input.amount === undefined && prior
@@ -163,7 +166,7 @@ export async function processRefund(input: RefundInput, user: User) {
           message: "This order has no Stripe payment. Use store credit.",
         });
       const allocated = operations
-        .filter(o => o.method === "stripe")
+        .filter(o => o.method === "stripe" && o.status !== "failed")
         .reduce((v, o) => v + cents(o.amount), 0);
       if (amount > cents(locked.total) - allocated)
         throw new TRPCError({
@@ -208,6 +211,8 @@ export async function completeRefund(operationId: string) {
   if (!operation) throw new Error("Refund intent missing");
   if (operation.status === "succeeded")
     return { success: true, alreadyRefunded: true };
+  if (operation.status === "failed")
+    throw new TRPCError({ code: "CONFLICT", message: REFUND_FAILED_MESSAGE });
   const [order] = await db
     .select()
     .from(orders)
@@ -248,10 +253,15 @@ export async function completeRefund(operationId: string) {
         .set({ stripeRefundId: refund.id })
         .where(eq(refundOperations.id, operation.id));
     }
-    if (refund.status === "failed" || refund.status === "canceled")
-      throw new Error(
-        "The provider could not complete this refund. Reconcile its recorded Stripe refund ID before choosing another refund method."
-      );
+    if (refund.status === "failed" || refund.status === "canceled") {
+      // The provider has finally declined this refund: release the reserved value so the
+      // order can be refunded again (new request), and stop the reconciler retrying it.
+      await db
+        .update(refundOperations)
+        .set({ status: "failed", stripeRefundId: refund.id })
+        .where(and(eq(refundOperations.id, operation.id), eq(refundOperations.status, "pending")));
+      throw new TRPCError({ code: "CONFLICT", message: REFUND_FAILED_MESSAGE });
+    }
     if (refund.status !== "succeeded")
       return { success: false, pendingSettlement: true };
     if (refund.amount !== cents(operation.amount))

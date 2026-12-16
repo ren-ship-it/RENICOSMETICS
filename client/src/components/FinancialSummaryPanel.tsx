@@ -56,6 +56,22 @@ export default function FinancialSummaryPanel() {
               <tr><td>GST estimate on net card receipts (1/11)</td><td className="text-right">{fmt(r.gstEstimate.onNetCardReceipts)}</td></tr>
             </tbody>
           </table>
+          <h3 className="text-xs font-semibold mt-4">Balances customers can still spend</h3>
+          <table className="text-xs w-full max-w-xl" data-finance-balances>
+            <tbody>
+              <tr><td>Gift cards ({r.balances.giftCards.cards} cards)</td><td className="text-right">{fmt(r.balances.giftCards.spendable)}</td></tr>
+              {Object.entries(r.balances.giftCards.byKind).map(([kind, v]) => (
+                <tr key={kind}><td className="pl-3">{kind === "purchased" ? "Purchased" : kind === "promotional" ? "Promotional" : "Type not recorded"} ({v.cards})</td><td className="text-right">{fmt(v.balance)}</td></tr>
+              ))}
+              {r.balances.giftCards.expiredWithBalance.cards > 0 && (
+                <tr><td>Expired gift cards with a balance ({r.balances.giftCards.expiredWithBalance.cards})</td><td className="text-right">{fmt(r.balances.giftCards.expiredWithBalance.balance)}</td></tr>
+              )}
+              <tr><td>Store credit ({r.balances.storeCredit.customers} customers)</td><td className="text-right">{fmt(r.balances.storeCredit.spendable)}</td></tr>
+              <tr><td>Loyalty points ({r.balances.loyaltyPoints.customers} customers)</td><td className="text-right">{r.balances.loyaltyPoints.outstanding.toLocaleString("en-AU")} pts</td></tr>
+              <tr><td>Referral codes issued / used / rewards sent</td><td className="text-right">{r.balances.referrals.codesIssued} / {r.balances.referrals.codesUsed} / {r.balances.referrals.referrerRewardsSent}</td></tr>
+            </tbody>
+          </table>
+          <p className="admin-muted text-[11px] mt-1">{r.definitions.balances} {r.balances.loyaltyPoints.note} {r.balances.referrals.note}</p>
           {r.notCountedAsSales.length > 0 && (
             <p className="text-xs mt-2">Not counted: {r.notCountedAsSales.map(x => `${x.orders} ${x.paymentStatus} (${fmt(x.value)})`).join(", ")}.</p>
           )}

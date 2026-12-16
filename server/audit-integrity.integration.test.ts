@@ -1475,6 +1475,59 @@ describe.skipIf(!url)(
         "50.00"
       );
     });
+    it("delayed confirmation: an unpaid completed checkout holds stock and gift credit until the provider confirms success or failure", async () => {
+      const { processStripeEvent } = await import("./stripeWebhook");
+      const db = await database();
+      await db.insert(giftCards).values({ code: "TEST-DELAY", initialBalance: "50", currentBalance: "50" });
+      const event = (type: string, session: any, id = randomUUID()) => ({ id: "evt_" + id, type, data: { object: session } }) as any;
+      // Bank-transfer style: completed but not yet paid.
+      const a = fake.sessions.get((await createCheckout({ ...input(), giftCardCode: "TEST-DELAY" }, ctx())).sessionId);
+      a.status = "complete"; a.payment_status = "unpaid";
+      await processStripeEvent(event("checkout.session.completed", a));
+      expect(await db.select().from(orders)).toHaveLength(0);
+      expect((await db.select().from(products))[0].stockQty).toBe(9);
+      expect((await db.select().from(giftCards))[0].currentBalance).toBe("0.00");
+      // The reconciler leaves it reserved while the provider has not decided.
+      const { reconcileCommerce } = await import("./commerce/worker");
+      await db.update(checkoutAttempts).set({ expiresAt: new Date(Date.now() - 60_000) });
+      await reconcileCommerce();
+      expect((await db.select().from(products))[0].stockQty).toBe(9);
+      // Funds arrive: one order, even when the event is delivered twice.
+      a.payment_status = "paid";
+      const success = event("checkout.session.async_payment_succeeded", a);
+      await processStripeEvent(success);
+      await processStripeEvent(success);
+      const placed = await db.select().from(orders);
+      expect(placed).toHaveLength(1);
+      expect(placed[0]).toMatchObject({ paymentStatus: "paid", giftCardDiscount: "50.00" });
+      // A second checkout whose funds fail returns its stock (the gift card is already spent above).
+      const b = fake.sessions.get((await createCheckout(input(), ctx())).sessionId);
+      b.status = "complete"; b.payment_status = "unpaid";
+      await processStripeEvent(event("checkout.session.completed", b));
+      expect((await db.select().from(products))[0].stockQty).toBe(8);
+      const failed = event("checkout.session.async_payment_failed", b);
+      await processStripeEvent(failed);
+      await processStripeEvent(failed);
+      expect((await db.select().from(products))[0].stockQty).toBe(9);
+      expect(await db.select().from(orders)).toHaveLength(1);
+      // A contradictory late success for the released checkout is refused for manual reconciliation
+      // (the webhook answers 503 so the provider keeps it visible); no order is created on released stock.
+      b.payment_status = "paid";
+      await expect(processStripeEvent(event("checkout.session.async_payment_succeeded", b))).rejects.toThrow("manual reconciliation required");
+      expect(await db.select().from(orders)).toHaveLength(1);
+      expect((await db.select().from(products))[0].stockQty).toBe(9);
+    });
+    it("order status cannot claim a refund that did not happen; cancelling a paid order reports that a refund is still required", async () => {
+      const { order } = await paidOrder();
+      const staff = appRouter.createCaller(ctx(null, owner));
+      await expect(staff.orders.updateStatus({ id: order.id, status: "refunded" })).rejects.toThrow("Use Refund");
+      const result = await staff.orders.updateStatus({ id: order.id, status: "cancelled" });
+      expect(result).toMatchObject({ success: true, refundStillRequired: true });
+      const [cancelled] = await (await database()).select().from(orders);
+      expect(cancelled).toMatchObject({ status: "cancelled", paymentStatus: "paid", refundedAmount: "0.00" });
+      await processRefund({ orderId: order.id, method: "stripe", restock: false, requestKey: randomUUID() }, owner);
+      expect((await (await database()).select().from(orders))[0]).toMatchObject({ status: "refunded", paymentStatus: "refunded" });
+    });
     it("supports fully credit-funded orders and compact metadata", async () => {
       const db = await database();
       await db
@@ -1528,6 +1581,35 @@ describe.skipIf(!url)(
       await processRefund(full, owner);
       expect((await db.select().from(orders))[0].refundedAmount).toBe("295.00");
       expect((await db.select().from(products))[0].stockQty).toBe(10);
+    });
+    it("a refund the provider declines is recorded as failed, releases its reserved value and is not retried", async () => {
+      const { order } = await paidOrder(),
+        db = await database();
+      fake.refund.mockImplementationOnce(async (params: any, opts: any) => {
+        const refund = { id: "re_declined_" + params.metadata.operation_id, status: "failed", amount: params.amount, metadata: params.metadata };
+        fake.refunds.set(opts.idempotencyKey, refund);
+        return refund;
+      });
+      const declined = { orderId: order.id, amount: 100, method: "stripe" as const, restock: false, requestKey: randomUUID() };
+      await expect(processRefund(declined, owner)).rejects.toThrow("declined");
+      const [op] = await db.select().from(refundOperations).where(eq(refundOperations.requestKey, declined.requestKey));
+      expect(op).toMatchObject({ status: "failed", stripeRefundId: expect.stringContaining("re_declined_") });
+      expect((await db.select().from(orders))[0]).toMatchObject({ refundedAmount: "0.00", paymentStatus: "paid" });
+      // Repeating the same request reports the failure without calling the provider again.
+      await expect(processRefund(declined, owner)).rejects.toThrow("declined");
+      expect(fake.refund).toHaveBeenCalledTimes(1);
+      // The reconciler no longer retries it.
+      const { reconcileCommerce } = await import("./commerce/worker");
+      await reconcileCommerce();
+      expect(fake.refund).toHaveBeenCalledTimes(1);
+      // The full amount is refundable again with a new request.
+      await processRefund({ orderId: order.id, method: "stripe", restock: false, requestKey: randomUUID() }, owner);
+      expect((await db.select().from(orders))[0]).toMatchObject({ refundedAmount: "295.00", paymentStatus: "refunded" });
+      // The financial report counts only the refund that succeeded.
+      const { getFinancialReport } = await import("./analytics/financialReport");
+      const r = await getFinancialReport({ from: new Date(Date.now() - 86_400_000), to: new Date(Date.now() + 86_400_000) });
+      expect(r.refunds.cardRefunds).toBe(295);
+      expect(r.integrity.ordersWhereRefundTotalDiffersFromRefundRecords).toBe(0);
     });
     it("does not duplicate credit for an already settled return", async () => {
       const { order } = await paidOrder(),

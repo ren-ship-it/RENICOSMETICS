@@ -1143,6 +1143,13 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         requireStaffCapability(ctx.user, "manage_fulfilment");
+        const before = await db.getOrderById(input.id);
+        if (!before) throw new TRPCError({ code: "NOT_FOUND", message: "Order not found." });
+        // R4-5: "Refunded" describes money already returned. It is set by the refund process, never by hand,
+        // so the order list cannot show a refund that did not happen.
+        if (input.status === "refunded" && before.paymentStatus !== "refunded")
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Use Refund to return the money. The order is marked refunded automatically once the full refund succeeds." });
+        const refundStillRequired = input.status === "cancelled" && before.paymentStatus === "paid";
         await db.updateOrderStatus(input.id, input.status, input.trackingNumber, input.trackingUrl, ctx.user.email);
         const order = await db.getOrderById(input.id).catch(() => undefined);
         // Customer emails are queued durably (deduplicated per order and status) and
@@ -1169,7 +1176,7 @@ export const appRouter = router({
             detail: `Status set to ${input.status}${input.trackingNumber ? ` (tracking: ${input.trackingNumber})` : ""}`,
           }).catch(() => {});
         }
-        return { success: true, customerEmailQueued };
+        return { success: true, customerEmailQueued, refundStillRequired };
       }),
 
     // Refund (and optionally restock) an order via Stripe.

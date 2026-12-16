@@ -267,8 +267,9 @@ export default function AdminOrders() {
   }, [csvError, exportEnabled]);
 
   const updateStatusMutation = trpc.orders.updateStatus.useMutation({
-    onSuccess: () => {
-      toast.success("Order status updated");
+    onSuccess: (result: any) => {
+      if (result?.refundStillRequired) toast.warning("Order cancelled. No money has been returned yet: issue the refund from this order.");
+      else toast.success("Order status updated");
       setSelectedOrder(null);
       utils.orders.list.invalidate();
       utils.admin.stats.invalidate();
@@ -304,7 +305,14 @@ export default function AdminOrders() {
       utils.orders.list.invalidate();
       utils.admin.stats.invalidate();
     },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => {
+      // A refund the provider declined is final for that request; the next attempt needs a new key.
+      if (/provider declined/i.test(e.message)) {
+        refundAttempt.current = null;
+        try { sessionStorage.removeItem("reni_refund_attempt"); } catch {}
+      }
+      toast.error(e.message);
+    },
   });
 
   const updateNotesMutation = trpc.orders.updateNotes.useMutation({

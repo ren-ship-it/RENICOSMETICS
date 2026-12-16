@@ -178,6 +178,63 @@ suite("financial report against an independent calculation (synthetic data, real
     }
   });
 
+  it("dashboard net order sales reconciles exactly with the report (gross sales less refunds recorded on those orders)", async () => {
+    const all = await report.getFinancialReport({ from: new Date(base - DAY), to: new Date(base + 400 * DAY) });
+    const stats = await db.getDashboardStats();
+    const expectedC = Math.round(all.sales.grossSales * 100) - Math.round(all.refunds.refundedToDateOnPeriodOrders * 100);
+    expect(Math.round(Number(stats.totalRevenue) * 100)).toBe(expectedC);
+  });
+
+  it("spendable balances match an independent calculation using the checkout rules", async () => {
+    const c = (await db.getDb())!;
+    const now = new Date();
+    const past = new Date(+now - 5 * DAY), future = new Date(+now + 400 * DAY);
+    const tables = [schema.giftCards, schema.storeCredit, schema.loyaltyTransactions, schema.referralCodes];
+    for (const t of tables) await c.delete(t);
+    try {
+      const r = rng(7);
+      const cards: Array<{ c: number; status: "active" | "redeemed" | "expired" | "cancelled"; kind: string; exp: Date | null }> = [];
+      for (let i = 0; i < 300; i++) {
+        const roll = r();
+        cards.push({
+          c: Math.floor(r() * 4) === 0 ? 0 : 500 + Math.floor(r() * 20000),
+          status: roll < 0.7 ? "active" : roll < 0.8 ? "redeemed" : roll < 0.9 ? "expired" : "cancelled",
+          kind: ["purchased", "promotional", "unspecified"][i % 3],
+          exp: r() < 0.3 ? past : r() < 0.5 ? future : null,
+        });
+      }
+      await c.insert(schema.giftCards).values(cards.map((x, i) => ({ code: `SYN-GC-${i}`, initialBalance: "250.00", currentBalance: (x.c / 100).toFixed(2), status: x.status, kind: x.kind, expiresAt: x.exp })) as any);
+      const credit: Array<{ cust: number; c: number; exp: Date | null }> = [];
+      for (let i = 0; i < 400; i++) credit.push({ cust: 1 + (i % 60), c: Math.round((r() < 0.7 ? 1 : -1) * (100 + r() * 9000)), exp: r() < 0.15 ? past : null });
+      await c.insert(schema.storeCredit).values(credit.map(x => ({ customerId: x.cust, amount: (x.c / 100).toFixed(2), expiresAt: x.exp, reason: "synthetic" })) as any);
+      const pts: Array<{ cust: number; p: number }> = [];
+      for (let i = 0; i < 300; i++) pts.push({ cust: 1 + (i % 40), p: r() < 0.75 ? Math.floor(r() * 500) : -Math.floor(r() * 400) });
+      await c.insert(schema.loyaltyTransactions).values(pts.map(x => ({ customerId: x.cust, type: x.p >= 0 ? "earn_purchase" : "redeem", points: x.p })) as any);
+      await c.insert(schema.referralCodes).values([0, 1, 2, 3].map(i => ({ referrerEmail: `ref${i}@example.test`, code: `SYN-REF-${i}`, usedAt: i < 2 ? now : null, referrerRewardSentAt: i === 0 ? now : null })) as any);
+
+      const spendable = cards.filter(x => x.status === "active" && x.c > 0 && (!x.exp || +x.exp > +now));
+      const expired = cards.filter(x => (x.status === "active" || x.status === "expired") && x.c > 0 && x.exp && +x.exp <= +now);
+      const per = new Map<number, number>();
+      for (const x of credit) if (!x.exp || +x.exp > +now) per.set(x.cust, (per.get(x.cust) ?? 0) + x.c);
+      const perPts = new Map<number, number>();
+      for (const x of pts) perPts.set(x.cust, (perPts.get(x.cust) ?? 0) + x.p);
+      const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
+      const b = (await report.getFinancialReport({ from: new Date(base), to: new Date(base + DAY) })).balances;
+      expect(Math.round(b.giftCards.spendable * 100)).toBe(sum(spendable.map(x => x.c)));
+      expect(b.giftCards.cards).toBe(spendable.length);
+      for (const kind of ["purchased", "promotional", "unspecified"])
+        expect(Math.round((b.giftCards.byKind[kind]?.balance ?? 0) * 100)).toBe(sum(spendable.filter(x => x.kind === kind).map(x => x.c)));
+      expect(b.giftCards.expiredWithBalance).toEqual({ cards: expired.length, balance: sum(expired.map(x => x.c)) / 100 });
+      expect(Math.round(b.storeCredit.spendable * 100)).toBe(sum([...per.values()].map(v => Math.max(0, v))));
+      expect(b.storeCredit.customers).toBe([...per.values()].filter(v => v > 0).length);
+      expect(b.loyaltyPoints.outstanding).toBe(sum([...perPts.values()].map(v => Math.max(0, v))));
+      expect(b.referrals).toMatchObject({ codesIssued: 4, codesUsed: 2, referrerRewardsSent: 1 });
+    } finally {
+      for (const t of tables) await c.delete(t);
+    }
+  });
+
   it("rejects an invalid range", async () => {
     await expect(report.getFinancialReport({ from: new Date(base + DAY), to: new Date(base) })).rejects.toThrow("valid date range");
   });

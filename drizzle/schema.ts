@@ -1007,7 +1007,7 @@ export const refundOperations = mysqlTable("refundOperations", {
   returnId: int("returnId").unique(),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   method: mysqlEnum("method", ["stripe", "store_credit"]).notNull(),
-  status: mysqlEnum("status", ["pending", "succeeded"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "succeeded", "failed"]).default("pending").notNull(),
   stripeRefundId: varchar("stripeRefundId", { length: 128 }),
   restock: boolean("restock").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

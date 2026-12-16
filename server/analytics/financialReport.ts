@@ -17,7 +17,7 @@
  *    period is [from, to).
  */
 import { and, eq, gte, inArray, lt, sql } from "drizzle-orm";
-import { orderItems, orders, refundOperations } from "../../drizzle/schema";
+import { giftCards, loyaltyTransactions, orderItems, orders, referralCodes, refundOperations, storeCredit } from "../../drizzle/schema";
 import { getDb } from "../db";
 
 export interface FinancialReportRange {
@@ -122,13 +122,16 @@ export async function getFinancialReport({ from, to }: FinancialReportRange) {
   const creditRefundC = cents(refunds.store_credit?.amount ?? 0);
   const grossSalesC = merchandiseC + shippingC; // value of confirmed orders after discounts, incl. shipping
 
+  const balances = await getOutstandingBalances(db);
+
   return {
     range: { from: from.toISOString(), to: to.toISOString(), timezone: "UTC" },
     definitions: {
       confirmedOnly: "Only orders with a confirmed payment are counted. Pending and failed payments are listed separately and are not sales.",
       attribution: "Orders by order date; refunds by the date they were recorded.",
       gst: "GST figures are estimates (1/11 of GST-inclusive amounts). Confirm GST registration and treatment with your accountant.",
-      giftCards: "Gift-card and store-credit redemptions are part of order value but are not card receipts. Gift-card liability is not calculated here.",
+      giftCards: "Gift-card and store-credit redemptions are part of order value but are not card receipts.",
+      balances: "Balances are as recorded at the time the report is run, not at the end date. They are the amounts customers can still spend, using the same rules as checkout. How to account for them (liability, breakage, GST timing) is a decision for your accountant.",
     },
     orders: Number(orderTotals.orders),
     sales: {
@@ -163,6 +166,7 @@ export async function getFinancialReport({ from, to }: FinancialReportRange) {
       lineValueBeforeDiscounts: aud(cents(p.lineValue)),
     })),
     notCountedAsSales: excluded.map(e => ({ paymentStatus: e.paymentStatus, orders: Number(e.count), value: aud(cents(e.value)) })),
+    balances,
     integrity: {
       ordersWhereValueDoesNotEqualPayments: Number(mismatch.count),
       paymentIntentsRecordedOnMoreThanOneOrder: Number(duplicatePayments.count),
@@ -171,3 +175,68 @@ export async function getFinancialReport({ from, to }: FinancialReportRange) {
   };
 }
 export type FinancialReport = Awaited<ReturnType<typeof getFinancialReport>>;
+
+/**
+ * Spendable balances held for customers, as at now, using the same rules as
+ * checkout: a gift card is spendable while active, unexpired and above zero;
+ * store credit is the customer's unexpired ledger sum (never below zero);
+ * loyalty points are the customer's ledger sum (never below zero).
+ */
+export async function getOutstandingBalances(db: NonNullable<Awaited<ReturnType<typeof getDb>>>, now = new Date()) {
+  const unexpiredCard = sql`(${giftCards.expiresAt} IS NULL OR ${giftCards.expiresAt} > ${now})`;
+  const cardRows = await db
+    .select({ kind: giftCards.kind, cards: sql<number>`COUNT(*)`, balance: sql<string>`COALESCE(SUM(${giftCards.currentBalance}),0)` })
+    .from(giftCards)
+    .where(and(eq(giftCards.status, "active"), sql`${giftCards.currentBalance} > 0`, unexpiredCard))
+    .groupBy(giftCards.kind);
+  const [expiredCards] = await db
+    .select({ cards: sql<number>`COUNT(*)`, balance: sql<string>`COALESCE(SUM(${giftCards.currentBalance}),0)` })
+    .from(giftCards)
+    .where(and(inArray(giftCards.status, ["active", "expired"]), sql`${giftCards.currentBalance} > 0`, sql`${giftCards.expiresAt} IS NOT NULL AND ${giftCards.expiresAt} <= ${now}`));
+  const creditPerCustomer = db
+    .select({ customerId: storeCredit.customerId, balance: sql<string>`SUM(${storeCredit.amount})`.as("balance") })
+    .from(storeCredit)
+    .where(sql`(${storeCredit.expiresAt} IS NULL OR ${storeCredit.expiresAt} > ${now})`)
+    .groupBy(storeCredit.customerId)
+    .as("credit_per_customer");
+  const [credit] = await db
+    .select({ customers: sql<number>`COALESCE(SUM(CASE WHEN ${creditPerCustomer.balance} > 0 THEN 1 ELSE 0 END),0)`, balance: sql<string>`COALESCE(SUM(GREATEST(${creditPerCustomer.balance}, 0)),0)` })
+    .from(creditPerCustomer);
+  const pointsPerCustomer = db
+    .select({ customerId: loyaltyTransactions.customerId, points: sql<number>`SUM(${loyaltyTransactions.points})`.as("points") })
+    .from(loyaltyTransactions)
+    .groupBy(loyaltyTransactions.customerId)
+    .as("points_per_customer");
+  const [points] = await db
+    .select({ customers: sql<number>`COALESCE(SUM(CASE WHEN ${pointsPerCustomer.points} > 0 THEN 1 ELSE 0 END),0)`, points: sql<number>`COALESCE(SUM(GREATEST(${pointsPerCustomer.points}, 0)),0)` })
+    .from(pointsPerCustomer);
+  const [referrals] = await db
+    .select({
+      codes: sql<number>`COUNT(*)`,
+      used: sql<number>`COALESCE(SUM(CASE WHEN ${referralCodes.usedAt} IS NOT NULL THEN 1 ELSE 0 END),0)`,
+      rewardsSent: sql<number>`COALESCE(SUM(CASE WHEN ${referralCodes.referrerRewardSentAt} IS NOT NULL THEN 1 ELSE 0 END),0)`,
+    })
+    .from(referralCodes);
+  const byKind = Object.fromEntries(cardRows.map(r => [r.kind, { cards: Number(r.cards), balance: aud(cents(r.balance)) }]));
+  return {
+    asAt: now.toISOString(),
+    giftCards: {
+      spendable: aud(cardRows.reduce((s, r) => s + cents(r.balance), 0)),
+      cards: cardRows.reduce((s, r) => s + Number(r.cards), 0),
+      byKind,
+      expiredWithBalance: { cards: Number(expiredCards.cards), balance: aud(cents(expiredCards.balance)) },
+    },
+    storeCredit: { spendable: aud(cents(credit.balance)), customers: Number(credit.customers) },
+    loyaltyPoints: {
+      outstanding: Number(points.points),
+      customers: Number(points.customers),
+      note: "Points have no cash value in this store: redemption is not offered.",
+    },
+    referrals: {
+      codesIssued: Number(referrals.codes),
+      codesUsed: Number(referrals.used),
+      referrerRewardsSent: Number(referrals.rewardsSent),
+      note: "Referral issuance is paused until the owner approves the programme.",
+    },
+  };
+}
