@@ -12,6 +12,8 @@ import {
   privacyRequests,
 } from "../drizzle/schema";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { protocolSetQuotable } from "../shared/protocolCheckoutReadiness";
+import { getDeliveryConfiguration } from "./commerce/deliveryConfiguration";
 import { ENV } from "./_core/env";
 export const LAUNCH_EVIDENCE_KEYS=['payments','shipping_and_tax','email_delivery','backup_restore','policies_and_claims','host_security','ai_evaluation'] as const;
 export const launchReadinessRouter = router({
@@ -69,7 +71,10 @@ export const launchReadinessRouter = router({
           ),
       ]);
       const shipping=await getShippingPolicy();
+      const delivery=await getDeliveryConfiguration();
+      const flagship=protocolSetQuotable(delivery.packaging,delivery.gift);
       const checks = [
+        {label:'One complete protocol set can be purchased',passed:flagship.available,detail:flagship.available?'A single four-product set (with the complimentary gift when eligible) receives a shipping quote.':`Checkout currently refuses a single protocol set: "${flagship.message}" The complimentary gift counts as a fifth item against the ${delivery.packaging.capacityMaxItems}-item parcel capacity. Change Settings → Shipping & Packaging (maximum products per parcel, or plan multiple parcels) once the packing approach is confirmed.`},
         {label:'Approved shipping rates saved',passed:shipping.domesticFeeCents===995&&shipping.internationalFeeCents===1995&&shipping.freeDomesticThresholdCents===25000&&shipping.thresholdInclusive,detail:'Australia: A$9.95 below A$250, free from A$250. International: A$19.95 flat rate. Verify destination exclusions and carrier coverage separately.'},
         {label:'Staff MFA enforcement enabled',passed:process.env.REQUIRE_STAFF_MFA==='true',detail:'Set REQUIRE_STAFF_MFA=true in host secrets/settings after enrolment and recovery checks. Enrolled accounts alone do not enforce MFA for all staff.'},
         {label:"Resend delivery webhook configured",passed:!!process.env.RESEND_WEBHOOK_SECRET,detail:"Register /api/email/webhook in Resend and verify signed test delivery, bounce and complaint events. A signing secret alone is not proof of receipt."},

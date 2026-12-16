@@ -64,3 +64,42 @@ describe("protocol bundle policy", () => {
     expect(calculateBundleDiscount(set(1).slice(0, 3), COMPLIMENTARY_GIFT_SLUG, RELEASED)).toBe(0);
   });
 });
+
+describe("proposed per-complete-set rule with other charges, GST and refunds (arithmetic)", async () => {
+  const { getBundlePricing, parseBundlePolicy } = await import("../shared/bundle");
+  const { refundTotals } = await import("./commerce/rules");
+  const set = (qty: number, extra: Array<{ slug: string; priceAud: number; quantity: number }> = []) => [
+    { slug: "neurovectrix-core", priceAud: 295, quantity: qty },
+    { slug: "receptorlift", priceAud: 295, quantity: qty },
+    { slug: "stressdefense", priceAud: 300, quantity: qty },
+    { slug: "dermashield", priceAud: 300, quantity: qty },
+    ...extra,
+  ];
+  it("a removed product removes the saving", () => {
+    const lines = set(1).filter(l => l.slug !== "dermashield");
+    expect(getBundlePricing(lines, undefined, "per-complete-set").bundleDiscount).toBe(0);
+  });
+  it("stacks correctly with shipping and gift-card credit; GST is 1/11 of the GST-inclusive total", () => {
+    const p = getBundlePricing(set(2, [{ slug: "night-renewal", priceAud: 80, quantity: 1 }]), undefined, "per-complete-set");
+    expect(p.bundleDiscount).toBe(180);
+    const subtotalC = Math.round(p.discountedMerchandiseTotal * 100);
+    expect(subtotalC).toBe((2 * 1190 + 80 - 180) * 100);
+    const shippingC = 0; // above the A$250 free-shipping threshold
+    const giftC = 5000;
+    const chargedC = subtotalC + shippingC - giftC;
+    expect(chargedC).toBe(223000);
+    expect(Math.round((subtotalC + shippingC) / 11)).toBe(20727); // GST included in the order value
+  });
+  it("full and partial refunds are bounded by the amount actually charged", () => {
+    const charged = 223000;
+    expect(refundTotals(charged, 0, charged)).toEqual({ cumulative: charged, full: true });
+    const first = refundTotals(charged, 0, 59500);
+    expect(first.full).toBe(false);
+    expect(refundTotals(charged, first.cumulative, charged - first.cumulative).full).toBe(true);
+    expect(() => refundTotals(charged, first.cumulative, charged)).toThrow("exceeds");
+  });
+  it("an unknown saved value falls back to the released rule", () => {
+    expect(parseBundlePolicy("anything")).toBe("exact-one-set");
+    expect(parseBundlePolicy(undefined)).toBe("exact-one-set");
+  });
+});

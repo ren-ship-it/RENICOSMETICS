@@ -24,6 +24,7 @@ import {
   referralCodes,
 } from "../../drizzle/schema";
 import { getBundlePricing } from "../../shared/bundle";
+import { getActiveBundlePolicy } from "./bundlePolicy";
 import { getShippingPolicy } from "./shipping";
 import { getDeliveryConfiguration } from "./deliveryConfiguration";
 import { planPackaging, qualifiesForComplimentaryGift } from "../../shared/deliveryConfiguration";
@@ -220,6 +221,7 @@ async function reserve(input: Input, ctx: TrpcContext) {
         priceAud: i.price / 100,
       })),
       giftPolicy.productSlug,
+      await getActiveBundlePolicy(),
     );
     const subtotal = cents(pricing.discountedMerchandiseTotal);
     const giftIncluded = qualifiesForComplimentaryGift(giftPolicy, subtotal);

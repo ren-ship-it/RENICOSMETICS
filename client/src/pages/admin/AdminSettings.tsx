@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2, Save, Globe, Share2, Mail, Building2 } from "lucide-react";
 import AdminDeliveryConfiguration from "@/components/AdminDeliveryConfiguration";
+import BundlePolicyPanel from "@/components/BundlePolicyPanel";
 
 const GROUP_META: Record<string, { label: string; icon: React.ReactNode; description: string }> = {
   general: {
@@ -104,6 +105,7 @@ export default function AdminSettings() {
     <AdminLayout>
       <div className="space-y-6 pb-24">
         <AdminDeliveryConfiguration />
+        <BundlePolicyPanel />
         {/* Sticky unsaved-changes bar */}
         {dirty && (
           <div className="sticky top-0 z-20 -mx-4 px-4 py-3 bg-[#0a0a0a]/95 backdrop-blur border-b border-[#2D2C2C]/8 flex items-center justify-between">

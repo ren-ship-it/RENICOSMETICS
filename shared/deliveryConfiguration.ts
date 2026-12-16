@@ -4,6 +4,7 @@ import {
   COMPLIMENTARY_GIFT_SLUG,
   getBundlePricing,
   isConfiguredComplimentaryGift,
+  type BundlePolicy,
   type CommerceLine,
 } from "./bundle";
 
@@ -106,8 +107,8 @@ export function qualifiesForComplimentaryGift(policy: GiftEligibilityPolicy, dis
  * the one eligible configured gift to its server-authorised quantity cap.
  * Paid lines are never changed here.
  */
-export function reconcileComplimentaryGiftLines<T extends CommerceLine>(lines: T[], policy: GiftEligibilityPolicy): T[] {
-  const pricing = getBundlePricing(lines, policy.productSlug);
+export function reconcileComplimentaryGiftLines<T extends CommerceLine>(lines: T[], policy: GiftEligibilityPolicy, bundlePolicy?: BundlePolicy): T[] {
+  const pricing = getBundlePricing(lines, policy.productSlug, bundlePolicy);
   const eligible = qualifiesForComplimentaryGift(
     policy,
     Math.round(pricing.discountedMerchandiseTotal * 100),

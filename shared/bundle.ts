@@ -28,7 +28,16 @@ export const PROTOCOL_BUNDLE_DISCOUNT_AUD = 90;
  * constant is a commercial decision that requires owner approval.
  */
 export type BundlePolicy = "exact-one-set" | "per-complete-set";
+export const BUNDLE_POLICIES: readonly BundlePolicy[] = ["exact-one-set", "per-complete-set"];
+/**
+ * Default when nothing is saved. The live rule is read on the server from the
+ * owner-only "bundle_policy" setting (server/commerce/bundlePolicy.ts); the
+ * cart mirrors it from the public read so displayed and charged totals match.
+ */
 export const ACTIVE_BUNDLE_POLICY: BundlePolicy = "exact-one-set";
+export function parseBundlePolicy(value: unknown): BundlePolicy {
+  return value === "per-complete-set" ? "per-complete-set" : "exact-one-set";
+}
 
 /** The only zero-price cart line accepted as a complimentary purchase gift. */
 export const COMPLIMENTARY_GIFT_SLUG = "gwp-hydration-booster-5ml";

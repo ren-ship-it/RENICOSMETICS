@@ -81,16 +81,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart,setCart] = useState<{items:CartItem[];settledSessions:string[]}>(readPersistedCart);
   const deliveryConfiguration = trpc.deliveryConfiguration.publicConfig.useQuery(undefined,{staleTime:60_000,retry:1});
   const giftSlug = deliveryConfiguration.data?.gift.productSlug ?? COMPLIMENTARY_GIFT_SLUG;
+  // Mirrors the server-authoritative protocol rule; until loaded the released default applies.
+  const bundlePolicyQuery = trpc.bundlePolicy.get.useQuery(undefined,{staleTime:60_000,retry:1});
+  const bundlePolicy = bundlePolicyQuery.data?.policy;
   const items = deliveryConfiguration.data
-    ? reconcileComplimentaryGiftLines(cart.items, deliveryConfiguration.data.gift)
+    ? reconcileComplimentaryGiftLines(cart.items, deliveryConfiguration.data.gift, bundlePolicy)
     : cart.items.filter(item => item.priceNum > 0);
   useEffect(() => {
     if (!deliveryConfiguration.data) return;
     setCart(previous => {
-      const items = reconcileComplimentaryGiftLines(previous.items, deliveryConfiguration.data!.gift);
+      const items = reconcileComplimentaryGiftLines(previous.items, deliveryConfiguration.data!.gift, bundlePolicy);
       return items.length === previous.items.length ? previous : { ...previous, items };
     });
-  }, [deliveryConfiguration.data]);
+  }, [deliveryConfiguration.data, bundlePolicy]);
   const catalogue=trpc.products.listPublic.useQuery(undefined,{enabled:items.length>0,staleTime:0,refetchOnWindowFocus:true});
   // Refresh persisted prices from the successful server catalogue. A failed
   // request must never substitute static prices or remove a customer's items.
@@ -186,7 +189,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLastAddedItem(null);
   }, []);
 
-  const pricing = getBundlePricing(items,giftSlug);
+  const pricing = getBundlePricing(items,giftSlug,bundlePolicy);
   const count = items
     .filter(item => !isConfiguredComplimentaryGift(item,giftSlug))
     .reduce((sum, item) => sum + item.quantity, 0);

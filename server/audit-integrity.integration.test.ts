@@ -1307,6 +1307,51 @@ describe.skipIf(!url)(
         "0.00"
       );
     });
+    it("FINDING: default packaging refuses a single protocol set once the gift is added; launch readiness reports it", async () => {
+      const db = await database();
+      for (const slug of ["receptorlift", "stressdefense", "dermashield"])
+        await db.insert(products).values({ slug, name: slug, price: "295.00", stockQty: 10, status: "live", available: true, phase: 1 });
+      const oneSet = () => ({ ...input(), items: ["neurovectrix-core", "receptorlift", "stressdefense", "dermashield"].map(productSlug => ({ name: productSlug, priceAud: 1, productSlug, quantity: 1 })) });
+      // Documented current behaviour under default settings (not changed without owner approval).
+      await expect(createCheckout(oneSet(), ctx())).rejects.toThrow("multi-parcel packing assessment");
+      const { protocolSetQuotable } = await import("../shared/protocolCheckoutReadiness");
+      const { DEFAULT_PACKAGING_POLICY, DEFAULT_COMPLIMENTARY_GIFT_POLICY } = await import("../shared/deliveryConfiguration");
+      expect(protocolSetQuotable(DEFAULT_PACKAGING_POLICY, DEFAULT_COMPLIMENTARY_GIFT_POLICY)).toMatchObject({ available: false, giftIncluded: true });
+      // Either owner option makes the flagship set purchasable.
+      expect(protocolSetQuotable({ ...DEFAULT_PACKAGING_POLICY, capacityMaxItems: 5 }, DEFAULT_COMPLIMENTARY_GIFT_POLICY).available).toBe(true);
+      expect(protocolSetQuotable({ ...DEFAULT_PACKAGING_POLICY, overCapacityHandling: "multiple_parcels" }, DEFAULT_COMPLIMENTARY_GIFT_POLICY).available).toBe(true);
+      await db.insert(siteSettings).values({ key: "packaging_policy", group: "commerce_delivery", label: "Packaging", value: JSON.stringify({ ...DEFAULT_PACKAGING_POLICY, capacityMaxItems: 5 }) });
+      const result = await createCheckout(oneSet(), ctx());
+      expect(fake.sessions.get(result.sessionId).amount_total).toBe(4 * 29500 - 9000);
+    });
+    it("applies the server-side bundle rule from the owner setting, with gift-card credit, and never from the client", async () => {
+      const db = await database();
+      for (const slug of ["receptorlift", "stressdefense", "dermashield"])
+        await db.insert(products).values({ slug, name: slug, price: "295.00", stockQty: 10, status: "live", available: true, phase: 1 });
+      // Default packaging holds baskets over 4 items for a packing assessment; this
+      // test plans multiple parcels so an 8-item, two-set basket can be quoted.
+      const { DEFAULT_PACKAGING_POLICY } = await import("../shared/deliveryConfiguration");
+      await db.insert(siteSettings).values({ key: "packaging_policy", group: "commerce_delivery", label: "Packaging", value: JSON.stringify({ ...DEFAULT_PACKAGING_POLICY, overCapacityHandling: "multiple_parcels" }) });
+      const twoSets = () => ({
+        ...input(),
+        items: ["neurovectrix-core", "receptorlift", "stressdefense", "dermashield"].map(productSlug => ({ name: productSlug, priceAud: 1, productSlug, quantity: 2 })),
+      });
+      // Released rule (no setting saved): two sets earn nothing.
+      let result = await createCheckout(twoSets(), ctx());
+      expect(fake.sessions.get(result.sessionId).amount_total).toBe(236000);
+      // Owner switches to the proposed rule: A$90 per complete set, server-side.
+      const { setBundlePolicy, getActiveBundlePolicy } = await import("./commerce/bundlePolicy");
+      await setBundlePolicy("per-complete-set", { id: 1, email: "owner@example.test" });
+      expect(await getActiveBundlePolicy()).toBe("per-complete-set");
+      result = await createCheckout(twoSets(), ctx());
+      expect(fake.sessions.get(result.sessionId).amount_total).toBe(236000 - 18000);
+      // Gift-card credit applies after the bundle saving.
+      await db.insert(giftCards).values({ code: "BUNDLE-GIFT", initialBalance: "50.00", currentBalance: "50.00" });
+      result = await createCheckout({ ...twoSets(), giftCardCode: "BUNDLE-GIFT" }, ctx());
+      expect(fake.sessions.get(result.sessionId).amount_total).toBe(236000 - 18000 - 5000);
+      const audit = await db.select().from(adminActionLog).where(eq(adminActionLog.action, "pricing.bundle_policy_changed"));
+      expect(JSON.parse(audit[0].detail!)).toEqual({ from: "exact-one-set", to: "per-complete-set" });
+    });
     it("denies anonymous credit and uses only the verified customer's ledger", async () => {
       await expect(
         createCheckout({ ...input(), useStoreCredit: true }, ctx())

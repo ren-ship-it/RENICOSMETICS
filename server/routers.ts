@@ -68,6 +68,7 @@ import {
 } from "./ai/brandContext";
 import { returnsRouter } from "./returns";
 import { loyaltyRouter, giftCardsRouter, storeCreditRouter } from "./loyalty";
+import { bundlePolicyRouter } from "./commerce/bundlePolicy";
 import { productQARouter } from "./productQA";
 import { photoReviewsRouter } from "./photoReviews";
 import { campaignsRouter } from "./campaigns";
@@ -430,6 +431,7 @@ export const appRouter = router({
   // Loyalty points, gift cards, store credit
   loyalty: loyaltyRouter,
   giftCards: giftCardsRouter,
+  bundlePolicy: bundlePolicyRouter,
   storeCredit: storeCreditRouter,
 
   // Product Q&A
