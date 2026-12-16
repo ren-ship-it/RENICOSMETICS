@@ -929,3 +929,31 @@ describe("AUD-2026 storefront integration guards", () => {
     expect(hero).toContain("FEATURED_SLUGS");
   });
 });
+
+describe("RENI-022 admin lists never present an outage as empty", () => {
+  const project = path.resolve(__dirname, "..");
+  const read = (relative: string) => fs.readFileSync(path.join(project, relative), "utf8");
+
+  it("shows an unavailable state with retry before the empty state for products and customers", () => {
+    for (const [file, key, empty] of [
+      ["client/src/pages/admin/AdminProducts.tsx", "products", "No products yet"],
+      ["client/src/pages/admin/AdminCustomers.tsx", "customers", "No customers yet"],
+    ] as const) {
+      const source = read(file);
+      const unavailable = source.indexOf(`data-admin-list-unavailable="${key}"`);
+      expect(unavailable, file).toBeGreaterThan(0);
+      expect(unavailable, file).toBeLessThan(source.indexOf(empty));
+      expect(source).toMatch(/Retry loading (products|customers)/);
+    }
+  });
+});
+
+describe("Checkout expiry recovery", () => {
+  it("starts a new checkout attempt after either server expiry message", () => {
+    const source = fs.readFileSync(path.resolve(__dirname, "../client/src/pages/CheckoutPage.tsx"), "utf8");
+    expect(source).toContain('err.message.startsWith("This checkout has expired.")||err.message.startsWith("Checkout expired.")');
+    const server = fs.readFileSync(path.resolve(__dirname, "commerce/checkout.ts"), "utf8");
+    expect(server).toContain('"Checkout expired. Contact support');
+    expect(server).toContain('"This checkout has expired. Please retry');
+  });
+});

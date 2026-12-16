@@ -168,7 +168,8 @@ export default function CheckoutPage() {
       setProcessing(false);
     },
     onError: (err) => {
-      if(err.message.startsWith("This checkout has expired.")){checkoutAttempt.current=null;try{sessionStorage.removeItem("reni_checkout_attempt");}catch{}}
+      // Either expiry message ends this attempt: a new key lets the customer start a fresh checkout.
+      if(err.message.startsWith("This checkout has expired.")||err.message.startsWith("Checkout expired.")){checkoutAttempt.current=null;try{sessionStorage.removeItem("reni_checkout_attempt");}catch{}}
       console.error("Stripe session error:", err);
       toast.error(err.message.startsWith("Your order total changed")
         ? "Your order total changed. Refresh checkout to review the latest prices before paying."

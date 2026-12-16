@@ -18,7 +18,6 @@ import { protectedProcedure, publicProcedure, router, customerProcedure , adminP
 import { notifyOwner } from "./_core/notification";
 import { invokeLLM } from "./_core/llm";
 import * as db from "./db";
-import { findProhibitedProductClaim } from "../shared/productContentSafety";
 import { analyticsRouter } from "./analytics/router";
 import { logAiDecision } from "./analytics/decisionLog";
 import { getStripe } from "./_core/stripe";
@@ -399,11 +398,17 @@ const batchRouter = router({
  * storefront fallbacks are intentional.
  */
 import { notifyEnquiry, REQUEST_ID_PATTERN, submitEnquiry } from "./contact/enquiries";
+import { assertNoProhibitedProductClaim } from "./productClaimGuard";
 
-function assertNoProhibitedProductClaim(product: { name?: string | null; tagline?: string | null; description?: string | null; pathway?: string | null; howToUse?: string | null; metaTitle?: string | null; metaDescription?: string | null; bundleDescription?: string | null; badge?: string | null; heroActives?: unknown }) {
-  const actives = Array.isArray(product.heroActives) ? (product.heroActives as Array<Record<string, unknown>>).flatMap(a => [a?.name, a?.benefit, a?.mechanism].map(v => (typeof v === "string" ? v : null))) : [];
-  const found = findProhibitedProductClaim(product.name, product.tagline, product.description, product.pathway, product.howToUse, product.metaTitle, product.metaDescription, product.bundleDescription, product.badge, ...actives);
-  if (found) throw new TRPCError({ code: "BAD_REQUEST", message: `Public product copy cannot include "${found}". Cosmetic products cannot be presented as treatments, injectables or fat-reduction products. Reword it or record it in the owner claims register for review.` });
+
+const FULFILMENT_STATUSES = new Set(["processing", "ready_to_pick", "picking", "packed", "shipped", "delivered"]);
+/** Goods move only for a paid order that has not been refunded; a fully refunded order is closed. */
+function fulfilmentStatusProblem(order: { status: string; paymentStatus: string }, target: string): string | null {
+  if (order.status === "refunded" || order.paymentStatus === "refunded")
+    return target === order.status ? null : "This order has been fully refunded and is closed. Its status cannot be changed.";
+  if (FULFILMENT_STATUSES.has(target) && order.paymentStatus !== "paid")
+    return "Only a paid order can be processed or shipped. This order's payment has not been confirmed.";
+  return null;
 }
 
 async function requireAdminData(what: string): Promise<void> {
@@ -954,6 +959,8 @@ export const appRouter = router({
         for (const row of input.rows) {
           try {
             const existing = await db.getProductBySlug(row.slug);
+            // Imported rows are public at once when they land in phase 1 (the default for new rows).
+            if ((existing?.phase ?? 1) === 1) assertNoProhibitedProductClaim({ name: row.name, badge: row.badge, description: row.shortDescription });
             const data = {
               name: row.name,
               price: row.price,
@@ -1149,6 +1156,8 @@ export const appRouter = router({
         // so the order list cannot show a refund that did not happen.
         if (input.status === "refunded" && before.paymentStatus !== "refunded")
           throw new TRPCError({ code: "BAD_REQUEST", message: "Use Refund to return the money. The order is marked refunded automatically once the full refund succeeds." });
+        const fulfilmentProblem = fulfilmentStatusProblem(before, input.status);
+        if (fulfilmentProblem) throw new TRPCError({ code: "BAD_REQUEST", message: fulfilmentProblem });
         const refundStillRequired = input.status === "cancelled" && before.paymentStatus === "paid";
         await db.updateOrderStatus(input.id, input.status, input.trackingNumber, input.trackingUrl, ctx.user.email);
         const order = await db.getOrderById(input.id).catch(() => undefined);
@@ -1209,6 +1218,10 @@ export const appRouter = router({
         requireStaffCapability(ctx.user, "manage_fulfilment");
         const results = await Promise.allSettled(
           input.ids.map(async (id) => {
+            const before = await db.getOrderById(id);
+            if (!before) throw new Error("Order not found");
+            const problem = fulfilmentStatusProblem(before, "shipped");
+            if (problem) throw new Error(`${before.orderNumber}: ${problem}`);
             await db.updateOrderStatus(id, 'shipped', input.trackingNumber, undefined, ctx.user.email);
             const order = await db.getOrderById(id).catch(() => undefined);
             if (order?.customerEmail) {
@@ -1225,6 +1238,7 @@ export const appRouter = router({
         );
         const succeeded = results.filter(r => r.status === 'fulfilled').length;
         const failed = results.filter(r => r.status === 'rejected').length;
+        const skipped = results.flatMap(r => r.status === 'rejected' ? [String((r.reason as Error)?.message ?? r.reason)] : []);
         // Log admin action
         const dbConn = await db.getDb();
         if (dbConn) {
@@ -1238,7 +1252,7 @@ export const appRouter = router({
             detail: `Bulk shipped ${succeeded} orders${input.trackingNumber ? ` (tracking: ${input.trackingNumber})` : ''}`,
           }).catch(() => {});
         }
-        return { succeeded, failed };
+        return { succeeded, failed, skipped };
       }),
 
     // Public order tracking — lookup by order number + email (no auth required)
@@ -1530,6 +1544,9 @@ export const appRouter = router({
     add: publicProcedure
       .input(z.object({ email: z.string().email(), productSlug: z.string(), productName: z.string().optional() }))
       .mutation(async ({ input }) => {
+        // Only products on the storefront (phase 1) take waitlist sign-ups; Phase 2 stays unpublished.
+        if (!(await db.getPublicProductBySlug(input.productSlug)))
+          throw new TRPCError({ code: "BAD_REQUEST", message: "This product is not available for notifications." });
         await db.addToWaitlist(input.email, input.productSlug, input.productName);
         notifyOwner({ title: "New waitlist signup", content: `${input.email} for ${input.productName ?? input.productSlug}` }).catch(() => {});
         return { success: true };
@@ -1549,6 +1566,8 @@ export const appRouter = router({
         if (entries.length === 0) return { sent: 0 };
             const { backInStockEmail } = await import("./email/templates");
         const product = await db.getProductBySlug(input.productSlug).catch(() => null);
+        if (product && product.phase !== 1)
+          throw new TRPCError({ code: "BAD_REQUEST", message: "This product is not published on the storefront, so its waitlist cannot be notified." });
         const productName = product?.name ?? input.productSlug;
         let sent = 0; const deliveredIds:number[]=[];
         for (const entry of entries) {

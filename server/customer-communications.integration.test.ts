@@ -283,6 +283,19 @@ suite("customer communications (real database, recorded provider)", () => {
       expect(reminders[0].idempotencyKey).toBe(`reorder-${o.id}`);
     });
 
+    it("asks for a review only on a paid, shipped order, never on one refunded since dispatch", async () => {
+      const heartbeat = await import("./heartbeat");
+      const c = await conn();
+      for (const [orderNumber, email, paymentStatus] of [["RC-RV-1", "kept@example.test", "paid"], ["RC-RV-2", "refunded@example.test", "refunded"]] as const) {
+        await c.insert(schema.customers).values({ email, firstName: "Synthetic", acceptsMarketing: true } as any);
+        const [o] = await c.insert(schema.orders).values({ orderNumber, customerEmail: email, subtotal: "295.00", total: "295.00", paymentStatus, status: paymentStatus === "paid" ? "shipped" : "refunded", trackingNumber: "SYN" + orderNumber, dispatchedAt: daysAgo(22) } as any).$returningId();
+        await c.insert(schema.orderItems).values({ orderId: o.id, productName: "RECEPTORLIFT", productSlug: "receptorlift", quantity: 1, price: "295.00", lineTotal: "295.00" } as any);
+      }
+      await heartbeat.runReviewPromptEmails();
+      expect(sent.filter(m => m.to === "kept@example.test")).toHaveLength(1);
+      expect(sent.filter(m => m.to === "refunded@example.test")).toHaveLength(0);
+    });
+
     it("abandoned-cart stage reminders go through the marketing path (suppression check and unsubscribe link)", async () => {
       const cart = await import("./cart/router");
       const c = await conn();

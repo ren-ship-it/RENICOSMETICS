@@ -78,6 +78,8 @@ export function registerEventHandlers(): void {
     const waiting = await getUnnotifiedWaitlist(slug);
     if (waiting.length === 0) return;
     const product = await getProductBySlug(slug).catch(() => undefined);
+    // Never send a "Shop now" link to a product that is not on the storefront (Phase 2).
+    if (product && product.phase !== 1) return;
     const name = product?.name ?? waiting[0]?.productName ?? slug;
     const email = backInStockEmail(name, slug);
     const deliveredIds:number[]=[];

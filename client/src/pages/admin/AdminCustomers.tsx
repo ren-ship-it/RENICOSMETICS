@@ -33,7 +33,7 @@ export default function AdminCustomers() {
     verifiedFilter === "unverified" ? false :
     undefined;
 
-  const { data: customers, isLoading } = trpc.customers.list.useQuery({
+  const { data: customers, isLoading, isError: customersError, isFetching: customersFetching, refetch: refetchCustomers } = trpc.customers.list.useQuery({
     search: search || undefined,
     limit: 100,
     emailVerified: emailVerifiedParam,
@@ -223,6 +223,13 @@ export default function AdminCustomers() {
           {isLoading ? (
             <div className="px-5 py-12 text-center">
               <div className="w-6 h-6 border-2 border-[#6B7A3E] border-t-transparent rounded-full animate-spin mx-auto" />
+            </div>
+          ) : customersError ? (
+            <div className="px-5 py-12 text-center" role="alert" data-admin-list-unavailable="customers">
+              <p className="text-sm font-medium text-red-800">Customers are temporarily unavailable. This is not an empty list.</p>
+              <button type="button" onClick={() => refetchCustomers()} disabled={customersFetching} className="mt-4 rounded border border-gray-300 px-3 py-1.5 text-xs">
+                {customersFetching ? "Retrying…" : "Retry loading customers"}
+              </button>
             </div>
           ) : !customers || customers.length === 0 ? (
             <div className="px-5 py-16 text-center">

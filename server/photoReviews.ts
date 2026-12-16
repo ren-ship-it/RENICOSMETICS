@@ -32,6 +32,10 @@ export const photoReviewsRouter = router({
       mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
     }))
     .mutation(async ({ input }) => {
+      // Customer review photos are switched off until consent, ownership and moderation are in place
+      // (owner decision C5). The storefront hides the option; the endpoint must refuse too.
+      if (process.env.REVIEW_PHOTOS_ENABLED !== "true")
+        throw new TRPCError({ code: "FORBIDDEN", message: "Review photos are not accepted at the moment." });
       const dbConn = await getDb();
       if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
@@ -64,6 +68,9 @@ export const photoReviewsRouter = router({
       const dbConn = await getDb();
       if (!dbConn) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
+      // Only photos on a published (approved) review are public.
+      const [review] = await dbConn.select({ status: reviews.status }).from(reviews).where(eq(reviews.id, input.reviewId)).limit(1);
+      if (review?.status !== "approved") return [];
       return dbConn.select({ id: reviewPhotos.id, url: reviewPhotos.url })
         .from(reviewPhotos)
         .where(eq(reviewPhotos.reviewId, input.reviewId));

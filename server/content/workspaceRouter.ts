@@ -17,9 +17,16 @@ import {
   normaliseProductDirectionsForPublic,
   normaliseProductFaqsForPublic,
   normaliseProductSuitabilityForPublic,
+  findProhibitedProductClaim,
 } from "../../shared/productContentSafety";
 
 const INTERNAL_PREFIX = "cw_";
+/** The database record decides; the shipped catalogue is the fallback when there is no row. */
+async function isPublicProductSlug(slug: string) {
+  const record = await getProductBySlug(slug);
+  if (record) return record.phase === 1;
+  return PRODUCTS.some(item => item.slug === slug && item.phase === 1);
+}
 const REVISION_PREFIX = "cwr_";
 const PUBLIC_ASSET_PREFIX = "content-public/";
 const PRIVATE_ASSET_PREFIX = "private-evidence/";
@@ -252,7 +259,23 @@ function sanitisePayload(payload: Payload): Payload {
     hero,
   };
 }
+const stripTags = (html: string | null | undefined) => (html ?? "").replace(/<[^>]*>/g, " ");
+/** Marketing surfaces (home, product) carry the same public-claim rule as product records. */
+function assertMarketingCopySafe(document: Document) {
+  if (document.surface !== "home" && document.surface !== "product") return;
+  const p = document.payload;
+  const found = findProhibitedProductClaim(
+    p.title, p.seoTitle, p.seoDescription, stripTags(p.bodyHtml),
+    ...p.sections.flatMap(section => [section.label, stripTags(section.bodyHtml), section.evidenceNote]),
+    p.hero?.eyebrow, p.hero?.headline, p.hero?.supportingText, p.hero?.ctaLabel, p.hero?.alt,
+    ...p.evidence.flatMap(entry => [entry.label, entry.note]),
+    ...(p.product?.evidence ?? []).map(entry => entry.caption),
+    ...(p.product?.gallery ?? []).flatMap(image => [image.alt, image.caption]),
+  );
+  if (found) throw new TRPCError({ code: "BAD_REQUEST", message: `Public content cannot include "${found}". Use cosmetic wording only.` });
+}
 function assertReadyToPublish(document: Document) {
+  assertMarketingCopySafe(document);
   if (document.surface !== "product" || !document.payload.product) return;
   try {
     assertProductContentSafeForPublication(document.resourceKey, document.payload.product);
@@ -484,6 +507,8 @@ export const contentWorkspaceRouter = router({
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Save a draft before publishing." });
       if (input.expectedRevision !== undefined && input.expectedRevision !== null && input.expectedRevision !== existing.revision) throw new TRPCError({ code: "CONFLICT", message: "This content changed elsewhere. Refresh before publishing." });
       assertReadyToPublish(existing);
+      if (existing.surface === "product" && !(await isPublicProductSlug(existing.resourceKey)))
+        throw new TRPCError({ code: "BAD_REQUEST", message: "This product is not published on the storefront (Phase 2 or unknown), so its content cannot be published." });
       const doc: Document = { ...existing, status: "published", publishedRevision: existing.revision, updatedBy: ctx.user.email ?? ctx.user.name ?? "owner", updatedAt: new Date().toISOString() };
       await tx.update(policyPages).set({ contentHtml: JSON.stringify(doc), updatedBy: doc.updatedBy, updatedAt: new Date() }).where(eq(policyPages.id, row!.id));
       await tx.insert(adminActionLog).values({ adminId: ctx.user.id, adminEmail: ctx.user.email, action: "content.published", entity: "content", entityId: key, detail: JSON.stringify({ revision: doc.revision, publicFields: Object.keys(toPublicPayload(doc)) }) });
@@ -533,6 +558,8 @@ export const contentWorkspaceRouter = router({
     const [row] = await db.select().from(policyPages).where(eq(policyPages.slug, internalSlug(input.surface, input.resourceKey))).limit(1);
     const document = row ? parseDocument(row.contentHtml) : null;
     if (!document || !document.publishedRevision) return null;
+    // Content for a product that is not public (Phase 2) is never served.
+    if (input.surface === "product" && !(await isPublicProductSlug(input.resourceKey))) return null;
     if (document.status === "published" && document.publishedRevision === document.revision) {
       return { revision: document.publishedRevision, updatedAt: document.updatedAt, ...toPublicPayload(document) };
     }

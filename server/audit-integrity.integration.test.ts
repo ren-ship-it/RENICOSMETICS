@@ -122,6 +122,8 @@ import {
   subscriptions,
   loyaltyTransactions,
   referralCodes,
+  operationsAlerts,
+  orderTimelineEvents,
 } from "../drizzle/schema";
 import { createContext } from "./_core/context";
 import { credentialVersion } from "./auth/credential";
@@ -246,6 +248,7 @@ describe.skipIf(!url)(
         "processedWebhookEvents",
         "checkoutAttempts",
         "orderTimelineEvents",
+        "operationsAlerts",
         "orderItems",
         "orders",
         "accountClaims",
@@ -595,6 +598,15 @@ describe.skipIf(!url)(
       // Anonymous callers are refused (previously a public procedure).
       await expect(appRouter.createCaller(ctx()).photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
       const caller = appRouter.createCaller(ctx(await seedCustomer()));
+      // While the feature is switched off (default), even a signed-in customer is refused.
+      await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      // Photos are public only once their review is approved.
+      await db.insert(reviewPhotos).values({ reviewId: fresh.id, url: "https://example.test/pending.png" });
+      expect(await appRouter.createCaller(ctx()).photoReviews.getByReview({ reviewId: fresh.id })).toEqual([]);
+      await db.delete(reviewPhotos);
+      // The remaining checks apply if the owner switches the feature on.
+      process.env.REVIEW_PHOTOS_ENABLED = "true";
+      try {
       // Bytes that are not the declared image type are refused before storage.
       await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: Buffer.from("<svg onload=alert(1)>").toString("base64"), mimeType: "image/png" })).rejects.toThrow("valid PNG");
       // Old or moderated reviews cannot take photos.
@@ -606,6 +618,9 @@ describe.skipIf(!url)(
       await db.update(reviews).set({ status: "pending" } as any).where(eq(reviews.id, fresh.id));
       await db.insert(reviewPhotos).values([1, 2, 3, 4].map(i => ({ reviewId: fresh.id, url: `https://example.test/${i}.png` })));
       await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toThrow("up to 4");
+      } finally {
+        delete process.env.REVIEW_PHOTOS_ENABLED;
+      }
       await db.delete(reviewPhotos);
       await db.delete(reviews);
     });
@@ -1364,6 +1379,9 @@ describe.skipIf(!url)(
       expect(await publicCaller.products.bySlug({ slug: "phase-two-synthetic" })).toBeNull();
       expect(await publicCaller.products.bySlug({ slug: "neurovectrix-core" })).toMatchObject({ slug: "neurovectrix-core" });
       expect((await publicCaller.products.listPublic()).map((p: any) => p.slug)).not.toContain("phase-two-synthetic");
+      // No waitlist sign-up (and so no back-in-stock "Shop now" email) for an unpublished product.
+      await expect(publicCaller.waitlist.add({ email: "synthetic.waitlist@example.test", productSlug: "phase-two-synthetic" })).rejects.toThrow("not available");
+      await publicCaller.waitlist.add({ email: "synthetic.waitlist@example.test", productSlug: "neurovectrix-core" });
       const staff = appRouter.createCaller(ctx(null, owner));
       const [core] = await db.select().from(products).where(eq(products.slug, "neurovectrix-core"));
       const [phaseTwo] = await db.select().from(products).where(eq(products.slug, "phase-two-synthetic"));
@@ -1378,6 +1396,15 @@ describe.skipIf(!url)(
       expect((await db.select().from(products).where(eq(products.id, phaseTwo.id)))[0].phase).toBe(2);
       await expect(staff.products.create({ slug: "synthetic-new", name: "Synthetic New", price: "100.00", phase: 1, tagline: "Treats rosacea" })).rejects.toThrow(/cannot include/);
       expect(await db.select().from(products).where(eq(products.slug, "synthetic-new"))).toHaveLength(0);
+      // Bulk import and AI drafts are public write paths too.
+      const imported = await staff.products.bulkImport({ rows: [{ slug: "synthetic-import", name: "Synthetic Import", price: "90.00", badge: "Botox alternative" }] });
+      expect(imported.created).toBe(0);
+      expect(imported.errors.join(" ")).toMatch(/cannot include/);
+      expect(await db.select().from(products).where(eq(products.slug, "synthetic-import"))).toHaveLength(0);
+      await db.execute(sql`DELETE FROM aiProposals`);
+      const [draft] = await db.execute(sql`INSERT INTO aiProposals (type, summary, payload, status) VALUES ('product_update', 'synthetic', ${JSON.stringify({ type: "product_update", slug: "neurovectrix-core", fields: { tagline: "A Botox alternative" }, summary: "synthetic" })}, 'pending')`) as any;
+      await expect(staff.aiEdits.review({ ids: [Number(draft.insertId)] })).rejects.toThrow(/cannot include/);
+      expect((await db.select().from(products).where(eq(products.id, core.id)))[0].tagline).toBe("Daily cosmetic serum for the look of firmer skin");
     });
     it("FINDING: default packaging refuses a single protocol set once the gift is added; launch readiness reports it", async () => {
       const db = await database();
@@ -1555,6 +1582,16 @@ describe.skipIf(!url)(
       expect(cancelled).toMatchObject({ status: "cancelled", paymentStatus: "paid", refundedAmount: "0.00" });
       await processRefund({ orderId: order.id, method: "stripe", restock: false, requestKey: randomUUID() }, owner);
       expect((await (await database()).select().from(orders))[0]).toMatchObject({ status: "refunded", paymentStatus: "refunded" });
+      // A refunded order is closed: it cannot be shipped or reopened, one at a time or in bulk.
+      await expect(staff.orders.updateStatus({ id: order.id, status: "shipped" })).rejects.toThrow("fully refunded");
+      await expect(staff.orders.updateStatus({ id: order.id, status: "processing" })).rejects.toThrow("fully refunded");
+      const bulk = await staff.orders.bulkMarkShipped({ ids: [order.id] });
+      expect(bulk).toMatchObject({ succeeded: 0, failed: 1 });
+      expect((await (await database()).select().from(orders))[0].status).toBe("refunded");
+      // An unpaid order cannot enter fulfilment.
+      await (await database()).update(orders).set({ status: "pending", paymentStatus: "pending" });
+      await expect(staff.orders.updateStatus({ id: order.id, status: "ready_to_pick" })).rejects.toThrow("Only a paid order");
+      expect((await staff.orders.bulkMarkShipped({ ids: [order.id] })).succeeded).toBe(0);
     });
     it("supports fully credit-funded orders and compact metadata", async () => {
       const db = await database();
@@ -1641,6 +1678,54 @@ describe.skipIf(!url)(
       const r = await getFinancialReport({ from: new Date(Date.now() - 86_400_000), to: new Date(Date.now() + 86_400_000) });
       expect(r.refunds.cardRefunds).toBe(295);
       expect(r.integrity.ordersWhereRefundTotalDiffersFromRefundRecords).toBe(0);
+    });
+    it("a declined card refund for a return is reported to staff and the return can be refunded again", async () => {
+      const { order } = await paidOrder(),
+        db = await database();
+      const [ret] = await db.insert(returnRequests).values({
+        orderNumber: order.orderNumber,
+        customerEmail: order.customerEmail,
+        reason: "damaged",
+        resolution: "refund",
+        status: "approved",
+      });
+      const returnId = Number(ret.insertId);
+      fake.refund.mockImplementationOnce(async (params: any, opts: any) => {
+        const refund = { id: "re_declined_" + params.metadata.operation_id, status: "failed", amount: params.amount, metadata: params.metadata };
+        fake.refunds.set(opts.idempotencyKey, refund);
+        return refund;
+      });
+      const caller = appRouter.createCaller(ctx(null, owner));
+      await expect(caller.returns.adminRefund({ id: returnId, refundAmount: 50, refundMethod: "stripe" })).rejects.toThrow("declined");
+      // Staff are told on the order and in the alerts list, not only by a generic job failure.
+      const events = await db.select().from(orderTimelineEvents).where(eq(orderTimelineEvents.orderId, order.id));
+      expect(events.map(e => e.message).join(" ")).toContain("was declined by the provider");
+      const alerts = await db.select().from(operationsAlerts);
+      expect(alerts.some(a => a.title.includes(order.orderNumber) && a.status === "open")).toBe(true);
+      // A new attempt for the same return goes through (store credit here), and completes the return.
+      await caller.returns.adminRefund({ id: returnId, refundAmount: 50, refundMethod: "store_credit" });
+      const [done] = await db.select().from(returnRequests).where(eq(returnRequests.id, returnId));
+      expect(done).toMatchObject({ status: "completed", refundAmount: "50.00" });
+      // Repeating the completed request is idempotent.
+      await caller.returns.adminRefund({ id: returnId, refundAmount: 50, refundMethod: "store_credit" });
+      expect((await db.select().from(storeCredit)).length).toBe(1);
+    });
+    it("a refund Stripe later reports as failed raises one critical alert and an order note", async () => {
+      const { order } = await paidOrder(),
+        db = await database();
+      const requestKey = randomUUID();
+      await processRefund({ orderId: order.id, amount: 20, method: "stripe", restock: false, requestKey }, owner);
+      const [op] = await db.select().from(refundOperations).where(eq(refundOperations.requestKey, requestKey));
+      expect(op.status).toBe("succeeded");
+      const { processStripeEvent } = await import("./stripeWebhook");
+      const failed = { id: "evt_" + randomUUID(), type: "refund.updated", data: { object: { id: op.stripeRefundId, status: "failed", amount: 2000 } } } as any;
+      await processStripeEvent(failed);
+      await processStripeEvent({ ...failed, id: "evt_" + randomUUID() });
+      const alerts = (await db.select().from(operationsAlerts)).filter(a => a.fingerprint === `refund-reversed-${op.id}`);
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]).toMatchObject({ severity: "critical", status: "open" });
+      const notes = (await db.select().from(orderTimelineEvents).where(eq(orderTimelineEvents.orderId, order.id))).filter(e => e.message.includes("has failed"));
+      expect(notes).toHaveLength(1);
     });
     it("does not duplicate credit for an already settled return", async () => {
       const { order } = await paidOrder(),

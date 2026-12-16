@@ -570,7 +570,7 @@ export default function AdminProducts() {
   );
 
   const utils = trpc.useUtils();
-  const { data: products, isLoading } = trpc.products.list.useQuery({ search: search || undefined });
+  const { data: products, isLoading, isError: productsError, isFetching: productsFetching, refetch: refetchProducts } = trpc.products.list.useQuery({ search: search || undefined });
   const lowStockOnly = new URLSearchParams(searchParams).get("filter") === "low_stock";
   const visibleProducts = useMemo(() => {
     const rows = (products ?? []).filter(product => !lowStockOnly || ((product.stockQty ?? 0) <= (product.lowStockThreshold ?? 10)));
@@ -699,6 +699,14 @@ export default function AdminProducts() {
           {isLoading ? (
             <div className="px-5 py-12 text-center">
               <div className="w-6 h-6 border-2 border-[#6B7A3E] border-t-transparent rounded-full animate-spin mx-auto" />
+            </div>
+          ) : productsError ? (
+            <div className="px-5 py-12 text-center" role="alert" data-admin-list-unavailable="products">
+              <p className="text-sm font-medium text-red-800">Products are temporarily unavailable. This is not an empty catalogue.</p>
+              <p className="text-xs text-gray-600 mt-1">Do not add products again until the list loads.</p>
+              <Button onClick={() => refetchProducts()} disabled={productsFetching} variant="outline" className="mt-4 text-xs">
+                {productsFetching ? "Retrying…" : "Retry loading products"}
+              </Button>
             </div>
           ) : visibleProducts.length === 0 ? (
             <div className="px-5 py-16 text-center">

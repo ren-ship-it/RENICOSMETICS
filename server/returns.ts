@@ -9,8 +9,8 @@ import { z } from "zod";
 import { router, publicProcedure, protectedProcedure , adminProcedure} from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
-import { returnRequests, orders, customers, storeCredit } from "../drizzle/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { returnRequests, orders, customers, storeCredit, refundOperations } from "../drizzle/schema";
+import { eq, desc, and, or, like } from "drizzle-orm";
 import { getStripe, isStripeConfigured } from "./_core/stripe";
 import { emit } from "./events";
 import { requiresRefundApproval } from "./staffPermissions";
@@ -189,6 +189,13 @@ export const returnsRouter = router({
       if(!ret)throw new TRPCError({code:"NOT_FOUND"});
       const [order] = await db.select().from(orders).where(and(eq(orders.orderNumber,ret.orderNumber),eq(orders.customerEmail,ret.customerEmail)));
       if(!order)throw new TRPCError({code:"NOT_FOUND",message:"Matching order not found."});
-      return processRefund({orderId:order.id,returnId:ret.id,amount:input.refundAmount,method:input.refundMethod,restock:false,requestKey:"return:"+ret.id},ctx.user);
+      // A declined card refund leaves a failed operation behind; each new attempt for the same
+      // return needs its own key, while a pending or completed attempt keeps its key (idempotent).
+      // Failed attempts recorded before this change still hold the unique return link: release it.
+      await db.update(refundOperations).set({returnId:null}).where(and(eq(refundOperations.returnId,ret.id),eq(refundOperations.status,"failed")));
+      const [live] = await db.select({requestKey:refundOperations.requestKey}).from(refundOperations).where(eq(refundOperations.returnId,ret.id)).limit(1);
+      const failedAttempts = live ? 0 : (await db.select({id:refundOperations.id}).from(refundOperations).where(and(eq(refundOperations.status,"failed"),or(eq(refundOperations.requestKey,"return:"+ret.id),like(refundOperations.requestKey,`return:${ret.id}:%`))))).length;
+      const requestKey = live?.requestKey ?? (failedAttempts ? `return:${ret.id}:${failedAttempts}` : "return:"+ret.id);
+      return processRefund({orderId:order.id,returnId:ret.id,amount:input.refundAmount,method:input.refundMethod,restock:false,requestKey},ctx.user);
     }),
 });

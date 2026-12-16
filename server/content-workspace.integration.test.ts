@@ -189,6 +189,31 @@ integration("content workspace durable workflow", async () => {
     expect(publicBody?.bodyHtml).toContain("Updated policy fixture body.");
   });
 
+  it("refuses prohibited claims anywhere on a marketing surface, and never publishes or serves Phase 2 product content", async () => {
+    const ownerCaller = appRouter.createCaller(ownerContext).contentWorkspace;
+    const publicCaller = appRouter.createCaller(publicContext).contentWorkspace;
+    const home = await ownerCaller.get({ surface: "home", resourceKey: "global" });
+    const claim = await ownerCaller.saveDraft({ surface: "home", resourceKey: "global", expectedRevision: 0, payload: { ...home!.payload, hero: { ...home!.payload.hero!, headline: "The Botox alternative in a bottle" } } });
+    await expect(ownerCaller.publish({ surface: "home", resourceKey: "global", expectedRevision: claim.revision })).rejects.toThrow(/cannot include/);
+    const body = await ownerCaller.saveDraft({ surface: "home", resourceKey: "global", expectedRevision: claim.revision, payload: { ...home!.payload, bodyHtml: "<p>Clinically proven results.</p>" } });
+    await expect(ownerCaller.publish({ surface: "home", resourceKey: "global", expectedRevision: body.revision })).rejects.toThrow(/cannot include/);
+    expect(await publicCaller.publicSurface({ surface: "home", resourceKey: "global" })).toBeNull();
+
+    const db = await getDb();
+    const { products } = await import("../drizzle/schema");
+    const { eq } = await import("drizzle-orm");
+    await db!.delete(products).where(eq(products.slug, "phase-two-content-fixture"));
+    await db!.insert(products).values({ slug: "phase-two-content-fixture", name: "Phase Two Fixture", price: "100.00", stockQty: 1, status: "live", available: false, phase: 2, description: "Synthetic unpublished description." });
+    try {
+      const draft = await ownerCaller.get({ surface: "product", resourceKey: "phase-two-content-fixture" });
+      const saved = await ownerCaller.saveDraft({ surface: "product", resourceKey: "phase-two-content-fixture", expectedRevision: 0, payload: draft!.payload });
+      await expect(ownerCaller.publish({ surface: "product", resourceKey: "phase-two-content-fixture", expectedRevision: saved.revision })).rejects.toThrow(/not published on the storefront/);
+      expect(await publicCaller.publicSurface({ surface: "product", resourceKey: "phase-two-content-fixture" })).toBeNull();
+    } finally {
+      await db!.delete(products).where(eq(products.slug, "phase-two-content-fixture"));
+    }
+  });
+
   it("denies the private evidence prefix before any storage-provider request", async () => {
     const app = express();
     registerStorageProxy(app);

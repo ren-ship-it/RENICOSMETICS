@@ -16,6 +16,7 @@ import {
   productPriceHistory,
 } from "../../drizzle/schema";
 import { getBusinessReport } from "../analytics/businessReport";
+import { assertNoProhibitedProductClaim } from "../productClaimGuard";
 const adminProcedure = baseAdminProcedure.use(({ ctx, next }) => {
   requireStaffCapability(ctx.user, "view_insights");
   return next({ ctx });
@@ -186,6 +187,9 @@ async function reviewed(db: any, ids: number[], lock = false) {
               status: p.status,
             }).filter(([, v]) => v !== undefined)
           );
+    // AI drafts for a public (phase 1) product pass the same claim guard as manual edits.
+    if (p.type === "product_update" && ((record as { phase?: number | null })?.phase ?? 1) === 1)
+      assertNoProhibitedProductClaim(after as Parameters<typeof assertNoProhibitedProductClaim>[0]);
     const before = Object.fromEntries(
       Object.keys(after).map(k => [k, record?.[k] ?? null])
     );

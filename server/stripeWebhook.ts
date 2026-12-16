@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "./_core/stripe";
 import { releaseCheckout, settleCheckout } from "./commerce/checkout";
 import { drainCommerceOutbox } from "./commerce/worker";
+import { recordProviderRefundFailure } from "./commerce/refunds";
 
 export async function processStripeEvent(event:Stripe.Event) {
   const session=event.data.object as Stripe.Checkout.Session;
@@ -13,6 +14,11 @@ export async function processStripeEvent(event:Stripe.Event) {
     case "checkout.session.expired":
     case "checkout.session.async_payment_failed":
       await releaseCheckout(session); break;
+    // A refund can fail after it succeeded; staff must be told (subscribe these events on the Stripe endpoint).
+    case "refund.failed":
+    case "refund.updated":
+    case "charge.refund.updated":
+      await recordProviderRefundFailure(event.data.object as Stripe.Refund); break;
   }
 }
 export function registerStripeWebhook(app:Express) {

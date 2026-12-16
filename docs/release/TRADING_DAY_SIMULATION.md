@@ -126,3 +126,12 @@ One test assertion was strengthened, not weakened. `customer-audit-regression` n
 ## 5. Files
 - Harness: `scripts/e2e/trading-day/` (`day.sh`, `env.example.sh` with synthetic placeholders only, `journeys.cjs`, `admin.cjs`, `reconcile.cjs`, `fake-stripe.cjs`, `fake-stripe-preload.cjs`, `protocol-cap5.cjs`, `server-message-fallback.cjs`)
 - Evidence from the final run: `docs/release/evidence/trading-day/` (`journeys-result.json`, `admin-morning.json`, `admin-afternoon.json`, `admin-actions.json`, `reconcile-result.json`, `finance-report.json`). Every email address in these files is synthetic (`@sim.example.test`, `@example.test`).
+
+## R4-11 rerun (after the independent-review fixes)
+- Run: 2026-12-16, 03:55–03:58 UTC, on a fresh production build including the R4-11 changes. The Stripe-refund webhook alert (#6) was added after this build; it is covered by the integration suite.
+- Result: **159 PASS, 0 FAIL**, unchanged:
+  - admin morning
+  - 100 journeys, 57 paid, A$22,149.55
+  - admin afternoon: fulfilment of paid orders still works; the new closed-order and paid-only guards did not block any legitimate step
+  - reconciliation 35/35
+- Evidence: `evidence/trading-day/reconcile-result-r4-11-rerun.json`.

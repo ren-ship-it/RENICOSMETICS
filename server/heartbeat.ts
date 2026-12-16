@@ -154,7 +154,7 @@ export async function runDataRetention(): Promise<{ analyticsDeleted: number; de
  *
  * Safe to run daily - the isNull(reviewPromptSentAt) guard is idempotent.
  */
-async function runReviewPromptEmails(): Promise<{ sent: number; skipped: number }> {
+export async function runReviewPromptEmails(): Promise<{ sent: number; skipped: number }> {
   const db = await getDb();
   if (!db) return { sent: 0, skipped: 0 };
 
@@ -173,8 +173,9 @@ async function runReviewPromptEmails(): Promise<{ sent: number; skipped: number 
           isNotNull(orders.dispatchedAt),
           lte(orders.dispatchedAt, cutoff),
           isNull(orders.reviewPromptSentAt),
-          // Only send to paid orders that have actually shipped.
+          // Only send to paid orders that have actually shipped (not refunded or cancelled since).
           isNotNull(orders.trackingNumber),
+          eq(orders.paymentStatus, "paid"),
         ),
       )
       .limit(100); // Process at most 100 per run to avoid rate limits.

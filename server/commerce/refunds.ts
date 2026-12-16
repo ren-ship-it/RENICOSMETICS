@@ -14,6 +14,7 @@ import {
   commerceOutbox,
   orderTimelineEvents,
   refundApprovalRequests,
+  operationsAlerts,
   type User,
 } from "../../drizzle/schema";
 import { database } from "./checkout";
@@ -257,10 +258,35 @@ export async function completeRefund(operationId: string) {
     if (refund.status === "failed" || refund.status === "canceled") {
       // The provider has finally declined this refund: release the reserved value so the
       // order can be refunded again (new request), and stop the reconciler retrying it.
-      await db
-        .update(refundOperations)
-        .set({ status: "failed", stripeRefundId: refund.id })
-        .where(and(eq(refundOperations.id, operation.id), eq(refundOperations.status, "pending")));
+      // The failed row gives up its return link (returnId is unique) so the return can be
+      // refunded again, and staff are told on the order and in the alerts list: a decline found
+      // later by the reconciler must not be silent.
+      const declinedRefundId = refund.id;
+      await db.transaction(async tx => {
+        const [op] = await tx
+          .select()
+          .from(refundOperations)
+          .where(eq(refundOperations.id, operation.id))
+          .for("update");
+        if (!op || op.status !== "pending") return;
+        await tx
+          .update(refundOperations)
+          .set({ status: "failed", stripeRefundId: declinedRefundId, returnId: null })
+          .where(eq(refundOperations.id, operation.id));
+        const returnNote = op.returnId ? ` for return #${op.returnId}` : "";
+        await tx.insert(orderTimelineEvents).values({
+          orderId: order.id,
+          eventType: "refund",
+          message: `Card refund of $${op.amount} AUD${returnNote} was declined by the provider (${declinedRefundId}). No money was returned. Start a new refund.`,
+        });
+        const title = `Card refund declined: order ${order.orderNumber}`.slice(0, 256);
+        const detail = `A card refund of $${op.amount} AUD${returnNote} was declined by Stripe. The customer has not been refunded and the order's refundable balance is unchanged.`;
+        const recommendedAction = "Check the refund in Stripe, then issue a new refund by card or store credit.";
+        await tx
+          .insert(operationsAlerts)
+          .values({ fingerprint: `refund-failed-${op.id}`, category: "orders", severity: "high", status: "open", title, detail, recommendedAction, actionHref: "/admin/orders", lastSeenAt: new Date() })
+          .onDuplicateKeyUpdate({ set: { lastSeenAt: new Date() } });
+      });
       throw new TRPCError({ code: "CONFLICT", message: REFUND_FAILED_MESSAGE });
     }
     if (refund.status !== "succeeded")
@@ -387,4 +413,45 @@ export async function completeRefund(operationId: string) {
       );
   });
   return { success: true };
+}
+
+/**
+ * Stripe can report a refund as failed after it first succeeded (for example, the card was
+ * closed). The money did not reach the customer. Figures are not reversed automatically, because
+ * the right correction (re-refund, store credit, or contact) is a staff decision; staff are told
+ * on the order and by a critical alert. A refund still pending is settled through completeRefund.
+ */
+export async function recordProviderRefundFailure(refund: Pick<Stripe.Refund, "id" | "status" | "amount">) {
+  if (refund.status !== "failed" && refund.status !== "canceled") return;
+  const db = await database();
+  const [op] = await db.select().from(refundOperations).where(eq(refundOperations.stripeRefundId, refund.id));
+  if (!op) return;
+  if (op.status === "pending") {
+    await completeRefund(op.id).catch(() => undefined);
+    return;
+  }
+  if (op.status !== "succeeded") return;
+  const [order] = await db.select().from(orders).where(eq(orders.id, op.orderId));
+  if (!order) return;
+  const fingerprint = `refund-reversed-${op.id}`;
+  const [already] = await db.select().from(operationsAlerts).where(eq(operationsAlerts.fingerprint, fingerprint));
+  if (already) return;
+  await db.transaction(async tx => {
+    await tx.insert(orderTimelineEvents).values({
+      orderId: order.id,
+      eventType: "refund",
+      message: `Stripe reports that the completed card refund of $${op.amount} AUD (${refund.id}) has failed. The customer has not received this money. The order's refund figures have not been changed.`,
+    });
+    await tx.insert(operationsAlerts).values({
+      fingerprint,
+      category: "orders",
+      severity: "critical",
+      status: "open",
+      title: `Completed refund later failed: order ${order.orderNumber}`.slice(0, 256),
+      detail: `Stripe reported refund ${refund.id} ($${op.amount} AUD) as failed after it had succeeded. The customer has not been refunded, but the order and finance report still count it.`,
+      recommendedAction: "Confirm in Stripe, contact the customer, and issue the refund again by store credit or a new card refund. Record the correction in the order notes.",
+      actionHref: "/admin/orders",
+      lastSeenAt: new Date(),
+    });
+  });
 }
