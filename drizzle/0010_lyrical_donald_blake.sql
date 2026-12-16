@@ -1,7 +1,7 @@
 CREATE TABLE `siteSettings` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`key` varchar(120) NOT NULL,
-	`value` text NOT NULL DEFAULT (''),
+	`value` text NOT NULL,
 	`label` varchar(256) NOT NULL DEFAULT '',
 	`group` varchar(64) NOT NULL DEFAULT 'general',
 	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,

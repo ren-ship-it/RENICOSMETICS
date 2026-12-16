@@ -2,7 +2,7 @@ CREATE TABLE `webhookEndpoints` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(120) NOT NULL,
 	`url` varchar(2048) NOT NULL,
-	`events` text NOT NULL DEFAULT (''),
+	`events` text NOT NULL,
 	`secret` varchar(256),
 	`active` boolean NOT NULL DEFAULT true,
 	`lastStatus` int,

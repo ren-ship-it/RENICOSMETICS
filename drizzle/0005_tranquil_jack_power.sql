@@ -3,7 +3,7 @@ CREATE TABLE `experiments` (
 	`name` varchar(120) NOT NULL,
 	`description` text,
 	`status` enum('draft','running','paused','completed') NOT NULL DEFAULT 'draft',
-	`variants` json DEFAULT ('[]'),
+	`variants` json DEFAULT (JSON_ARRAY()),
 	`targetMetric` varchar(120),
 	`startedAt` timestamp,
 	`endedAt` timestamp,

@@ -87,7 +87,15 @@ export async function getDb() {
     try {
       const pool=createPool({uri:process.env.DATABASE_URL,timezone:"Z"});
       // Drizzle serialises timestamp fields as UTC; defaults and reads must use the same zone.
-      pool.on("connection", connection=>{connection.query("SET time_zone = '+00:00'", error=>{if(error)connection.destroy();});});
+      pool.on("connection", connection=>{
+        connection.query("SET time_zone = '+00:00'", error=>{if(error)connection.destroy();});
+        // Money and stock transactions lock a parent row (SELECT ... FOR UPDATE) and then read its child rows.
+        // Under REPEATABLE READ, TiDB (the production engine) serves those later reads from the snapshot taken
+        // at BEGIN, so a concurrent refund or reservation committed while waiting for the lock is invisible and
+        // value can be issued twice. READ COMMITTED gives each statement a fresh snapshot on TiDB, MySQL and
+        // MariaDB alike. See docs/release/DATABASE_ENGINE_COMPATIBILITY.md.
+        connection.query("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED", error=>{if(error)connection.destroy();});
+      });
       _db = drizzle(pool);
     }
     catch (error) { console.warn("[Database] Failed to connect:", error); _db = null; }

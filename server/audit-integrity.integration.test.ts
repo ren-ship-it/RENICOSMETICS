@@ -189,12 +189,41 @@ async function paidOrder() {
   return { order, session };
 }
 
+
+/**
+ * Make every INSERT into `table` fail, to prove that a transaction rolls back. MariaDB and MySQL use a
+ * BEFORE INSERT trigger. TiDB has no triggers, so the table is renamed for the duration instead. Both make
+ * the write inside the transaction fail; the assertions that follow are identical on every engine.
+ */
+async function isTidb(db: any): Promise<boolean> {
+  const [rows] = await db.execute(sql.raw("SELECT VERSION() AS v")) as any;
+  return /TiDB/i.test(String((Array.isArray(rows) ? rows[0] : rows)?.v ?? ""));
+}
+async function failInsertsInto(db: any, table: string, trigger: string, message: string): Promise<() => Promise<void>> {
+  if (await isTidb(db)) {
+    await db.execute(sql.raw(`RENAME TABLE \`${table}\` TO \`${table}__fault\``));
+    return async () => { await db.execute(sql.raw(`RENAME TABLE \`${table}__fault\` TO \`${table}\``)); };
+  }
+  await db.execute(sql.raw(`CREATE TRIGGER ${trigger} BEFORE INSERT ON ${table} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '${message}'`));
+  return async () => { await db.execute(sql.raw(`DROP TRIGGER ${trigger}`)); };
+}
+async function clearFaultInjection(db: any) {
+  if (await isTidb(db)) {
+    for (const table of ["orderItems", "journalPosts"]) {
+      const [rows] = await db.execute(sql.raw(`SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '${table}__fault'`)) as any;
+      if (Number((Array.isArray(rows) ? rows[0] : rows)?.n ?? 0) > 0) await db.execute(sql.raw(`RENAME TABLE \`${table}__fault\` TO \`${table}\``));
+    }
+    return;
+  }
+  await db.execute(sql.raw("DROP TRIGGER IF EXISTS audit_item_failure"));
+}
+
 describe.skipIf(!url)(
   "Audit integrity — real transactional database, simulated payment provider",
   () => {
     beforeEach(async () => {
       const db = await database();
-      await db.execute(sql.raw("DROP TRIGGER IF EXISTS audit_item_failure"));
+      await clearFaultInjection(db);
       for (const name of [
         "privacyRequests",
         "marketingConsentLog",
@@ -712,11 +741,7 @@ describe.skipIf(!url)(
         reason: "Test",
       });
       const review = await caller.aiEdits.review({ ids: [a.id, b.id] });
-      await db.execute(
-        sql.raw(
-          "CREATE TRIGGER audit_journal_failure BEFORE INSERT ON journalPosts FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='isolated failure'"
-        )
-      );
+      const restoreJournal = await failInsertsInto(db, "journalPosts", "audit_journal_failure", "isolated failure");
       try {
         await expect(
           caller.aiEdits.approve({
@@ -725,7 +750,7 @@ describe.skipIf(!url)(
           })
         ).rejects.toThrow("No batch changes");
       } finally {
-        await db.execute(sql.raw("DROP TRIGGER audit_journal_failure"));
+        await restoreJournal();
       }
       expect((await db.select().from(products))[0].tagline).not.toBe(
         "Must roll back"
@@ -1395,14 +1420,13 @@ describe.skipIf(!url)(
         session = fake.sessions.get(result.sessionId);
       session.payment_status = "paid";
       const db = await database();
-      await db.execute(
-        sql.raw(
-          "CREATE TRIGGER audit_item_failure BEFORE INSERT ON orderItems FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'simulated failure'"
-        )
-      );
-      await expect(settleCheckout(session, "evt-fault")).rejects.toThrow();
+      const restoreItems = await failInsertsInto(db, "orderItems", "audit_item_failure", "simulated failure");
+      try {
+        await expect(settleCheckout(session, "evt-fault")).rejects.toThrow();
+      } finally {
+        await restoreItems();
+      }
       expect(await db.select().from(orders)).toHaveLength(0);
-      await db.execute(sql.raw("DROP TRIGGER audit_item_failure"));
       await settleCheckout(session, "evt-fault");
       const replayedItems = await db.select().from(orderItems);
       expect(replayedItems.filter(item => item.productSlug === "neurovectrix-core")).toHaveLength(1);

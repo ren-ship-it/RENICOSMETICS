@@ -34,12 +34,14 @@ integration("dashboard compatibility with a legacy orders schema", async () => {
     const db = await getDb();
     if (!db) throw new Error("Isolated dashboard database unavailable");
     await db.delete(orders);
+    // One second in the past: TiDB and MySQL round fractional seconds when storing timestamp(0), so a row
+    // stamped "now" can land a fraction of a second after the report's own "now" and fall outside the window.
     await db.execute(sql`
       INSERT INTO orders
         (orderNumber, customerEmail, status, paymentStatus, subtotal, shippingCost, total, giftCardDiscount, storeCreditApplied, createdAt, updatedAt)
       VALUES
-        ('LEGACY-PAID', 'paid@example.invalid', 'processing', 'paid', 100, 0, 80, 20, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP()),
-        ('LEGACY-REFUNDED', 'refunded@example.invalid', 'refunded', 'refunded', 50, 0, 50, 0, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+        ('LEGACY-PAID', 'paid@example.invalid', 'processing', 'paid', 100, 0, 80, 20, 0, UTC_TIMESTAMP() - INTERVAL 1 SECOND, UTC_TIMESTAMP() - INTERVAL 1 SECOND),
+        ('LEGACY-REFUNDED', 'refunded@example.invalid', 'refunded', 'refunded', 50, 0, 50, 0, 0, UTC_TIMESTAMP() - INTERVAL 1 SECOND, UTC_TIMESTAMP() - INTERVAL 1 SECOND)
     `);
   });
 
