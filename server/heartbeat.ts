@@ -312,7 +312,7 @@ async function runWinBack(): Promise<{ sent: number; skipped: number }> {
  * Reorder reminders: send a reorder nudge to customers who purchased a product
  * 60 days ago and have not reordered it since. Marketing consent required.
  */
-async function runReorderReminders(): Promise<{ sent: number; skipped: number }> {
+export async function runReorderReminders(): Promise<{ sent: number; skipped: number }> {
   const db = await getDb();
   if (!db) return { sent: 0, skipped: 0 };
 
@@ -337,6 +337,8 @@ async function runReorderReminders(): Promise<{ sent: number; skipped: number }>
           gte(orders.createdAt, cutoff75),
           lt(orders.createdAt, cutoff60),
           eq(orders.paymentStatus, "paid"),
+          // The window is 15 days wide and the job runs daily: without this marker one order produced a reminder a day.
+          isNull(orders.reorderReminderSentAt),
         )
       )
       .limit(100);
@@ -390,8 +392,11 @@ async function runReorderReminders(): Promise<{ sent: number; skipped: number }>
           daysSincePurchase: daysSince,
         });
 
-        const delivered = await sendEmail({ to: order.customerEmail, purpose: "marketing", ...email });
-        if (delivered) sent++; else skipped++;
+        const delivered = await sendEmail({ to: order.customerEmail, purpose: "marketing", idempotencyKey: `reorder-${order.orderId}`, ...email });
+        if (delivered) {
+          await db.update(orders).set({ reorderReminderSentAt: new Date() }).where(eq(orders.id, order.orderId));
+          sent++;
+        } else skipped++;
       } catch (innerErr) {
         console.warn(`[heartbeat] reorder_reminders: failed for order ${order.orderId}:`, innerErr);
         skipped++;
@@ -503,7 +508,7 @@ async function runPostQuizFollowUp(): Promise<{ sent: number; skipped: number }>
         // BUG-D fix: read product slugs from quizResult instead of passing empty array
         // quizResult is an array of product slugs; map to the shape expected by the email template
         const quizSlugs = (cust[0].quizResult as string[] | null) ?? [];
-        const day3Products = quizSlugs.map(slug => ({ name: slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()), slug, reason: "Recommended by your skin quiz" }));
+        const day3Products = quizSlugs.map(slug => ({ name: slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()), slug, reason: "Suggested by the Routine Finder for the concern you selected" }));
         const email = postQuizDay3Email({ firstName: cust[0].firstName, products: day3Products });
         const delivered = await sendEmail({ to: cust[0].email, purpose: "marketing", ...email });
         if (delivered) sent++; else skipped++;

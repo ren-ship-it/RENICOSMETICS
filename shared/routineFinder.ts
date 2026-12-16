@@ -26,11 +26,6 @@ const CONCERN_TO_PRODUCT: Record<string, RoutineFinderProductSlug> = {
   barrier: "dermashield",
 };
 
-function ordered(slugs: Iterable<RoutineFinderProductSlug>): RoutineFinderProductSlug[] {
-  const selected = new Set(slugs);
-  return ROUTINE_FINDER_PRODUCT_ORDER.filter(slug => selected.has(slug));
-}
-
 /**
  * A transparent preference-based product ordering. It deliberately does not infer
  * medical suitability, biological characteristics, or a need for a multi-product
@@ -50,7 +45,8 @@ export function getRoutineFinderPlan(answers: RoutineFinderAnswers): RoutineFind
   }
 
   if (answers.routine === "moderate") {
-    const recommended = ordered([primary, ...optional]);
+    // RC013: the primary selected concern is always the first card; the secondary concern follows it.
+    const recommended = [primary, ...optional];
     return {
       recommendedSlugs: recommended,
       optionalSlugs: ROUTINE_FINDER_PRODUCT_ORDER.filter(slug => !recommended.includes(slug)),

@@ -91,7 +91,10 @@ export default function QuizPage() {
     try { sessionStorage.setItem("reni_quiz_results", showResults ? "1" : ""); } catch {}
   }, [showResults]);
 
-  const { products } = useStorefrontProducts();
+  const { products: catalogueProducts } = useStorefrontProducts();
+  // R-12: match the product page. Fallback records (catalogue not confirmed by the
+  // server) are shown for browsing but cannot be added from the Routine Finder.
+  const products = catalogueProducts.map(p => ({ ...p, available: p.available && p.availabilityConfirmed !== false }));
   const { addItem, isInCart } = useCart();
   const sendQuizProtocolMutation = trpc.subscribers.sendQuizProtocol.useMutation();
   const saveQuizResultMutation = trpc.customerAuth.saveQuizResult.useMutation();
@@ -143,16 +146,23 @@ export default function QuizPage() {
         slug,
         reason: PRODUCT_REASON[slug] ?? "",
       }));
-      await sendQuizProtocolMutation.mutateAsync({
+      const result = await sendQuizProtocolMutation.mutateAsync({
         email,
         products: protocolProducts,
         origin: window.location.origin,
       });
       setEmailSubmitted(true);
       setEmailError("");
-      toast.success("Protocol sent", {
-        description: "Your personalised Reni protocol has been emailed to you.",
-      });
+      // Say the email was sent only when the server confirms it was accepted for delivery.
+      if (result?.sent) {
+        toast.success("Routine sent", {
+          description: "A copy of the routine you selected has been emailed to you.",
+        });
+      } else {
+        toast("Your routine is shown below", {
+          description: "We could not send the email just now. Your selected routine is still shown on this page.",
+        });
+      }
       // If coming from the email gate, reveal results after submission
       if (showEmailGate) {
         setShowEmailGate(false);
@@ -244,7 +254,7 @@ export default function QuizPage() {
                 Your protocol is ready.
               </h1>
               <p className="text-sm leading-relaxed" style={{ color: "rgba(45,44,44,0.55)" }}>
-                Enter your email to receive your personalised routine summary, application order and the product information shown here.
+                Enter your email to receive the routine summary, application order and the product information shown here.
               </p>
             </div>
             <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3 mb-4">

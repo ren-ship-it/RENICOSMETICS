@@ -12,14 +12,14 @@ if (url) {
 const suite = url ? describe : describe.skip;
 
 // No real email can be sent: the provider is replaced by a recorder.
-const sent: Array<{ to: string; subject: string; text: string; idempotencyKey?: string }> = [];
+const sent: Array<{ to: string; subject: string; text: string; idempotencyKey?: string; purpose?: string }> = [];
 let providerConfigured = true;
 let accept: (to: string) => boolean = () => true;
 let crashAfterSend = false;
 vi.mock("./email", async original => ({
   ...(await original<typeof import("./email")>()),
   isEmailConfigured: () => providerConfigured,
-  sendEmail: vi.fn(async (args: { to: string; subject: string; text: string; idempotencyKey?: string }) => {
+  sendEmail: vi.fn(async (args: { to: string; subject: string; text: string; idempotencyKey?: string; purpose?: string }) => {
     if (!accept(args.to)) return false;
     sent.push(args);
     // Simulates the process dying after the provider accepted the message but before the row was committed.
@@ -250,6 +250,45 @@ suite("customer communications (real database, recorded provider)", () => {
       expect(r.acknowledgement).toBe("failed");
       expect(r.reference).toMatch(/^RC-ENQ-/);
       expect((await (await conn()).select().from(schema.contactMessages))).toHaveLength(1);
+    });
+  });
+
+  describe("retention emails", () => {
+    const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000);
+    beforeEach(async () => {
+      const c = await conn();
+      await c.delete(schema.orderItems);
+      await c.delete(schema.orders);
+      await c.delete(schema.customers);
+      await c.delete(schema.abandonedCarts);
+    });
+
+    it("sends one reorder reminder per order, not one per daily run across the 60–75 day window", async () => {
+      const heartbeat = await import("./heartbeat");
+      const c = await conn();
+      await c.insert(schema.customers).values({ email: "repeat@example.test", firstName: "Synthetic", acceptsMarketing: true } as any);
+      const [o] = await c.insert(schema.orders).values({ orderNumber: "RC-RE-1", customerEmail: "repeat@example.test", subtotal: "295.00", total: "295.00", paymentStatus: "paid", createdAt: daysAgo(61) } as any).$returningId();
+      await c.insert(schema.orderItems).values({ orderId: o.id, productName: "RECEPTORLIFT", productSlug: "receptorlift", quantity: 1, price: "295.00", lineTotal: "295.00" } as any);
+      const day1 = await heartbeat.runReorderReminders();
+      const day2 = await heartbeat.runReorderReminders();
+      const day3 = await heartbeat.runReorderReminders();
+      expect([day1.sent, day2.sent, day3.sent]).toEqual([1, 0, 0]);
+      const reminders = sent.filter(m => m.to === "repeat@example.test");
+      expect(reminders).toHaveLength(1);
+      expect(reminders[0].purpose).toBe("marketing");
+      expect(reminders[0].idempotencyKey).toBe(`reorder-${o.id}`);
+    });
+
+    it("abandoned-cart stage reminders go through the marketing path (suppression check and unsubscribe link)", async () => {
+      const cart = await import("./cart/router");
+      const c = await conn();
+      await c.insert(schema.abandonedCarts).values({ email: "cart@example.test", items: [{ name: "DERMASHIELD", qty: 1 }], acceptsMarketing: true, remindersSent: 0, recovered: false, createdAt: daysAgo(1) } as any);
+      const r = await cart.sendCartReminders(1);
+      expect(r.sent).toBe(1);
+      const m = sent.find(x => x.to === "cart@example.test")!;
+      expect(m.purpose).toBe("marketing");
+      expect(m.idempotencyKey).toMatch(/^cart-stage-\d+-1$/);
+      expect(await cart.sendCartReminders(1)).toMatchObject({ sent: 0 });
     });
   });
 });

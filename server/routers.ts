@@ -462,8 +462,9 @@ export const appRouter = router({
       return dbConn.select().from(faqs).where(eq(faqs.active, true)).orderBy(asc(faqs.sortOrder), asc(faqs.createdAt));
     }),
     adminList: adminProcedure.query(async () => {
-      const dbConn = await db.getDb();
-      if (!dbConn) return [];
+      // RENI-022: an outage must not render as "no FAQs" in the editor.
+      await requireAdminData("FAQ records");
+      const dbConn = (await db.getDb())!;
       const { faqs } = await import("../drizzle/schema");
       const { asc } = await import("drizzle-orm");
       return dbConn.select().from(faqs).orderBy(asc(faqs.sortOrder), asc(faqs.createdAt));
@@ -1478,7 +1479,7 @@ export const appRouter = router({
         const emailContent = quizProtocolEmail({ products: canonical, origin });
         const sent = await sendEmail({ to: input.email, ...emailContent }).catch(() => false);
         notifyOwner({
-          title: "Quiz protocol email sent",
+          title: sent ? "Quiz protocol email sent" : "Quiz protocol email NOT sent (provider unavailable or address suppressed)",
           content: `${input.email} - ${canonical.map(p => p.name).join(", ")}`,
         }).catch(() => {});
         return { success: true, sent };

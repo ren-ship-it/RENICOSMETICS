@@ -293,19 +293,55 @@ function PressStripManager() {
 function FaqManager() {
   const utils = trpc.useUtils();
   const list = trpc.content.faqAdminList.useQuery();
-  const save = trpc.content.faqSave.useMutation({ onSuccess: () => { utils.content.faqAdminList.invalidate(); setEditing(null); } });
-  const del = trpc.content.faqDelete.useMutation({ onSuccess: () => utils.content.faqAdminList.invalidate() });
   const [editing, setEditing] = useState<any | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const listAvailable = !list.isLoading && !list.isError && Array.isArray(list.data);
+  const changeCouldNotBeConfirmed = "This FAQ change could not be confirmed. Refresh the FAQ list before trying again.";
+  const save = trpc.content.faqSave.useMutation({
+    onSuccess: () => { utils.content.faqAdminList.invalidate(); setNotice(null); setEditing(null); },
+    onError: () => setNotice(changeCouldNotBeConfirmed),
+  });
+  const del = trpc.content.faqDelete.useMutation({
+    onSuccess: () => { utils.content.faqAdminList.invalidate(); setNotice(null); },
+    onError: () => setNotice(changeCouldNotBeConfirmed),
+  });
   const blank = { question: "", answer: "", category: "General", sortOrder: 0, active: true };
+  const retryList = () => {
+    setNotice(null);
+    void list.refetch();
+  };
 
   return (
     <div>
       <div className="flex justify-end mb-3">
-        <button onClick={() => setEditing({ ...blank })} className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-sm bg-[#2D2C2C] text-[#FAFAF7] hover:bg-[#4A4949]">
+        <button
+          onClick={() => { if (listAvailable) { setNotice(null); setEditing({ ...blank }); } }}
+          disabled={!listAvailable}
+          title={!listAvailable ? "Wait for the FAQ list to load before making changes." : undefined}
+          className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-sm bg-[#2D2C2C] text-[#FAFAF7] hover:bg-[#4A4949] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
           <Plus size={13} /> New FAQ
         </button>
       </div>
-      {list.isLoading ? <p className="text-sm text-gray-600">Loading…</p> : (list.data?.length ?? 0) === 0 ? (
+      {notice && !editing && listAvailable && (
+        <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <p>{notice}</p>
+          <button type="button" onClick={retryList} disabled={list.isFetching} className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-sm border border-red-300 text-red-800 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed">
+            {list.isFetching ? "Refreshing…" : "Refresh FAQ list"}
+          </button>
+        </div>
+      )}
+      {list.isLoading ? <p className="text-sm text-gray-600" role="status">Loading FAQ records…</p> : list.isError || !listAvailable ? (
+        editing ? null : (
+          <div className="rounded-sm border border-red-200 bg-red-50 p-4" role="alert">
+            <p className="text-sm font-medium text-red-800">FAQ records could not be loaded.</p>
+            <p className="mt-1 text-xs leading-relaxed text-red-800">Refresh the list before making changes. No FAQ changes can be confirmed while it is unavailable.</p>
+            <button type="button" onClick={retryList} disabled={list.isFetching} className="mt-3 px-3 py-1.5 text-xs font-medium rounded-sm border border-red-300 text-red-800 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed">
+              {list.isFetching ? "Retrying…" : "Retry loading FAQs"}
+            </button>
+          </div>
+        )
+      ) : (list.data?.length ?? 0) === 0 ? (
         <p className="text-sm text-gray-600 py-8 text-center">No FAQs yet. Add your first question.</p>
       ) : (
         <div className="space-y-2">
@@ -317,8 +353,8 @@ function FaqManager() {
                 <p className="text-[10px] text-gray-600 mt-0.5">{f.category} · sort {f.sortOrder} · <span className={f.active ? "text-green-700" : "text-gray-600"}>{f.active ? "visible" : "hidden"}</span></p>
               </div>
               <div className="flex gap-1.5 flex-shrink-0">
-                <button onClick={() => setEditing({ ...f })} className="p-2 text-gray-600 hover:text-[#2D2C2C]" aria-label="Edit"><Pencil size={14} /></button>
-                <button onClick={() => { if (confirm(`Delete this FAQ?`)) del.mutate({ id: f.id }); }} className="p-2 text-gray-600 hover:text-red-700" aria-label="Delete"><Trash2 size={14} /></button>
+                <button onClick={() => { if (listAvailable) { setNotice(null); setEditing({ ...f }); } }} className="p-2 text-gray-600 hover:text-[#2D2C2C]" aria-label="Edit"><Pencil size={14} /></button>
+                <button onClick={() => { if (listAvailable && confirm(`Delete this FAQ?`)) { setNotice(null); del.mutate({ id: f.id }); } }} className="p-2 text-gray-600 hover:text-red-700" aria-label="Delete"><Trash2 size={14} /></button>
               </div>
             </div>
           ))}
@@ -331,6 +367,22 @@ function FaqManager() {
               <h3 className="text-sm font-semibold text-[#2D2C2C]">{editing.id ? "Edit FAQ" : "New FAQ"}</h3>
               <button onClick={() => setEditing(null)} className="text-gray-600 hover:text-[#2D2C2C]"><X size={18} /></button>
             </div>
+            {!listAvailable ? (
+              <div role="alert" className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                <p className="font-medium">FAQ records could not be loaded.</p>
+                <p className="mt-1 text-xs leading-relaxed">Refresh the list before making changes. The draft below has been kept, but it cannot be saved while the list is unavailable.</p>
+                <button type="button" onClick={retryList} disabled={list.isFetching} className="mt-3 px-3 py-1.5 text-xs font-medium rounded-sm border border-red-300 text-red-800 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {list.isFetching ? "Retrying…" : "Retry loading FAQs"}
+                </button>
+              </div>
+            ) : notice && (
+              <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                <p>{notice}</p>
+                <button type="button" onClick={retryList} disabled={list.isFetching} className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-sm border border-red-300 text-red-800 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {list.isFetching ? "Refreshing…" : "Refresh FAQ list"}
+                </button>
+              </div>
+            )}
             <div className="space-y-3">
               <div><label className={label}>Question</label><input className={field} value={editing.question} onChange={e => setEditing({ ...editing, question: e.target.value })} /></div>
               <div>
@@ -346,8 +398,8 @@ function FaqManager() {
             <div className="flex justify-end gap-2 mt-5">
               <button onClick={() => setEditing(null)} className="px-4 py-2 text-xs text-gray-600 hover:text-[#2D2C2C]">Cancel</button>
               <button
-                onClick={() => save.mutate({ id: editing.id, question: editing.question, answer: editing.answer, category: editing.category, sortOrder: Number(editing.sortOrder) || 0, active: !!editing.active })}
-                disabled={save.isPending || !editing.question || !editing.answer}
+                onClick={() => { if (listAvailable) { setNotice(null); save.mutate({ id: editing.id, question: editing.question, answer: editing.answer, category: editing.category, sortOrder: Number(editing.sortOrder) || 0, active: !!editing.active }); } }}
+                disabled={!listAvailable || save.isPending || !editing.question || !editing.answer}
                 className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-sm bg-[#2D2C2C] text-[#FAFAF7] hover:bg-[#4A4949] disabled:opacity-50"
               >
                 {save.isPending && <Loader2 size={12} className="animate-spin" />} Save

@@ -152,7 +152,7 @@ export async function sendCartReminders(
     // BUG-05 fix: use appOrigin() so the URL resolves correctly on staging/dev/production
     const recoverUrl = `${appOrigin()}/cart`;
     const email = abandonedCartEmail({ customerName: c.customerName ?? undefined, items, recoverUrl, stage });
-    const ok = await sendEmail({ to: c.email, ...email }).catch(() => false);
+    const ok = await sendEmail({ to: c.email, purpose: "marketing", idempotencyKey: `cart-stage-${c.id}-${stage}`, ...email }).catch(() => false);
     if (ok) {
       await db.update(abandonedCarts).set({ remindersSent: stage, lastReminderAt: new Date() }).where(eq(abandonedCarts.id, c.id)).catch(() => {});
       sent++;

@@ -145,7 +145,8 @@ export const contentRouter = router({
   // ── FAQs (admin CRUD) ──────────────────────────────────────────────────────
   faqAdminList: adminProcedure.query(async () => {
     const db = await getDb();
-    if (!db) return [];
+    // RENI-022: an outage must not render as "no FAQs" in the editor.
+    if (!db) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "FAQ records are temporarily unavailable. This is not an empty list. Retry shortly." });
     return db.select().from(faqs).orderBy(asc(faqs.sortOrder), asc(faqs.id));
   }),
 

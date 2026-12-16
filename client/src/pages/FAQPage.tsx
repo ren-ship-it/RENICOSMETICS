@@ -82,7 +82,7 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: "Which product should I start with?",
-        a: "If you're new to Reni, we recommend starting with NEUROVÉCTRIX™ Core (AM) and DERMASHIELD™ (PM) as your foundation protocol. Use our Protocol Recommender quiz for a personalised recommendation based on your primary skin concern.",
+        a: "If you're new to Reni, we recommend starting with NEUROVÉCTRIX™ Core (AM) and DERMASHIELD™ (PM) as your foundation protocol. The Routine Finder suggests a starting routine from the concern you select; it is general product guidance, not a skin assessment.",
       },
       {
         q: "How long before I see results?",
@@ -154,6 +154,9 @@ function AccordionItem({ q, a }: { q: string; a: string }) {
 
 export default function FAQPage() {
   const { data: dbFaqs } = trpc.faq.list.useQuery();
+  const { data: siteSettings } = trpc.siteSettings.getAll.useQuery(undefined, { staleTime: 60_000 });
+  // Owner-controlled acknowledgement switch (off by default); copy stays truthful either way.
+  const ackEnabled = siteSettings?.enquiry_ack_email_enabled === "true";
   const { configuration } = useDeliveryConfiguration();
   const deliveryFaqs = [
     { q: "How quickly will my order be dispatched?", a: `Orders are dispatched within ${configuration.support.dispatchBusinessDays} business day${configuration.support.dispatchBusinessDays === 1 ? "" : "s"} from postcode ${configuration.support.dispatchPostcode}. ${configuration.support.domesticTransitEstimate} This is an estimate, not a guarantee.` },
@@ -239,7 +242,9 @@ export default function FAQPage() {
                 Still have questions?
               </h3>
               <p className="text-xs mb-6" style={{ color: "rgba(234,234,223,0.45)" }}>
-                Every enquiry is read and responded to personally. We do not use automated replies.
+                {ackEnabled
+                  ? "Every enquiry is read and answered by our team. You will receive an automatic email confirming we received it."
+                  : "Every enquiry is read and answered by our team."}
               </p>
               <Link href="/contact">
                 <button

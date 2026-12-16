@@ -33,7 +33,7 @@ if (!url) { console.error("DATABASE_URL is required."); process.exit(1); }
 const REQUIRED = {
   checkoutAttempts: [], commerceOutbox: ["status", "attempts", "nextAttemptAt"], emailDeliveryEvents: [],
   emailSuppressions: [], refundOperations: [], processedWebhookEvents: [], siteSettings: [],
-  orders: ["refundedAmount", "restocked", "pickedAt", "packedAt"], users: ["staffRole", "mfaPendingSecret"],
+  orders: ["refundedAmount", "restocked", "pickedAt", "packedAt", "reorderReminderSentAt"], users: ["staffRole", "mfaPendingSecret"],
   giftCards: ["kind"],
 };
 

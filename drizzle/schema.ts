@@ -213,6 +213,8 @@ export const orders = mysqlTable("orders", {
   packedAt: timestamp("packedAt"),
   /** Set when the post-purchase review prompt email has been sent, to prevent duplicate sends. */
   reviewPromptSentAt: timestamp("reviewPromptSentAt"),
+  // Set once a reorder reminder has been delivered for this order; the daily job never sends a second one.
+  reorderReminderSentAt: timestamp("reorderReminderSentAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
