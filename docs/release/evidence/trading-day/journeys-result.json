@@ -1,0 +1,5702 @@
+[
+ {
+  "id": 1,
+  "type": "BROWSE",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1565,
+  "pass": true
+ },
+ {
+  "id": 2,
+  "type": "BROWSE",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1592,
+  "pass": true
+ },
+ {
+  "id": 3,
+  "type": "BROWSE",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1280,
+  "pass": true
+ },
+ {
+  "id": 4,
+  "type": "BROWSE",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1582,
+  "pass": true
+ },
+ {
+  "id": 5,
+  "type": "BROWSE",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1740,
+  "pass": true
+ },
+ {
+  "id": 6,
+  "type": "BROWSE",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1523,
+  "pass": true
+ },
+ {
+  "id": 7,
+  "type": "BROWSE",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1278,
+  "pass": true
+ },
+ {
+  "id": 8,
+  "type": "BROWSE",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1374,
+  "pass": true
+ },
+ {
+  "id": 9,
+  "type": "BROWSE",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1322,
+  "pass": true
+ },
+ {
+  "id": 10,
+  "type": "BROWSE",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "entry page renders main",
+    "ok": true
+   },
+   {
+    "name": "product price shown matches catalogue",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "no prohibited claim wording on page",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "ms": 1428,
+  "pass": true
+ },
+ {
+  "id": 11,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 2,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "remove empties the paid cart",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "ms": 4444,
+  "pass": true
+ },
+ {
+  "id": 12,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 1957,
+  "pass": true
+ },
+ {
+  "id": 13,
+  "type": "ABANDON_CART",
+  "device": "desktop",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "remove empties the paid cart",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "ms": 3169,
+  "pass": true
+ },
+ {
+  "id": 14,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 2,
+      "price": 265
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 2681,
+  "pass": true
+ },
+ {
+  "id": 15,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 2,
+      "price": 320
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 2609,
+  "pass": true
+ },
+ {
+  "id": 16,
+  "type": "ABANDON_CART",
+  "device": "desktop",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 2,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "remove empties the paid cart",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "ms": 4051,
+  "pass": true
+ },
+ {
+  "id": 17,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 1934,
+  "pass": true
+ },
+ {
+  "id": 18,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 1969,
+  "pass": true
+ },
+ {
+  "id": 19,
+  "type": "ABANDON_CART",
+  "device": "desktop",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 1964,
+  "pass": true
+ },
+ {
+  "id": 20,
+  "type": "ABANDON_CART",
+  "device": "desktop",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 2,
+      "price": 310
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 3238,
+  "pass": true
+ },
+ {
+  "id": 21,
+  "type": "ABANDON_CART",
+  "device": "phone",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "ms": 1877,
+  "pass": true
+ },
+ {
+  "id": 22,
+  "type": "ABANDON_CART",
+  "device": "desktop",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart holds the added lines",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "remove empties the paid cart",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "ms": 3221,
+  "pass": true
+ },
+ {
+  "id": 23,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-4d454e34392f4dbeac30dd02"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_af3dc3fb4fe64dbb2f4c",
+  "orderNumber": "RC-4d454e34392f4dbeac30dd02",
+  "outcome": "paid",
+  "ms": 4583,
+  "pass": true
+ },
+ {
+  "id": 24,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-00b48aa15491402e9989f282"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_f8c6a7a2506965969247",
+  "orderNumber": "RC-00b48aa15491402e9989f282",
+  "outcome": "paid",
+  "ms": 3993,
+  "pass": true
+ },
+ {
+  "id": 25,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-c9e412f7d53c40ebad56d1a9"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_5a760a11756a5cb15907",
+  "orderNumber": "RC-c9e412f7d53c40ebad56d1a9",
+  "outcome": "paid",
+  "ms": 3685,
+  "pass": true
+ },
+ {
+  "id": 26,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-83239372604e403ea0992e7e"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_3ba9237ad7b90c1a5b44",
+  "orderNumber": "RC-83239372604e403ea0992e7e",
+  "outcome": "paid",
+  "ms": 3883,
+  "pass": true
+ },
+ {
+  "id": 27,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-5188bdf911884ca0ba562359"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_fe3c79353d9a31c4a7b5",
+  "orderNumber": "RC-5188bdf911884ca0ba562359",
+  "outcome": "paid",
+  "ms": 4300,
+  "pass": true
+ },
+ {
+  "id": 28,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-75b2ead30c6049adb63778e7"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_ad7313dd0910461185b5",
+  "orderNumber": "RC-75b2ead30c6049adb63778e7",
+  "outcome": "paid",
+  "ms": 3893,
+  "pass": true
+ },
+ {
+  "id": 29,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-7380ccd1896141e3ab7ab77f"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_8778f22e16ab10e6a3d3",
+  "orderNumber": "RC-7380ccd1896141e3ab7ab77f",
+  "outcome": "paid",
+  "ms": 4488,
+  "pass": true
+ },
+ {
+  "id": 30,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-fb18548f40724ff384266d39"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_b7db641b7e05b3a1bc2d",
+  "orderNumber": "RC-fb18548f40724ff384266d39",
+  "outcome": "paid",
+  "ms": 4057,
+  "pass": true
+ },
+ {
+  "id": 31,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-6b3232d774a74b7898abfee4"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_492c87a32eed40393f2b",
+  "orderNumber": "RC-6b3232d774a74b7898abfee4",
+  "outcome": "paid",
+  "ms": 3987,
+  "pass": true
+ },
+ {
+  "id": 32,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-ca2c1aca8c8e4086be2f2f59"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_da9dbdc9c5ea89429272",
+  "orderNumber": "RC-ca2c1aca8c8e4086be2f2f59",
+  "outcome": "paid",
+  "ms": 4589,
+  "pass": true
+ },
+ {
+  "id": 33,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-9f906a6ec25444d98291f274"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_da12f6e5ea5c93b75de6",
+  "orderNumber": "RC-9f906a6ec25444d98291f274",
+  "outcome": "paid",
+  "ms": 4103,
+  "pass": true
+ },
+ {
+  "id": 34,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-fa2d5f4829f5434ba7dff74a"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_c6f00186489ab0a760a0",
+  "orderNumber": "RC-fa2d5f4829f5434ba7dff74a",
+  "outcome": "paid",
+  "ms": 3796,
+  "pass": true
+ },
+ {
+  "id": 35,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-6160be1ca2be44e4a24c8e60"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_8cea54c642512395ee03",
+  "orderNumber": "RC-6160be1ca2be44e4a24c8e60",
+  "outcome": "paid",
+  "ms": 3522,
+  "pass": true
+ },
+ {
+  "id": 36,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-a4741fafe3b147b3a257ee9a"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_7b813ec9d107c2cb050d",
+  "orderNumber": "RC-a4741fafe3b147b3a257ee9a",
+  "outcome": "paid",
+  "ms": 4376,
+  "pass": true
+ },
+ {
+  "id": 37,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-0bf80509e3a345809db67023"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_a07c8909409bedca63dc",
+  "orderNumber": "RC-0bf80509e3a345809db67023",
+  "outcome": "paid",
+  "ms": 3751,
+  "pass": true
+ },
+ {
+  "id": 38,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-e35065258f244d23882cde57"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_3314f70f9b556bdc79c3",
+  "orderNumber": "RC-e35065258f244d23882cde57",
+  "outcome": "paid",
+  "ms": 3738,
+  "pass": true
+ },
+ {
+  "id": 39,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-3060ab8ba13d42bf8ee07c8a"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_ed0e60cda4c5c2d02745",
+  "orderNumber": "RC-3060ab8ba13d42bf8ee07c8a",
+  "outcome": "paid",
+  "ms": 3476,
+  "pass": true
+ },
+ {
+  "id": 40,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-f74269f9f9214546b94877ae"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_b8c3129bdacf5e3801f1",
+  "orderNumber": "RC-f74269f9f9214546b94877ae",
+  "outcome": "paid",
+  "ms": 4265,
+  "pass": true
+ },
+ {
+  "id": 41,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-e2175f51e8c1454da91734d8"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_78684dbbf170e720aecf",
+  "orderNumber": "RC-e2175f51e8c1454da91734d8",
+  "outcome": "paid",
+  "ms": 4294,
+  "pass": true
+ },
+ {
+  "id": 42,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-14f97badfebd4a47a902afb2"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_6afcd8c5988b6602fea2",
+  "orderNumber": "RC-14f97badfebd4a47a902afb2",
+  "outcome": "paid",
+  "ms": 3643,
+  "pass": true
+ },
+ {
+  "id": 43,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-685fd7108b2544ebb4ea0e16"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_e1162211487b47e39d8a",
+  "orderNumber": "RC-685fd7108b2544ebb4ea0e16",
+  "outcome": "paid",
+  "ms": 3358,
+  "pass": true
+ },
+ {
+  "id": 44,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-c761603fc01f4f74af45f0b5"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_d6581886583a2fb32952",
+  "orderNumber": "RC-c761603fc01f4f74af45f0b5",
+  "outcome": "paid",
+  "ms": 3241,
+  "pass": true
+ },
+ {
+  "id": 45,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-ededa684a86e468788b2b971"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_3716cc686ae8291dcd75",
+  "orderNumber": "RC-ededa684a86e468788b2b971",
+  "outcome": "paid",
+  "ms": 4199,
+  "pass": true
+ },
+ {
+  "id": 46,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-c9ea7b883ff34d5ebed1f253"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_2436a766d8d0d1cb5b9f",
+  "orderNumber": "RC-c9ea7b883ff34d5ebed1f253",
+  "outcome": "paid",
+  "ms": 3541,
+  "pass": true
+ },
+ {
+  "id": 47,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-a4bd4264b7fd44f4a9d62651"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_de6527941a2e3fe4e7f8",
+  "orderNumber": "RC-a4bd4264b7fd44f4a9d62651",
+  "outcome": "paid",
+  "ms": 4079,
+  "pass": true
+ },
+ {
+  "id": 48,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-3877e9899edb449bb3ebcd34"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_901af3836e4de8ed975c",
+  "orderNumber": "RC-3877e9899edb449bb3ebcd34",
+  "outcome": "paid",
+  "ms": 3554,
+  "pass": true
+ },
+ {
+  "id": 49,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-9283427ae25442f1aab1cbc2"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_5cc6fc4f082d57b680b8",
+  "orderNumber": "RC-9283427ae25442f1aab1cbc2",
+  "outcome": "paid",
+  "ms": 3426,
+  "pass": true
+ },
+ {
+  "id": 50,
+  "type": "BUY_SINGLE",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-5fba92696ad14890b2248dda"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_4cadd0c896615435cba4",
+  "orderNumber": "RC-5fba92696ad14890b2248dda",
+  "outcome": "paid",
+  "ms": 3528,
+  "pass": true
+ },
+ {
+  "id": 51,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 925,
+     "expected": 925
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 925
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-51867a7a072a4789b8628169"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 925,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 925,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 925,
+  "providerAmount": 925,
+  "session": "cs_test_278d9c2d04ac009fe9c8",
+  "orderNumber": "RC-51867a7a072a4789b8628169",
+  "outcome": "paid",
+  "ms": 6616,
+  "pass": true
+ },
+ {
+  "id": 52,
+  "type": "BUY_MULTI",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 895,
+     "expected": 895
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 895
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-1e4d110109d240deac254b80"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 895,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 895,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 895,
+  "providerAmount": 895,
+  "session": "cs_test_b73f8741f62093b77893",
+  "orderNumber": "RC-1e4d110109d240deac254b80",
+  "outcome": "paid",
+  "ms": 6440,
+  "pass": true
+ },
+ {
+  "id": 53,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 615,
+     "expected": 615
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 615
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-084e65d31ad84d1ba8ccc31b"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 615,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 615,
+   "paidUnits": 2,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 615,
+  "providerAmount": 615,
+  "session": "cs_test_c0ce9de600c5db29bb7d",
+  "orderNumber": "RC-084e65d31ad84d1ba8ccc31b",
+  "outcome": "paid",
+  "ms": 4942,
+  "pass": true
+ },
+ {
+  "id": 54,
+  "type": "BUY_MULTI",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 880,
+     "expected": 880
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 880
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-65357e48022545999ca6a1e7"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 880,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 880,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 880,
+  "providerAmount": 880,
+  "session": "cs_test_c51a2b00396eb6866c32",
+  "orderNumber": "RC-65357e48022545999ca6a1e7",
+  "outcome": "paid",
+  "ms": 7414,
+  "pass": true
+ },
+ {
+  "id": 55,
+  "type": "BUY_MULTI",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 925,
+     "expected": 925
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 925
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-f7a504c263e444d3be2b5e3f"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 925,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 925,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 925,
+  "providerAmount": 925,
+  "session": "cs_test_a4251a549405b9456b89",
+  "orderNumber": "RC-f7a504c263e444d3be2b5e3f",
+  "outcome": "paid",
+  "ms": 6556,
+  "pass": true
+ },
+ {
+  "id": 56,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 895,
+     "expected": 895
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 895
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-eda1d4cbea064abb8d59ac60"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 895,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 895,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 895,
+  "providerAmount": 895,
+  "session": "cs_test_181130b36c711479f8f6",
+  "orderNumber": "RC-eda1d4cbea064abb8d59ac60",
+  "outcome": "paid",
+  "ms": 6958,
+  "pass": true
+ },
+ {
+  "id": 57,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 615,
+     "expected": 615
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 615
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-f955e895458b431195ca9e12"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 615,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 615,
+   "paidUnits": 2,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 615,
+  "providerAmount": 615,
+  "session": "cs_test_8c2933942a1fc46145ba",
+  "orderNumber": "RC-f955e895458b431195ca9e12",
+  "outcome": "paid",
+  "ms": 5593,
+  "pass": true
+ },
+ {
+  "id": 58,
+  "type": "BUY_MULTI",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 575,
+     "expected": 575
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 575
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-d409f13a78134626906f0edb"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 575,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 575,
+   "paidUnits": 2,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 575,
+  "providerAmount": 575,
+  "session": "cs_test_2a4d0280d6efc4b65818",
+  "orderNumber": "RC-d409f13a78134626906f0edb",
+  "outcome": "paid",
+  "ms": 5149,
+  "pass": true
+ },
+ {
+  "id": 59,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 870,
+     "expected": 870
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 870
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-a195b1b92d604fd2894a7592"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 870,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 870,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 870,
+  "providerAmount": 870,
+  "session": "cs_test_dc9de2980254a67c94f6",
+  "orderNumber": "RC-a195b1b92d604fd2894a7592",
+  "outcome": "paid",
+  "ms": 8047,
+  "pass": true
+ },
+ {
+  "id": 60,
+  "type": "BUY_MULTI",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 925,
+     "expected": 925
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 925
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-344b87dccafe41f9bdc76510"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 925,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 925,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 925,
+  "providerAmount": 925,
+  "session": "cs_test_ea661cbc2c303d45ffdf",
+  "orderNumber": "RC-344b87dccafe41f9bdc76510",
+  "outcome": "paid",
+  "ms": 6855,
+  "pass": true
+ },
+ {
+  "id": 61,
+  "type": "BUY_PROTOCOL_SET",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1190,
+   "bundle": 90,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1100,
+   "paidUnits": 4,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 7217,
+  "pass": true
+ },
+ {
+  "id": 62,
+  "type": "BUY_PROTOCOL_SET",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1190,
+   "bundle": 90,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1100,
+   "paidUnits": 4,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 7481,
+  "pass": true
+ },
+ {
+  "id": 63,
+  "type": "BUY_PROTOCOL_SET",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1190,
+   "bundle": 90,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1100,
+   "paidUnits": 4,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 6543,
+  "pass": true
+ },
+ {
+  "id": 64,
+  "type": "BUY_PROTOCOL_SET",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   },
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   },
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   },
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     },
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     },
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1190,
+   "bundle": 90,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1100,
+   "paidUnits": 4,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 5 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 7281,
+  "pass": true
+ },
+ {
+  "id": 65,
+  "type": "OVER_CAPACITY",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 3
+   },
+   {
+    "slug": "dermashield",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 3,
+      "price": 320
+     },
+     {
+      "slug": "dermashield",
+      "qty": 2,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1490,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1490,
+   "paidUnits": 5,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 6771,
+  "pass": true
+ },
+ {
+  "id": 66,
+  "type": "OVER_CAPACITY",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 3
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 3,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 795,
+     "expected": 795
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 795
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-00b81c529efb4b7fb15e40bb"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 795,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 795,
+   "paidUnits": 3,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 795,
+  "providerAmount": 795,
+  "session": "cs_test_8839d97be0f1981447fa",
+  "orderNumber": "RC-00b81c529efb4b7fb15e40bb",
+  "outcome": "paid",
+  "ms": 5720,
+  "pass": true
+ },
+ {
+  "id": 67,
+  "type": "OVER_CAPACITY",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 3
+   },
+   {
+    "slug": "dermashield",
+    "qty": 2
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 3,
+      "price": 310
+     },
+     {
+      "slug": "dermashield",
+      "qty": 2,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 1460,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 1460,
+   "paidUnits": 5,
+   "gift": true,
+   "expectBlock": "packing"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "This order needs a packing assessment before it can be quoted. It has 6 items including the complimentary sample, and one parcel holds up to 4. Contact Reni to arrange delivery, or reduce the number of items.",
+  "ms": 7003,
+  "pass": true
+ },
+ {
+  "id": 68,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "NZ",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 329.95,
+     "expected": 329.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 329.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-5e3da390673b4d32a231d300"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 329.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 329.95,
+  "providerAmount": 329.95,
+  "session": "cs_test_ac20e3b46644b6781e62",
+  "orderNumber": "RC-5e3da390673b4d32a231d300",
+  "outcome": "paid",
+  "ms": 3926,
+  "pass": true
+ },
+ {
+  "id": 69,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "US",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 329.95,
+     "expected": 329.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 329.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-2680cec910bc4e9bb762b2b3"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 329.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 329.95,
+  "providerAmount": 329.95,
+  "session": "cs_test_f07f7432e2f1dc394f71",
+  "orderNumber": "RC-2680cec910bc4e9bb762b2b3",
+  "outcome": "paid",
+  "ms": 3819,
+  "pass": true
+ },
+ {
+  "id": 70,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "GB",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 329.95,
+     "expected": 329.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 329.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-ac780b5369a342b9b048a6f5"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 329.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 329.95,
+  "providerAmount": 329.95,
+  "session": "cs_test_ca60a42fbce9da81a19c",
+  "orderNumber": "RC-ac780b5369a342b9b048a6f5",
+  "outcome": "paid",
+  "ms": 4714,
+  "pass": true
+ },
+ {
+  "id": 71,
+  "type": "BUY_INTERNATIONAL",
+  "device": "phone",
+  "country": "SG",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 314.95,
+     "expected": 314.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 314.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-3d8faea1e9864659992dbf3b"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 314.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 314.95,
+  "providerAmount": 314.95,
+  "session": "cs_test_7d82d8581f91b14f867e",
+  "orderNumber": "RC-3d8faea1e9864659992dbf3b",
+  "outcome": "paid",
+  "ms": 3798,
+  "pass": true
+ },
+ {
+  "id": 72,
+  "type": "BUY_INTERNATIONAL",
+  "device": "phone",
+  "country": "CA",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 314.95,
+     "expected": 314.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 314.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-c55c0e0faca140a59a38e795"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 314.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 314.95,
+  "providerAmount": 314.95,
+  "session": "cs_test_0a12c08d4ff0bd266edb",
+  "orderNumber": "RC-c55c0e0faca140a59a38e795",
+  "outcome": "paid",
+  "ms": 3938,
+  "pass": true
+ },
+ {
+  "id": 73,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "JP",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 284.95,
+     "expected": 284.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 284.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-e11e1da5ccf041ecae6448e7"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 284.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 284.95,
+  "providerAmount": 284.95,
+  "session": "cs_test_0c8e77fcc25160432392",
+  "orderNumber": "RC-e11e1da5ccf041ecae6448e7",
+  "outcome": "paid",
+  "ms": 3781,
+  "pass": true
+ },
+ {
+  "id": 74,
+  "type": "BUY_INTERNATIONAL",
+  "device": "phone",
+  "country": "DE",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 284.95,
+     "expected": 284.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 284.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-2f58825bf5974509a3b0b760"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 284.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 284.95,
+  "providerAmount": 284.95,
+  "session": "cs_test_bd8ce7db7477bfc640c2",
+  "orderNumber": "RC-2f58825bf5974509a3b0b760",
+  "outcome": "paid",
+  "ms": 4123,
+  "pass": true
+ },
+ {
+  "id": 75,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "HK",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 284.95,
+     "expected": 284.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 284.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-b07abee476014deeacd3ed82"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 284.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 284.95,
+  "providerAmount": 284.95,
+  "session": "cs_test_87a62fc05bdd5ef21661",
+  "orderNumber": "RC-b07abee476014deeacd3ed82",
+  "outcome": "paid",
+  "ms": 4777,
+  "pass": true
+ },
+ {
+  "id": 76,
+  "type": "BUY_INTERNATIONAL",
+  "device": "desktop",
+  "country": "SD",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "blocked only where expected (parcel limit or unsupported destination)",
+    "ok": true,
+    "detail": "Shipping is unavailable for this destination. We cannot offer Standard Parcel delivery here at the moment. Contact Reni before ordering."
+   },
+   {
+    "name": "customer told why before entering payment",
+    "ok": true,
+    "detail": "Shipping is unavailable for this destination. We cannot offer Standard Parcel delivery here at the moment. Contact Reni before ordering."
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 284.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": "destination"
+  },
+  "outcome": "blocked_before_payment",
+  "blockedReason": "Shipping is unavailable for this destination. We cannot offer Standard Parcel delivery here at the moment. Contact Reni before ordering.",
+  "ms": 3150,
+  "pass": true
+ },
+ {
+  "id": 77,
+  "type": "BUY_INTERNATIONAL",
+  "device": "phone",
+  "country": "FR",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 329.95,
+     "expected": 329.95
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 329.95
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-366131c5582c4d0394c3c7fe"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 19.95,
+   "giftCard": 0,
+   "total": 329.95,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 329.95,
+  "providerAmount": 329.95,
+  "session": "cs_test_1646c0a2c171cacdedb7",
+  "orderNumber": "RC-366131c5582c4d0394c3c7fe",
+  "outcome": "paid",
+  "ms": 3923,
+  "pass": true
+ },
+ {
+  "id": 78,
+  "type": "CANCEL_THEN_PAY",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "retry reuses the same provider session (no second reservation)",
+    "ok": true,
+    "detail": {
+     "first": "cs_test_c93d3c9f5ed2fcf4227e",
+     "second": "cs_test_c93d3c9f5ed2fcf4227e"
+    }
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-72481b46f811436391242e5f"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_c93d3c9f5ed2fcf4227e",
+  "orderNumber": "RC-72481b46f811436391242e5f",
+  "outcome": "paid",
+  "ms": 5575,
+  "pass": true
+ },
+ {
+  "id": 79,
+  "type": "CANCEL_THEN_PAY",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "retry reuses the same provider session (no second reservation)",
+    "ok": true,
+    "detail": {
+     "first": "cs_test_7e89ed4d4baeff25d0b6",
+     "second": "cs_test_7e89ed4d4baeff25d0b6"
+    }
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-89ea4fd77a8b40f28846fd34"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_7e89ed4d4baeff25d0b6",
+  "orderNumber": "RC-89ea4fd77a8b40f28846fd34",
+  "outcome": "paid",
+  "ms": 5523,
+  "pass": true
+ },
+ {
+  "id": 80,
+  "type": "CANCEL_THEN_PAY",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "retry reuses the same provider session (no second reservation)",
+    "ok": true,
+    "detail": {
+     "first": "cs_test_579d71e26782d12cc3c8",
+     "second": "cs_test_579d71e26782d12cc3c8"
+    }
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-265f95bdf495469cb0077a80"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_579d71e26782d12cc3c8",
+  "orderNumber": "RC-265f95bdf495469cb0077a80",
+  "outcome": "paid",
+  "ms": 5735,
+  "pass": true
+ },
+ {
+  "id": 81,
+  "type": "CANCEL_THEN_PAY",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "retry reuses the same provider session (no second reservation)",
+    "ok": true,
+    "detail": {
+     "first": "cs_test_7b0ba53ee01fd96843b0",
+     "second": "cs_test_7b0ba53ee01fd96843b0"
+    }
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-c2d61c732f4f411dbc4ee0e0"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_7b0ba53ee01fd96843b0",
+  "orderNumber": "RC-c2d61c732f4f411dbc4ee0e0",
+  "outcome": "paid",
+  "ms": 5625,
+  "pass": true
+ },
+ {
+  "id": 82,
+  "type": "CANCEL_THEN_PAY",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "retry reuses the same provider session (no second reservation)",
+    "ok": true,
+    "detail": {
+     "first": "cs_test_8a7f84e6299450bd327c",
+     "second": "cs_test_8a7f84e6299450bd327c"
+    }
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-af5e00a38d55469bbd7a96e8"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_8a7f84e6299450bd327c",
+  "orderNumber": "RC-af5e00a38d55469bbd7a96e8",
+  "outcome": "paid",
+  "ms": 5466,
+  "pass": true
+ },
+ {
+  "id": 83,
+  "type": "ABANDON_AT_PROVIDER",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "expiry webhook accepted",
+    "ok": true,
+    "detail": 200
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_3506431e00612ce502e8",
+  "outcome": "expired_no_order",
+  "ms": 3186,
+  "pass": true
+ },
+ {
+  "id": 84,
+  "type": "ABANDON_AT_PROVIDER",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "expiry webhook accepted",
+    "ok": true,
+    "detail": 200
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_36222c4a36a1cc7545a0",
+  "outcome": "expired_no_order",
+  "ms": 3429,
+  "pass": true
+ },
+ {
+  "id": 85,
+  "type": "ABANDON_AT_PROVIDER",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "expiry webhook accepted",
+    "ok": true,
+    "detail": 200
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_4cbbff700445521c154b",
+  "outcome": "expired_no_order",
+  "ms": 3386,
+  "pass": true
+ },
+ {
+  "id": 86,
+  "type": "ABANDON_AT_PROVIDER",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "expiry webhook accepted",
+    "ok": true,
+    "detail": 200
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_d9e0ad504fd06eaaf6cf",
+  "outcome": "expired_no_order",
+  "ms": 3521,
+  "pass": true
+ },
+ {
+  "id": 87,
+  "type": "DOUBLE_SUBMIT",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-5f2f8b1b708646c8bd503e39"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_5e6692e49b2c3f9fa13f",
+  "orderNumber": "RC-5f2f8b1b708646c8bd503e39",
+  "outcome": "paid",
+  "ms": 3702,
+  "pass": true
+ },
+ {
+  "id": 88,
+  "type": "DOUBLE_SUBMIT",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-df362ef0bef548d493898af4"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_2df9205c419eee1523d7",
+  "orderNumber": "RC-df362ef0bef548d493898af4",
+  "outcome": "paid",
+  "ms": 4240,
+  "pass": true
+ },
+ {
+  "id": 89,
+  "type": "GIFT_CARD",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 165,
+     "expected": 165
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 165
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-67cc4541858045b1bc1e8ae2"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 100,
+   "total": 165,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 165,
+  "providerAmount": 165,
+  "session": "cs_test_f7fbd8fe79146175b275",
+  "orderNumber": "RC-67cc4541858045b1bc1e8ae2",
+  "outcome": "paid",
+  "ms": 4092,
+  "pass": true
+ },
+ {
+  "id": 90,
+  "type": "GIFT_CARD",
+  "device": "phone",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 0,
+     "expected": 0
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-a988b1e9692f453eb71557c0"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 265,
+   "total": 0,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 0,
+  "providerAmount": 0,
+  "session": "cs_test_e4e10f9b5ce17e0facf3",
+  "orderNumber": "RC-a988b1e9692f453eb71557c0",
+  "outcome": "paid",
+  "ms": 3739,
+  "pass": true
+ },
+ {
+  "id": 91,
+  "type": "ENQUIRY",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "enquiry acknowledged on screen with a reference",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "email": "journey091@sim.example.test",
+  "ms": 783,
+  "pass": true
+ },
+ {
+  "id": 92,
+  "type": "ENQUIRY",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "enquiry acknowledged on screen with a reference",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "email": "journey092@sim.example.test",
+  "ms": 1024,
+  "pass": true
+ },
+ {
+  "id": 93,
+  "type": "ENQUIRY",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "enquiry acknowledged on screen with a reference",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "email": "journey093@sim.example.test",
+  "ms": 918,
+  "pass": true
+ },
+ {
+  "id": 94,
+  "type": "ENQUIRY",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "enquiry acknowledged on screen with a reference",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "email": "journey094@sim.example.test",
+  "ms": 715,
+  "pass": true
+ },
+ {
+  "id": 95,
+  "type": "TRACK_ORDER",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "correct email shows order status",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-00b81c529efb4b7fb15e40bb",
+  "ms": 3308,
+  "pass": true
+ },
+ {
+  "id": 96,
+  "type": "TRACK_ORDER",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "wrong email reveals nothing about the order",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-5e3da390673b4d32a231d300",
+  "ms": 3281,
+  "pass": true
+ },
+ {
+  "id": 97,
+  "type": "TRACK_ORDER",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "correct email shows order status",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-2680cec910bc4e9bb762b2b3",
+  "ms": 3289,
+  "pass": true
+ },
+ {
+  "id": 98,
+  "type": "TRACK_ORDER",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "wrong email reveals nothing about the order",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-ac780b5369a342b9b048a6f5",
+  "ms": 3531,
+  "pass": true
+ },
+ {
+  "id": 99,
+  "type": "TRACK_ORDER",
+  "device": "desktop",
+  "checks": [
+   {
+    "name": "correct email shows order status",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-3d8faea1e9864659992dbf3b",
+  "ms": 2998,
+  "pass": true
+ },
+ {
+  "id": 100,
+  "type": "TRACK_ORDER",
+  "device": "phone",
+  "checks": [
+   {
+    "name": "wrong email reveals nothing about the order",
+    "ok": true
+   }
+  ],
+  "errors": [],
+  "trackedOrder": "RC-c55c0e0faca140a59a38e795",
+  "ms": 3256,
+  "pass": true
+ }
+]

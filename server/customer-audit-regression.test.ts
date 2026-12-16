@@ -234,7 +234,7 @@ describe("AUD-2026 storefront integration guards", () => {
     expect(shipping).toContain("standardParcelAvailable");
     expect(checkout).toContain("Shipping is unavailable for this destination.");
     expect(checkout).toContain('href="/contact"');
-    expect(checkout).toContain("disabled={!tosAccepted || !shippingReady}");
+    expect(checkout).toContain("disabled={!tosAccepted || !shippingReady || needsPackingAssessment}");
   });
 
   it("uses a branded accessible missing-product page and a human-readable privacy update date", () => {

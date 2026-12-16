@@ -1,0 +1,364 @@
+{
+ "fulfilled": [
+  "RC-4d454e34392f4dbeac30dd02",
+  "RC-00b48aa15491402e9989f282",
+  "RC-c9e412f7d53c40ebad56d1a9",
+  "RC-83239372604e403ea0992e7e",
+  "RC-5188bdf911884ca0ba562359"
+ ],
+ "fullRefund": {
+  "id": 28,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "stressdefense",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "stressdefense",
+      "qty": 1,
+      "price": 310
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 310,
+     "expected": 310
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 310
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-75b2ead30c6049adb63778e7"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 310,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 310,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 310,
+  "providerAmount": 310,
+  "session": "cs_test_ad7313dd0910461185b5",
+  "orderNumber": "RC-75b2ead30c6049adb63778e7",
+  "outcome": "paid",
+  "ms": 3893,
+  "pass": true
+ },
+ "partial50": {
+  "id": 29,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-7380ccd1896141e3ab7ab77f"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_8778f22e16ab10e6a3d3",
+  "orderNumber": "RC-7380ccd1896141e3ab7ab77f",
+  "outcome": "paid",
+  "ms": 4488,
+  "pass": true
+ },
+ "declinedThen36": {
+  "id": 30,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "receptorlift",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "receptorlift",
+      "qty": 1,
+      "price": 320
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 320,
+     "expected": 320
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 320
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-fb18548f40724ff384266d39"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 320,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 320,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 320,
+  "providerAmount": 320,
+  "session": "cs_test_b7db641b7e05b3a1bc2d",
+  "orderNumber": "RC-fb18548f40724ff384266d39",
+  "outcome": "paid",
+  "ms": 4057,
+  "pass": true
+ },
+ "cancelled": {
+  "id": 31,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "neurovectrix-core",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "neurovectrix-core",
+      "qty": 1,
+      "price": 295
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 295,
+     "expected": 295
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 295
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-6b3232d774a74b7898abfee4"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 295,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 295,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 295,
+  "providerAmount": 295,
+  "session": "cs_test_492c87a32eed40393f2b",
+  "orderNumber": "RC-6b3232d774a74b7898abfee4",
+  "outcome": "paid",
+  "ms": 3987,
+  "pass": true
+ },
+ "manualRefundRefused": {
+  "id": 32,
+  "type": "BUY_SINGLE",
+  "device": "desktop",
+  "country": "AU",
+  "lines": [
+   {
+    "slug": "dermashield",
+    "qty": 1
+   }
+  ],
+  "checks": [
+   {
+    "name": "cart lines match what was added",
+    "ok": true,
+    "detail": [
+     {
+      "slug": "dermashield",
+      "qty": 1,
+      "price": 265
+     }
+    ]
+   },
+   {
+    "name": "checkout not blocked when no block is expected",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "review total equals independent expectation",
+    "ok": true,
+    "detail": {
+     "displayed": 265,
+     "expected": 265
+    }
+   },
+   {
+    "name": "provider charge equals review total",
+    "ok": true,
+    "detail": 265
+   },
+   {
+    "name": "confirmation shows an order reference",
+    "ok": true,
+    "detail": "RC-ca2c1aca8c8e4086be2f2f59"
+   },
+   {
+    "name": "cart cleared after confirmed payment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "errors": [],
+  "expected": {
+   "merch": 265,
+   "bundle": 0,
+   "ship": 0,
+   "giftCard": 0,
+   "total": 265,
+   "paidUnits": 1,
+   "gift": true,
+   "expectBlock": null
+  },
+  "displayed": 265,
+  "providerAmount": 265,
+  "session": "cs_test_da9dbdc9c5ea89429272",
+  "orderNumber": "RC-ca2c1aca8c8e4086be2f2f59",
+  "outcome": "paid",
+  "ms": 4589,
+  "pass": true
+ }
+}

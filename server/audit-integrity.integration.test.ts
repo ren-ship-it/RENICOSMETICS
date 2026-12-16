@@ -4,7 +4,7 @@ import {registerResendWebhook} from "./email/webhook";
 import {adminCredentialVersion} from "./auth/credential";
 import {ingestDeliveryEvent,deliverySuppressed} from "./email/webhook";
 import {STAFF_ACTIONS,staffActionAllowed} from "./staffPolicy";
-import {emailDeliveryEvents,emailSuppressions,launchEvidence,siteSettings} from "../drizzle/schema";
+import {emailDeliveryEvents,emailSuppressions,launchEvidence,siteSettings,stockAdjustments} from "../drizzle/schema";
 import {
   setMarketingPreference,
   maySendOptionalEmail,
@@ -1496,6 +1496,9 @@ describe.skipIf(!url)(
       await releaseCheckout(session);
       await releaseCheckout(session);
       expect((await db.select().from(products))[0].stockQty).toBe(10);
+      // The movement ledger records the reservation and its single release, so it sums to on-hand stock.
+      const moves = (await db.select().from(stockAdjustments)).filter(m => m.orderNumber === result.orderNumber);
+      expect(moves.map(m => [m.reason, m.delta]).sort()).toEqual([["checkout_reservation", -1], ["checkout_reservation_released", 1]]);
       expect((await db.select().from(giftCards))[0].currentBalance).toBe(
         "50.00"
       );
@@ -1606,6 +1609,9 @@ describe.skipIf(!url)(
       await processRefund(full, owner);
       expect((await db.select().from(orders))[0].refundedAmount).toBe("295.00");
       expect((await db.select().from(products))[0].stockQty).toBe(10);
+      // The restock is recorded once in the movement ledger, matching the on-hand change.
+      const restocks = (await db.select().from(stockAdjustments)).filter(m => m.reason === "refund_restock");
+      expect(restocks.map(m => [m.delta, m.qtyBefore, m.qtyAfter])).toEqual([[1, 9, 10]]);
     });
     it("a refund the provider declines is recorded as failed, releases its reserved value and is not retried", async () => {
       const { order } = await paidOrder(),

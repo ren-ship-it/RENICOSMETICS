@@ -124,4 +124,16 @@ describe("R4-4 prohibited product claims", () => {
     const source = (await import("node:fs")).readFileSync(new URL("../client/src/data/products.ts", import.meta.url), "utf8");
     for (const phrase of ["n=20", "Eyelid Lifting", "adipogenesis", "without injection", "cutometry", "Neck Tensioning"]) expect(source).not.toContain(phrase);
   });
+
+  it("keeps product FAQ questions and answers (baselines and page fallbacks) free of prohibited wording, and refuses it at publication", async () => {
+    const { PRODUCT_FAQ_BASELINES } = await import("../shared/productEditorialBaselines");
+    const { findProhibitedProductClaim, assertProductContentSafeForPublication } = await import("../shared/productContentSafety");
+    for (const [slug, faqs] of Object.entries(PRODUCT_FAQ_BASELINES)) {
+      expect(findProhibitedProductClaim(...faqs.flatMap(f => [f.question, f.answer])), slug).toBeNull();
+      expect(() => assertProductContentSafeForPublication(slug, { faqs })).not.toThrow();
+    }
+    const page = (await import("node:fs")).readFileSync(new URL("../client/src/pages/ProductPage.tsx", import.meta.url), "utf8");
+    expect(page).not.toMatch(/botox/i);
+    expect(() => assertProductContentSafeForPublication("neurovectrix-core", { faqs: [{ question: "Is it a topical alternative to Botox?", answer: "No." }] })).toThrow(/Botox/);
+  });
 });

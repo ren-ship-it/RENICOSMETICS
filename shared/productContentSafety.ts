@@ -78,6 +78,9 @@ export function assertProductContentSafeForPublication(
     product.suitability ?? "",
     ...(product.faqs ?? []).map(faq => faq.answer),
   ];
+  // FAQ questions are public too: a question can name a prescription medicine or make a claim by itself.
+  const prohibited = findProhibitedProductClaim(...entries, ...(product.faqs ?? []).map(faq => faq.question));
+  if (prohibited) throw new Error(`Product content cannot include "${prohibited}". Use cosmetic wording only.`);
   if (entries.some(entry => isUnsupportedProductRoutineClaim(entry) || (slug === "stressdefense" && unsupportedStressDefenseDropPattern.test(entry)))) {
     throw new Error("Product content cannot publish unsupported product-result or routine claims.");
   }

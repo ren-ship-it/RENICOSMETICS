@@ -40,6 +40,9 @@ integration("delivery configuration persistence and access boundaries", async ()
     const publicConfig = await publicCaller.publicConfig();
     expect(publicConfig).toMatchObject({ shipping: { domesticFeeCents: 995, internationalFeeCents: 1995, freeDomesticThresholdCents: 25_000 }, gift: { enabled: true, thresholdCents: 25_000, quantityCap: 1 } });
     expect((publicConfig as any).packaging).toBeUndefined();
+    // Only the parcel item limit is public (checkout warns before details); weights and box details are not.
+    expect(publicConfig.parcelLimit).toEqual({ maxItems: saved.packaging.capacityMaxItems, overCapacity: saved.packaging.overCapacityHandling });
+    expect(JSON.stringify(publicConfig)).not.toMatch(/grams|boxTare|productWeights/i);
     const db = await getDb();
     expect((await db!.select().from(adminActionLog)).some(entry => entry.action === "delivery.configuration_updated")).toBe(true);
     await expect(siteSettingsRouter.createCaller(ownerContext).set({ key: "complimentary_gift_policy", value: "{}" })).rejects.toThrow(/Shipping & Packaging/i);

@@ -7,6 +7,7 @@ import {
   orderItems,
   customers,
   products,
+  stockAdjustments,
   returnRequests,
   storeCredit,
   refundOperations,
@@ -308,11 +309,29 @@ export async function completeRefund(operationId: string) {
       for (const item of items.sort((a, b) =>
         (a.productSlug ?? "").localeCompare(b.productSlug ?? "")
       ))
-        if (item.productId)
+        if (item.productId) {
+          const [current] = await tx
+            .select({ stockQty: products.stockQty, slug: products.slug, name: products.name })
+            .from(products)
+            .where(eq(products.id, item.productId))
+            .for("update");
           await tx
             .update(products)
             .set({ stockQty: sql`${products.stockQty}+${item.quantity}` })
             .where(eq(products.id, item.productId));
+          // Keep the stock-movement ledger in step with on-hand stock.
+          if (current)
+            await tx.insert(stockAdjustments).values({
+              productId: item.productId,
+              productSlug: current.slug,
+              productName: current.name,
+              delta: item.quantity,
+              qtyBefore: current.stockQty,
+              qtyAfter: current.stockQty + item.quantity,
+              reason: "refund_restock",
+              orderNumber: locked.orderNumber,
+            });
+        }
     }
     await tx
       .update(orders)

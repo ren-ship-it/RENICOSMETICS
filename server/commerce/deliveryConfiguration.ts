@@ -119,6 +119,12 @@ export const deliveryConfigurationRouter = router({
         thresholdCents: configuration.gift.thresholdCents,
         quantityCap: configuration.gift.quantityCap,
       },
+      // Only the parcel item limit is public, so checkout can explain it before the
+      // customer enters details. Packing weights and box details stay server-only.
+      parcelLimit: {
+        maxItems: configuration.packaging.capacityMaxItems,
+        overCapacity: configuration.packaging.overCapacityHandling,
+      },
     };
   }),
 

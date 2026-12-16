@@ -6,7 +6,7 @@ import AdminContextSetter from "@/components/AdminContextSetter";
 import AdminPageHeader from "@/components/AdminPageHeader";
 import { trpc } from "@/lib/trpc";
 import { Sparkles } from "lucide-react";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import {
   Search, ShoppingCart, Package, Truck, CheckCircle2, XCircle, Clock,
   RefreshCw, FileText, Download, Printer, CheckSquare, Square,
@@ -841,22 +841,35 @@ export default function AdminOrders() {
         </DialogContent>
       </Dialog>
       {/* ── Refund Confirm Dialog ──────────────────────────────────────────── */}
-      <ConfirmDialog
-        open={refundConfirmOpen}
-        onCancel={() => setRefundConfirmOpen(false)}
-        title="Refund Remaining Payment?"
-        description={selectedOrder ? `This refunds the remaining refundable Stripe payment for order ${selectedOrder.orderNumber}. Credit-funded value must be returned separately as store credit. Automatic restocking applies only to a fully refunded order paid entirely through Stripe. This action cannot be undone.` : ""}
-        confirmLabel="Refund"
-        destructive
-        loading={refundMutation.isPending}
-        onConfirm={() => {
-          if (selectedOrder) {
-            const restock=Number(selectedOrder.giftCardDiscount||0)+Number(selectedOrder.storeCreditApplied||0)===0;
-            refundMutation.mutate({ requestKey:refundKey({id:selectedOrder.id,restock}), id: selectedOrder.id, restock });
-          }
-          setRefundConfirmOpen(false);
-        }}
-      />
+      {/* A Radix AlertDialog layers above the open order Dialog. The previous custom overlay sat
+          underneath it (inert, no pointer events), so the confirmation could not be pressed and a
+          click passed through to the order dialog's controls. */}
+      <AlertDialog open={refundConfirmOpen} onOpenChange={open => { if (!open) setRefundConfirmOpen(false); }}>
+        <AlertDialogContent data-admin-refund-confirm>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Refund Remaining Payment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {selectedOrder ? `This refunds the remaining refundable Stripe payment for order ${selectedOrder.orderNumber}. Credit-funded value must be returned separately as store credit. Automatic restocking applies only to a fully refunded order paid entirely through Stripe. This action cannot be undone.` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-700 text-white hover:bg-red-800"
+              disabled={refundMutation.isPending}
+              onClick={() => {
+                if (selectedOrder) {
+                  const restock=Number(selectedOrder.giftCardDiscount||0)+Number(selectedOrder.storeCreditApplied||0)===0;
+                  refundMutation.mutate({ requestKey:refundKey({id:selectedOrder.id,restock}), id: selectedOrder.id, restock });
+                }
+                setRefundConfirmOpen(false);
+              }}
+            >
+              Refund
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }

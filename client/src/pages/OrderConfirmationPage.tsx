@@ -11,6 +11,7 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 import { useSearch } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useCart } from "@/contexts/CartContext";
+import { useDeliveryConfiguration } from "@/hooks/useDeliveryConfiguration";
 
 // Upsell: show one product from the catalogue that is not in the current order
 function PostPurchaseUpsell() {
@@ -57,6 +58,7 @@ export default function OrderConfirmationPage() {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   const search = useSearch();
+  const delivery = useDeliveryConfiguration().configuration;
   const params = new URLSearchParams(search);
   const sessionId=params.get("session_id");
   const {settlePurchased}=useCart();
@@ -105,9 +107,10 @@ export default function OrderConfirmationPage() {
               </h2>
               <div className="space-y-4">
                 {[
-                  { step: "01", title: "Order Processing", desc: "Your order is being prepared. We'll dispatch within 1 business day." },
+                  // Dispatch and transit copy comes from the owner's delivery settings so it never contradicts checkout.
+                  { step: "01", title: "Order Processing", desc: `Your order is being prepared. We aim to dispatch within ${delivery.support.dispatchBusinessDays} business day${delivery.support.dispatchBusinessDays === 1 ? "" : "s"}.` },
                   { step: "02", title: "Dispatch Confirmation", desc: "You'll receive a dispatch email with your tracking number." },
-                  { step: "03", title: "Delivery", desc: "Standard delivery takes 2-5 business days to most Australian addresses." },
+                  { step: "03", title: "Delivery", desc: `Australia: ${delivery.support.domesticTransitEstimate} International: ${delivery.support.internationalTransitEstimate} Estimates are not guarantees.` },
                 ].map(({ step, title, desc }) => (
                   <div key={step} className="flex items-start gap-4">
                     <span

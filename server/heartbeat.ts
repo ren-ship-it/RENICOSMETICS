@@ -21,7 +21,7 @@ import { reconcileCommerce } from "./commerce/worker";
  * dedicated HEARTBEAT_SECRET env var (at least 32 characters). This prevents
  * unauthenticated callers from triggering jobs.
  */
-import type { Express, Request, Response } from "express";
+import express, { type Express, Request, Response } from "express";
 import { ENV } from "./_core/env";
 import { notifyOwner } from "./_core/notification";
 import { sendEmail } from "./email";
@@ -636,7 +636,9 @@ async function runDailyFulfilmentSummary(): Promise<{ emailed: boolean; pendingO
 // ─── Route registration ───────────────────────────────────────────────────────
 
 export function registerHeartbeatRoutes(app: Express): void {
-  app.post("/api/heartbeat", async (req: Request, res: Response) => {
+  // The route is registered before the app-wide JSON parser, so parse a small body here:
+  // schedulers may send {"job": ...} in the body instead of ?job=.
+  app.post("/api/heartbeat", express.json({ limit: "16kb" }), async (req: Request, res: Response) => {
     // Authenticate the caller.
     const secret = req.headers["x-heartbeat-secret"] as string | undefined;
     if (HEARTBEAT_SECRET.length < 32 || typeof secret !== "string" || Buffer.byteLength(secret)!==Buffer.byteLength(HEARTBEAT_SECRET) || !timingSafeEqual(Buffer.from(secret),Buffer.from(HEARTBEAT_SECRET))) {

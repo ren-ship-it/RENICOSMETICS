@@ -1,5 +1,5 @@
 import {COUNTRY_OPTIONS} from "@shared/shippingPolicy";
-import {expressDeliveryCustomerCopy} from "@shared/deliveryConfiguration";
+import {expressDeliveryCustomerCopy, qualifiesForComplimentaryGift} from "@shared/deliveryConfiguration";
 import { journeySignal } from "@/lib/journey";
 import { CONSENT_EVENT } from "@/lib/consent";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -118,6 +118,13 @@ export default function CheckoutPage() {
   const shippingQuery = trpc.shipping.quote.useQuery({subtotalCents:Math.round(totalNum*100),country:form.country},{retry:false,staleTime:0});
   const shippingReady = shippingQuery.data?.available === true && !shippingQuery.isFetching;
   const shippingUnavailable = shippingQuery.data?.available === false;
+  // Mirrors the server packing rule (items incl. a complimentary sample vs the parcel limit) so the
+  // customer is told before entering details; the server remains authoritative at payment.
+  // The server adds the sample whenever the spend qualifies, even if the cart page (which shows it) was skipped.
+  const paidParcelUnits = items.filter(item => !isComplimentaryGift(item, deliveryConfiguration.gift.productSlug)).reduce((total, item) => total + Math.max(0, item.quantity || 0), 0);
+  const sampleInParcel = qualifiesForComplimentaryGift(deliveryConfiguration.gift, Math.round(pricing.discountedMerchandiseTotal * 100));
+  const parcelItemCount = paidParcelUnits + (sampleInParcel ? 1 : 0);
+  const needsPackingAssessment = deliveryConfiguration.parcelLimit.overCapacity === "unavailable_quote" && parcelItemCount > deliveryConfiguration.parcelLimit.maxItems;
   const shipping = shippingQuery.data?.cents != null ? shippingQuery.data.cents/100 : 0;
   const orderTotal = totalNum + shipping;
   useEffect(()=>{setGiftCardDiscount(giftCardApplied ? Math.min(giftCardBalance,orderTotal) : 0);},[giftCardApplied,giftCardBalance,orderTotal]);
@@ -165,6 +172,9 @@ export default function CheckoutPage() {
       console.error("Stripe session error:", err);
       toast.error(err.message.startsWith("Your order total changed")
         ? "Your order total changed. Refresh checkout to review the latest prices before paying."
+        : (err.data?.code === "PRECONDITION_FAILED" || err.data?.code === "CONFLICT") && err.message
+          // Customer-safe server explanations (packing limit, stock, destination, expiry): retrying will not help, so say why.
+          ? err.message
         : isRateLimited(err)
           // The attempt key is kept, so pressing Pay again resumes this same checkout rather than creating a second one.
           ? "The shop is very busy right now. Your details and cart are kept. Please wait a minute and press Pay again; you will not be charged twice."
@@ -393,6 +403,11 @@ export default function CheckoutPage() {
                     Delivery Details
                   </h2>
 
+                  {needsPackingAssessment && <aside role="alert" data-checkout-packing-limit className="mb-4 border border-[#202426]/20 bg-[#EEF1F1] px-4 py-3 text-xs leading-relaxed text-[#202426]">
+                    <strong className="block font-medium">This order needs a packing assessment before it can be quoted.</strong>
+                    <span>It has {parcelItemCount} items{sampleInParcel ? " including the complimentary sample" : ""}, and one parcel holds up to {deliveryConfiguration.parcelLimit.maxItems}. </span><Link href="/contact" className="underline underline-offset-2">Contact Reni</Link><span> to arrange delivery, or reduce the number of items.</span>
+                  </aside>}
+
                   {/* Pre-fill notice for signed-in customers */}
                   {customer && (
                     <div className="flex items-center gap-2.5 px-4 py-3 rounded-md" style={{ background: "rgba(107,122,62,0.08)", border: "1px solid rgba(107,122,62,0.2)" }}>
@@ -603,9 +618,9 @@ export default function CheckoutPage() {
 
                   <button
                     type="submit"
-                    disabled={!tosAccepted || !shippingReady}
+                    disabled={!tosAccepted || !shippingReady || needsPackingAssessment}
                     className="w-full flex items-center justify-center gap-2 py-4 text-xs font-medium tracking-widest uppercase transition-opacity"
-                    style={{ background: tosAccepted && shippingReady ? "#2D2C2C" : "#9A9A8E", color: "#EAEADF", cursor: tosAccepted && shippingReady ? "pointer" : "not-allowed" }}
+                    style={{ background: tosAccepted && shippingReady && !needsPackingAssessment ? "#2D2C2C" : "#9A9A8E", color: "#EAEADF", cursor: tosAccepted && shippingReady && !needsPackingAssessment ? "pointer" : "not-allowed" }}
                   >
                     Continue to Payment <ArrowRight size={13} />
                   </button>
@@ -784,7 +799,7 @@ export default function CheckoutPage() {
 
                   <button
                     type="submit"
-                    disabled={!shippingReady || processing}
+                    disabled={!shippingReady || processing || needsPackingAssessment}
                     className="w-full flex items-center justify-center gap-2 py-4 text-xs font-medium tracking-widest uppercase transition-opacity hover:opacity-80 disabled:opacity-50"
                     style={{ background: "#2D2C2C", color: "#EAEADF" }}
                   >

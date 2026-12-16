@@ -1,0 +1,116 @@
+[
+ {
+  "name": "sign in",
+  "ok": true,
+  "ms": 3491,
+  "detail": "/admin"
+ },
+ {
+  "name": "orders list loads after trading",
+  "ok": true,
+  "ms": 2638,
+  "detail": "57 paid orders expected from journeys"
+ },
+ {
+  "name": "30dd02 next stage: Release to Pick Queue",
+  "ok": true,
+  "ms": 2035,
+  "detail": "ORDER STATUS UPDATED"
+ },
+ {
+  "name": "89f282 next stage: Release to Pick Queue",
+  "ok": true,
+  "ms": 2072,
+  "detail": "ORDER STATUS UPDATED"
+ },
+ {
+  "name": "56d1a9 next stage: Release to Pick Queue",
+  "ok": true,
+  "ms": 1995,
+  "detail": "ORDER STATUS UPDATED"
+ },
+ {
+  "name": "992e7e next stage: Release to Pick Queue",
+  "ok": true,
+  "ms": 1968,
+  "detail": "ORDER STATUS UPDATED"
+ },
+ {
+  "name": "562359 next stage: Release to Pick Queue",
+  "ok": true,
+  "ms": 1988,
+  "detail": "ORDER STATUS UPDATED"
+ },
+ {
+  "name": "full refund 3778e7 (A$undefined)",
+  "ok": true,
+  "ms": 2377,
+  "detail": "REFUND PROCESSED"
+ },
+ {
+  "name": "partial refund A$50 on 7ab77f",
+  "ok": true,
+  "ms": 2067,
+  "detail": "REFUND PROCESSED"
+ },
+ {
+  "name": "provider-declined A$37 refund is reported as declined",
+  "ok": true,
+  "ms": 2090,
+  "detail": "THE PROVIDER DECLINED THIS REFUND, SO NO MONEY WAS RETURNED AND THE ORDER'S REFUNDABLE BALANCE IS UNCHANGED. CHECK THE STRIPE REFUND RECORD, THEN START A NEW REFUND (CARD OR STORE CREDIT)."
+ },
+ {
+  "name": "follow-up A$36 refund on the same order succeeds",
+  "ok": true,
+  "ms": 6677,
+  "detail": "REFUND PROCESSED"
+ },
+ {
+  "name": "cancelling a paid order warns that a refund is still required",
+  "ok": true,
+  "ms": 3929,
+  "detail": "ORDER CANCELLED. NO MONEY HAS BEEN RETURNED YET: ISSUE THE REFUND FROM THIS ORDER."
+ },
+ {
+  "name": "status \"Refunded\" without a refund is refused",
+  "ok": true,
+  "ms": 2449,
+  "detail": "USE REFUND TO RETURN THE MONEY. THE ORDER IS MARKED REFUNDED AUTOMATICALLY ONCE THE FULL REFUND SUCCEEDS."
+ },
+ {
+  "name": "enquiries visible in inbox",
+  "ok": true,
+  "ms": 2217,
+  "detail": "4/4"
+ },
+ {
+  "name": "commerce_reconcile heartbeat runs",
+  "ok": true,
+  "ms": 64,
+  "detail": {
+   "status": 200,
+   "body": "{\"ok\":true,\"job\":\"commerce_reconcile\",\"durationMs\":57,\"result\":{\"checkouts\":0,\"refunds\":0,\"outbox\":{\"examined\":50,\"delivered\":0,\"retrying\":50,\"failed\":0,\"suppressed\":0,\"providerUnavailable\":true}}}"
+  }
+ },
+ {
+  "name": "finance summary visible",
+  "ok": true,
+  "ms": 3683,
+  "detail": [
+   "From confirmed orders and recorded refunds only. Pending and failed payments are never counted as sales. ",
+   "Confirmed orders 57 Product value before discounts A$22,335.00",
+   "Gross sales (after discounts, incl. shipping) A$22,514.55 Paid by card A$22,149.55",
+   "Card refunds recorded in period −A$396.00 Store-credit refunds recorded in period A$0.00",
+   "Orders by order date; refunds by the date they were recorded. GST figures are estimates (1/11 of GST-inclusive amounts). Confirm GST registration and treatment with your accountant. Gift-card and store-credit redemptions are part of order value but are not card receipts. ",
+   "PAID ORDERS ",
+   "No previous orders baseline ",
+   "Net sales ÷ paid orders "
+  ]
+ },
+ {
+  "name": "no admin page errors",
+  "ok": true,
+  "ms": 1,
+  "detail": []
+ }
+]

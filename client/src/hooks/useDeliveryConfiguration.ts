@@ -13,6 +13,10 @@ export function useDeliveryConfiguration() {
       shipping: DEFAULT_DELIVERY_CONFIGURATION.shipping,
       support: DEFAULT_DELIVERY_CONFIGURATION.support,
       gift: DEFAULT_DELIVERY_CONFIGURATION.gift,
+      parcelLimit: {
+        maxItems: DEFAULT_DELIVERY_CONFIGURATION.packaging.capacityMaxItems,
+        overCapacity: DEFAULT_DELIVERY_CONFIGURATION.packaging.overCapacityHandling,
+      },
     },
   };
 }

@@ -615,11 +615,29 @@ export async function releaseCheckout(session: Stripe.Checkout.Session) {
       throw new Error("Checkout session mismatch");
     const s = storedJson<Snapshot>(a.snapshot);
     for (const item of s.items)
-      if (item.productId)
+      if (item.productId) {
+        const [current] = await tx
+          .select({ stockQty: products.stockQty, slug: products.slug, name: products.name })
+          .from(products)
+          .where(eq(products.id, item.productId))
+          .for("update");
         await tx
           .update(products)
           .set({ stockQty: sql`${products.stockQty}+${item.quantity}` })
           .where(eq(products.id, item.productId));
+        // Record the return so the stock-movement ledger always adds up to on-hand stock.
+        if (current)
+          await tx.insert(stockAdjustments).values({
+            productId: item.productId,
+            productSlug: current.slug,
+            productName: current.name,
+            delta: item.quantity,
+            qtyBefore: current.stockQty,
+            qtyAfter: current.stockQty + item.quantity,
+            reason: "checkout_reservation_released",
+            orderNumber: a.orderNumber,
+          });
+      }
     if (s.giftCode && s.giftCredit)
       await tx
         .update(giftCards)

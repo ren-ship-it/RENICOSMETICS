@@ -1,0 +1,279 @@
+[
+ {
+  "name": "every paid journey has exactly one order row",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "no orders exist that no journey paid for",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "order total = amount charged at provider (per journey)",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "order total = independent expected total (per journey)",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "every order: subtotal + shipping = total + gift card + store credit",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "order lines sum to catalogue value; stored subtotal = lines − bundle saving",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "complimentary sample line present exactly when spend qualifies (server-added)",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "provider completed sessions = orders (one session per order)",
+  "ok": true,
+  "detail": {
+   "completed": 57,
+   "orders": 57
+  }
+ },
+ {
+  "name": "provider charged total = sum of order totals",
+  "ok": true,
+  "detail": {
+   "provider": 22149.55,
+   "orders": 22149.55
+  }
+ },
+ {
+  "name": "abandoned-at-provider sessions expired and produced no order",
+  "ok": true,
+  "detail": [
+   83,
+   84,
+   85,
+   86
+  ]
+ },
+ {
+  "name": "checkout attempts: paid = orders; expired ones released; none left reserved",
+  "ok": true,
+  "detail": [
+   {
+    "status": "paid",
+    "n": 57
+   },
+   {
+    "status": "released",
+    "n": 4
+   }
+  ]
+ },
+ {
+  "name": "double-submitted Place Order created one provider session and one order",
+  "ok": true,
+  "detail": [
+   {
+    "id": 87,
+    "sessions": 1
+   },
+   {
+    "id": 88,
+    "sessions": 1
+   }
+  ]
+ },
+ {
+  "name": "stock neurovectrix-core: 60 + movement ledger = on hand, and = 60 − units sold + units restocked by refund",
+  "ok": true,
+  "detail": {
+   "onHand": 42,
+   "sold": 18,
+   "netAdjustments": -18,
+   "restocked": 0
+  }
+ },
+ {
+  "name": "stock receptorlift: 60 + movement ledger = on hand, and = 60 − units sold + units restocked by refund",
+  "ok": true,
+  "detail": {
+   "onHand": 43,
+   "sold": 17,
+   "netAdjustments": -17,
+   "restocked": 0
+  }
+ },
+ {
+  "name": "stock stressdefense: 60 + movement ledger = on hand, and = 60 − units sold + units restocked by refund",
+  "ok": true,
+  "detail": {
+   "onHand": 45,
+   "sold": 16,
+   "netAdjustments": -15,
+   "restocked": 1
+  }
+ },
+ {
+  "name": "stock dermashield: 60 + movement ledger = on hand, and = 60 − units sold + units restocked by refund",
+  "ok": true,
+  "detail": {
+   "onHand": 35,
+   "sold": 25,
+   "netAdjustments": -25,
+   "restocked": 0
+  }
+ },
+ {
+  "name": "gift-card value redeemed on orders = fall in card balances",
+  "ok": true,
+  "detail": {
+   "redeemedOnOrders": 365,
+   "balanceFall": 365,
+   "journeys": 2
+  }
+ },
+ {
+  "name": "succeeded card refunds in DB = refunds succeeded at provider",
+  "ok": true,
+  "detail": {
+   "db": 396,
+   "provider": 396
+  }
+ },
+ {
+  "name": "declined provider refunds are recorded as failed, never as money returned",
+  "ok": true,
+  "detail": {
+   "providerDeclined": 1,
+   "dbFailed": 1
+  }
+ },
+ {
+  "name": "per-order refundedAmount = sum of its succeeded refund operations",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "full refund: order refunded in full, paymentStatus refunded",
+  "ok": true,
+  "detail": {
+   "status": "refunded",
+   "refunded": "310.00"
+  }
+ },
+ {
+  "name": "partial A$50 refund recorded",
+  "ok": true,
+  "detail": "50.00"
+ },
+ {
+  "name": "declined A$37 then A$36: only A$36 counted",
+  "ok": true,
+  "detail": "36.00"
+ },
+ {
+  "name": "cancelled paid order still shows money held (no refund yet)",
+  "ok": true,
+  "detail": {
+   "status": "cancelled",
+   "pay": "paid"
+  }
+ },
+ {
+  "name": "manual \"Refunded\" status was refused",
+  "ok": true,
+  "detail": "processing"
+ },
+ {
+  "name": "one order_paid notification queued per order (not sent: provider disabled)",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "order_cancelled",
+    "status": "pending",
+    "n": 1
+   },
+   {
+    "kind": "order_paid",
+    "status": "pending",
+    "n": 57
+   },
+   {
+    "kind": "refund",
+    "status": "pending",
+    "n": 3
+   }
+  ]
+ },
+ {
+  "name": "no notification marked delivered (no real email sent)",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "enquiries stored = enquiry journeys",
+  "ok": true,
+  "detail": 4
+ },
+ {
+  "name": "report order count = confirmed orders",
+  "ok": true,
+  "detail": {
+   "report": 57,
+   "db": 57
+  }
+ },
+ {
+  "name": "report gross sales = Σ(subtotal + shipping)",
+  "ok": true,
+  "detail": {
+   "report": 22514.55
+  }
+ },
+ {
+  "name": "report card payments = provider charged total",
+  "ok": true,
+  "detail": {
+   "report": 22149.55,
+   "provider": 22149.55
+  }
+ },
+ {
+  "name": "report bundle discounts = 90 × protocol sets sold",
+  "ok": true,
+  "detail": {
+   "report": 0
+  }
+ },
+ {
+  "name": "report gift-card redeemed = Σ order gift-card discounts",
+  "ok": true,
+  "detail": {
+   "report": 365
+  }
+ },
+ {
+  "name": "report card refunds = provider refunds succeeded",
+  "ok": true,
+  "detail": {
+   "cardRefunds": 396,
+   "storeCreditRefunds": 0,
+   "count": 3,
+   "refundedToDateOnPeriodOrders": 396
+  }
+ },
+ {
+  "name": "report shows no unexplained gaps",
+  "ok": true,
+  "detail": {
+   "ordersWhereValueDoesNotEqualPayments": 0,
+   "paymentIntentsRecordedOnMoreThanOneOrder": 0,
+   "ordersWhereRefundTotalDiffersFromRefundRecords": 0
+  }
+ }
+]

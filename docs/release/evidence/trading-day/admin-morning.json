@@ -1,0 +1,43 @@
+[
+ {
+  "name": "sign in",
+  "ok": true,
+  "ms": 3542,
+  "detail": "/admin"
+ },
+ {
+  "name": "dashboard loads",
+  "ok": true,
+  "ms": 1142,
+  "detail": "YOUR STORE AT A GLANCE Good things, in order. A clear view of sales, fulfilment and the customers who need you. Updat"
+ },
+ {
+  "name": "issue A$100 purchased gift card",
+  "ok": true,
+  "ms": 1533,
+  "detail": "2Q5F…"
+ },
+ {
+  "name": "issue A$300 promotional gift card",
+  "ok": true,
+  "ms": 1577,
+  "detail": "H55K…"
+ },
+ {
+  "name": "purchased card with 1-year expiry is refused",
+  "ok": true,
+  "ms": 753,
+  "detail": "PURCHASED GIFT CARDS MUST BE VALID FOR AT LEAST 3 YEARS (1096 DAYS) UNDER AUSTRALIAN CONSUMER LAW. LEAVE EXPIRY BLANK FOR NO EXPIRY."
+ },
+ {
+  "name": "orders page loads (start of day)",
+  "ok": true,
+  "ms": 1180
+ },
+ {
+  "name": "no admin page errors",
+  "ok": true,
+  "ms": 0,
+  "detail": []
+ }
+]

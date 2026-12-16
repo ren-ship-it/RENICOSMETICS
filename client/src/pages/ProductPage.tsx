@@ -247,7 +247,7 @@ const WHO_THIS_IS_FOR: Record<string, { yes: string[]; no: string[] }> = {
 const PRODUCT_FAQ: Record<string, Array<{ question: string; answer: string }>> = {
   "neurovectrix-core": [
     { question: "How long does NEUROVÉCTRIX Core take to work?", answer: "Use the product consistently as directed and review the cosmetic appearance of your skin over time. Individual results vary. Supporting ingredient studies are not a finished-product clinical trial." },
-    { question: "Is NEUROVÉCTRIX Core a topical alternative to Botox?", answer: "No. NEUROVÉCTRIX Core is a topical cosmetic product for the appearance of expression lines. It is not an injectable, medical procedure or substitute for individual medical advice." },
+    { question: "Is NEUROVÉCTRIX Core a medical treatment?", answer: "No. NEUROVÉCTRIX Core is a topical cosmetic product for the appearance of expression lines. It is applied to the skin's surface and is not a medical procedure or a substitute for individual medical advice." },
     { question: "Can I use NEUROVÉCTRIX Core with other serums?", answer: "Yes. Apply NEUROVÉCTRIX Core to clean skin first, allow it to absorb, then follow the stated routine order." },
     { question: "Is NEUROVÉCTRIX Core suitable for sensitive skin?", answer: "Review the ingredient information and patch test before first full application. If you have a known allergy, a diagnosed skin condition or a concern about suitability, seek individual advice before use." },
   ],

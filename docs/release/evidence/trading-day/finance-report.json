@@ -1,0 +1,114 @@
+{
+ "range": {
+  "from": "2026-12-15T03:34:08.027Z",
+  "to": "2026-12-17T03:34:08.027Z",
+  "timezone": "UTC"
+ },
+ "definitions": {
+  "confirmedOnly": "Only orders with a confirmed payment are counted. Pending and failed payments are listed separately and are not sales.",
+  "attribution": "Orders by order date; refunds by the date they were recorded.",
+  "gst": "GST figures are estimates (1/11 of GST-inclusive amounts). Confirm GST registration and treatment with your accountant.",
+  "giftCards": "Gift-card and store-credit redemptions are part of order value but are not card receipts.",
+  "balances": "Balances are as recorded at the time the report is run, not at the end date. They are the amounts customers can still spend, using the same rules as checkout. How to account for them (liability, breakage, GST timing) is a decision for your accountant."
+ },
+ "orders": 57,
+ "sales": {
+  "productValueBeforeDiscounts": 22335,
+  "bundleDiscounts": 0,
+  "merchandiseAfterDiscounts": 22335,
+  "shippingCharged": 179.55,
+  "grossSales": 22514.55
+ },
+ "paidWith": {
+  "cardPayments": 22149.55,
+  "giftCardRedeemed": 365,
+  "storeCreditRedeemed": 0
+ },
+ "refunds": {
+  "cardRefunds": 396,
+  "storeCreditRefunds": 0,
+  "count": 3,
+  "refundedToDateOnPeriodOrders": 396
+ },
+ "netReceipts": 21753.55,
+ "gstEstimate": {
+  "onGrossSales": 2046.78,
+  "onCardRefunds": 36,
+  "onNetCardReceipts": 1977.6
+ },
+ "products": [
+  {
+   "productSlug": "dermashield",
+   "productName": "DERMASHIELD™",
+   "units": 25,
+   "orders": 23,
+   "lineValueBeforeDiscounts": 6625
+  },
+  {
+   "productSlug": "receptorlift",
+   "productName": "RECEPTORLIFT™",
+   "units": 17,
+   "orders": 17,
+   "lineValueBeforeDiscounts": 5440
+  },
+  {
+   "productSlug": "neurovectrix-core",
+   "productName": "NEUROVÉCTRIX™ Core",
+   "units": 18,
+   "orders": 18,
+   "lineValueBeforeDiscounts": 5310
+  },
+  {
+   "productSlug": "stressdefense",
+   "productName": "STRESSDEFENSE™",
+   "units": 16,
+   "orders": 16,
+   "lineValueBeforeDiscounts": 4960
+  },
+  {
+   "productSlug": "gwp-hydration-booster-5ml",
+   "productName": "Hydration Booster Sample (5ml)",
+   "units": 57,
+   "orders": 57,
+   "lineValueBeforeDiscounts": 0
+  }
+ ],
+ "notCountedAsSales": [],
+ "balances": {
+  "asAt": "2026-12-16T03:34:08.039Z",
+  "giftCards": {
+   "spendable": 35,
+   "cards": 1,
+   "byKind": {
+    "promotional": {
+     "cards": 1,
+     "balance": 35
+    }
+   },
+   "expiredWithBalance": {
+    "cards": 0,
+    "balance": 0
+   }
+  },
+  "storeCredit": {
+   "spendable": 0,
+   "customers": 0
+  },
+  "loyaltyPoints": {
+   "outstanding": 0,
+   "customers": 0,
+   "note": "Points have no cash value in this store: redemption is not offered."
+  },
+  "referrals": {
+   "codesIssued": 0,
+   "codesUsed": 0,
+   "referrerRewardsSent": 0,
+   "note": "Referral issuance is paused until the owner approves the programme."
+  }
+ },
+ "integrity": {
+  "ordersWhereValueDoesNotEqualPayments": 0,
+  "paymentIntentsRecordedOnMoreThanOneOrder": 0,
+  "ordersWhereRefundTotalDiffersFromRefundRecords": 0
+ }
+}
