@@ -365,7 +365,8 @@ function stripJpegExif(buffer: Buffer) {
   }
   return Buffer.concat(chunks);
 }
-function safeImageBuffer(buffer: Buffer, contentType: string) {
+/** Validates the image bytes against the declared type and strips PNG/JPEG metadata (camera, GPS). */
+export function safeImageBuffer(buffer: Buffer, contentType: string) {
   const dimensions = readImageDimensions(buffer, contentType);
   if (!dimensions || !dimensions.width || !dimensions.height || dimensions.width * dimensions.height > MAX_PIXELS) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Use a valid PNG, JPEG, or WebP image no larger than 20 megapixels." });

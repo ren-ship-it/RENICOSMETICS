@@ -584,6 +584,31 @@ describe.skipIf(!url)(
       expect(saved.passwordHash?.startsWith("scrypt$131072$")).toBe(true);
       expect(await verifyPassword(password, saved.passwordHash)).toBe(true);
     });
+    it("review photo upload: customers only, recent pending review only, verified image bytes, at most four", async () => {
+      const { reviews, reviewPhotos } = await import("../drizzle/schema");
+      const db = await database();
+      await db.delete(reviewPhotos);
+      await db.delete(reviews);
+      const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64").toString("base64");
+      await db.insert(reviews).values({ productSlug: "neurovectrix-core", customerName: "Synthetic", rating: 5, body: "Synthetic review", status: "pending" } as any);
+      const [fresh] = await db.select().from(reviews);
+      // Anonymous callers are refused (previously a public procedure).
+      await expect(appRouter.createCaller(ctx()).photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+      const caller = appRouter.createCaller(ctx(await seedCustomer()));
+      // Bytes that are not the declared image type are refused before storage.
+      await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: Buffer.from("<svg onload=alert(1)>").toString("base64"), mimeType: "image/png" })).rejects.toThrow("valid PNG");
+      // Old or moderated reviews cannot take photos.
+      await db.update(reviews).set({ createdAt: new Date(Date.now() - 31 * 60_000) } as any).where(eq(reviews.id, fresh.id));
+      await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toThrow("straight after");
+      await db.update(reviews).set({ createdAt: new Date(), status: "approved" } as any).where(eq(reviews.id, fresh.id));
+      await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toThrow("straight after");
+      // A review already holding four photos cannot take a fifth.
+      await db.update(reviews).set({ status: "pending" } as any).where(eq(reviews.id, fresh.id));
+      await db.insert(reviewPhotos).values([1, 2, 3, 4].map(i => ({ reviewId: fresh.id, url: `https://example.test/${i}.png` })));
+      await expect(caller.photoReviews.upload({ reviewId: fresh.id, base64: png, mimeType: "image/png" })).rejects.toThrow("up to 4");
+      await db.delete(reviewPhotos);
+      await db.delete(reviews);
+    });
     it("rejects customer photo URLs until private storage is supported", async () => {
       const customer = await seedCustomer();
       await expect(

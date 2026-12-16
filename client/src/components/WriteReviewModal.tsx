@@ -87,6 +87,9 @@ interface WriteReviewModalProps {
   onClose: () => void;
 }
 
+/** Customer review photos stay off until consent capture and moderation exist (owner decision). */
+const REVIEW_PHOTOS_ENABLED = false;
+
 export default function WriteReviewModal({ productSlug, productName, onClose }: WriteReviewModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const utils = trpc.useUtils();
@@ -158,7 +161,7 @@ export default function WriteReviewModal({ productSlug, productName, onClose }: 
       },
       {
         onSuccess: (result: any) => {
-          if (photoFiles.length > 0 && result?.id) {
+          if (REVIEW_PHOTOS_ENABLED && photoFiles.length > 0 && result?.id) {
             setPhotoUploading(true);
             photoFiles.forEach(f => {
               const mimeType = (f.type as "image/jpeg" | "image/png" | "image/webp") || "image/jpeg";
@@ -397,6 +400,9 @@ export default function WriteReviewModal({ productSlug, productName, onClose }: 
                 </div>
 
                 {/* AUD-29: Photo upload */}
+                {/* R4-8: customer review photos are switched off. Reviews returned no id, so photos were never
+                    attached, and customer imagery needs consent and moderation before it can be published. */}
+                {REVIEW_PHOTOS_ENABLED && (
                 <div>
                   <label className="block text-[10px] uppercase tracking-widest font-semibold mb-1.5" style={{ color: "rgba(45,44,44,0.45)" }}>
                     Add photos (optional)
@@ -437,6 +443,7 @@ export default function WriteReviewModal({ productSlug, productName, onClose }: 
                     </div>
                   )}
                 </div>
+                )}
               </div>
 
               {error && <p className="text-xs mt-3" style={{ color: "#b3261e" }}>{error}</p>}

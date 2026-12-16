@@ -20,7 +20,7 @@ await fs.writeFile(config,`[client]\nskip-ssl\nhost=${escape(url.hostname)}\npor
 const run=(binary,args)=>{if(!binary)throw Error('Set MYSQL_DUMP_BIN or MYSQL_CLIENT_BIN to the installed executable');const child=spawn(binary,[`--defaults-extra-file=${config}`,...args],{shell:false,windowsHide:true,stdio:['pipe','pipe','pipe']});child.stderr.resume();const done=new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',code=>code===0?resolve():reject(Error('Database utility failed; inspect host logs without exposing credentials')));});done.catch(()=>{});return {child,done};};
 try{
  if(mode==='backup'){
-  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);const temp=file+'.partial';
+  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv,{authTagLength:16});const temp=file+'.partial';
   await fs.writeFile(temp,Buffer.concat([Buffer.from('RENI1'),iv]),{flag:'wx',mode:0o600});
   const {child,done}=run(process.env.MYSQL_DUMP_BIN,['--single-transaction','--quick','--skip-comments','--hex-blob',source]);child.stdin.end();
   try{await Promise.all([pipeline(child.stdout,cipher,createWriteStream(temp,{flags:'a'})),done]);await fs.appendFile(temp,cipher.getAuthTag());await fs.copyFile(temp,file,1);await fs.unlink(temp);}catch(e){child.kill();await fs.unlink(temp).catch(()=>{});throw e;}
@@ -30,7 +30,7 @@ try{
   // The read is bounded to 512 MiB for this drill; use managed backups for larger stores.
   const stat=await fs.stat(file);if(stat.size>512*1024*1024||stat.size<33)throw Error('Archive size is unsupported');
   const payload=await fs.readFile(file);if(payload.subarray(0,5).toString()!=='RENI1')throw Error('Invalid archive');
-  const decipher=createDecipheriv('aes-256-gcm',key,payload.subarray(5,17));decipher.setAuthTag(payload.subarray(-16));const sql=Buffer.concat([decipher.update(payload.subarray(17,-16)),decipher.final()]);
+  const decipher=createDecipheriv('aes-256-gcm',key,payload.subarray(5,17),{authTagLength:16});decipher.setAuthTag(payload.subarray(-16));const sql=Buffer.concat([decipher.update(payload.subarray(17,-16)),decipher.final()]);
   if(/\b(?:CREATE|DROP)\s+DATABASE\b|^USE\s+/im.test(sql.toString()))throw Error('Archive contains database-switching statements');
   const {createConnection}=await import('mysql2/promise');const conn=await createConnection({host:url.hostname,port:Number(url.port||3306),user:decodeURIComponent(url.username),password:decodeURIComponent(url.password),database:target});try{const [rows]=await conn.query('SHOW TABLES');if(rows.length)throw Error('Restore target must be empty');}finally{await conn.end();}
   const {child,done}=run(process.env.MYSQL_CLIENT_BIN,[target]);child.stdin.on('error',()=>{});child.stdout.resume();child.stdin.end(sql);await done;sql.fill(0);

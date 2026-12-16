@@ -124,6 +124,8 @@ export function installApiRateLimits(app: Express, options: RateLimitOptions): v
   procedureLimiter(["subscribers.add", "subscribers.sendQuizProtocol", "referral.requestLink"], contactLimiter);
   procedureLimiter(["waitlist.add"], contactLimiter);
   procedureLimiter(["reviews.submit"], contactLimiter);
+  // Anonymous review photos: at most 4 per review, so a small per-client allowance is enough.
+  procedureLimiter(["photoReviews.upload"], strict(10 * 60 * 1000, 12, "Too many photo uploads. Please wait a few minutes and try again."));
 
   // Admin AI - prevents LLM cost abuse. 30 per 10 minutes.
   const adminAiLimiter = strict(10 * 60 * 1000, 30, "Too many AI requests. Please wait a moment before trying again.");
