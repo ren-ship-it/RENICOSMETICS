@@ -27,8 +27,12 @@ describe("before / after evidence publication rules", () => {
     expect(evidencePublicationProblem(approved({}))).toBeNull();
   });
 
-  it("allows disclosed alterations outside person-result scopes and tells customers about them", () => {
-    expect(evidencePublicationProblem(approved({ scope: "supplier-evidence", imageAlteration: "retouched", consentConfirmed: false }))).toBeNull();
+  it("allows a disclosed alteration only on an AI illustration and tells customers about it", () => {
+    // Round 4 tightening: a disclosure is not substantiation, so retouched evidence imagery is blocked in every evidence scope.
+    expect(evidencePublicationProblem(approved({ scope: "supplier-evidence", imageAlteration: "retouched", consentConfirmed: false }))).toMatch(/disclosure does not make retouched imagery evidence/);
+    expect(evidencePublicationProblem(approved({ scope: "ingredient-study", imageAlteration: "retouched", consentConfirmed: false }))).toMatch(/must be unretouched/);
+    expect(evidencePublicationProblem(approved({ scope: "ingredient-study", imageAlteration: "unretouched", consentConfirmed: false }))).toBeNull();
+    expect(evidencePublicationProblem(approved({ scope: "ai-illustration", imageAlteration: "retouched", consentConfirmed: false }))).toBeNull();
     expect(evidencePublicationProblem(approved({ scope: "ai-illustration", imageAlteration: "composite-or-generated", consentConfirmed: false }))).toBeNull();
     expect(evidenceAlterationDisclosure("retouched")).toMatch(/digitally adjusted/);
     expect(evidenceAlterationDisclosure("composite-or-generated")).toMatch(/not a photograph of a result/);

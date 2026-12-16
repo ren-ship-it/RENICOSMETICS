@@ -279,6 +279,22 @@ function assertEvidenceReviewAuthority(user: { staffRole: string; email: string 
   const changed = payload.product.evidence.some(entry => entry.reviewStatus === "approved" && earlier.get(entry.id) !== JSON.stringify(entry));
   if (changed) throw new TRPCError({ code: "FORBIDDEN", message: "Only the owner can approve or change approved public evidence." });
 }
+/**
+ * R4-4: approval belongs to the exact imagery that was reviewed. Replacing either
+ * image (or the private source, or re-classifying the scope) of an approved entry
+ * returns it to "review" for everyone, the owner included, so it cannot be
+ * published until it is approved again in a separate save.
+ */
+function invalidateReplacedEvidence(payload: Payload, existing: Document | null) {
+  const earlier = new Map((existing?.payload.product?.evidence ?? []).filter(entry => entry.reviewStatus === "approved").map(entry => [entry.id, entry]));
+  for (const entry of payload.product?.evidence ?? []) {
+    const before = earlier.get(entry.id);
+    if (!before || entry.reviewStatus !== "approved") continue;
+    const replaced = before.beforeImageUrl !== entry.beforeImageUrl || before.afterImageUrl !== entry.afterImageUrl
+      || (before.privateEvidenceKey ?? null) !== (entry.privateEvidenceKey ?? null) || before.scope !== entry.scope;
+    if (replaced) entry.reviewStatus = "review";
+  }
+}
 function titleFor(surface: ContentSurface, resourceKey: string, payload: Payload) {
   return `[Content workspace] ${surface}:${resourceKey} ${plainText(payload.title, 130)}`.slice(0, 256);
 }
@@ -406,6 +422,7 @@ export const contentWorkspaceRouter = router({
       if (input.expectedRevision !== undefined && input.expectedRevision !== null && input.expectedRevision !== currentRevision) {
         throw new TRPCError({ code: "CONFLICT", message: "This content changed elsewhere. Refresh before saving." });
       }
+      invalidateReplacedEvidence(payload, existing);
       assertEvidenceReviewAuthority(ctx.user, payload, existing);
       const doc: Document = {
         format: "reni-content-workspace-v1",

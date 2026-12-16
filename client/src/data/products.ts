@@ -197,8 +197,8 @@ export const PRODUCTS: Product[] = [
     id: "neurovectrix-eye",
     slug: "neurovectrix-eye",
     name: "NEUROVÉCTRIX™ Eye-Lift",
-    tagline: "Periocular Neuromodulation Concentrate",
-    pathway: "Periocular neuromodulation",
+    tagline: "Eye-area cosmetic serum",
+    pathway: "Eye-area cosmetic routine",
     format: getProductMedia("neurovectrix-eye")!.format,
     size: getProductMedia("neurovectrix-eye")!.size,
     price: "$245.00 AUD",
@@ -209,14 +209,13 @@ export const PRODUCTS: Product[] = [
     badge: "Phase 2",
     description:
       "An eye-area cosmetic serum currently unavailable while its matching product portrait is prepared. Full product information will be confirmed before release.",
-    heroActives: [
-      { name: "Eyelid Lifting Complex", mechanism: "Targets the upper eyelid musculature to produce a measurable lifting of the eyelid aperture — reducing the appearance of hooded or heavy lids without injection", isHero: true },
-      { name: "Periocular Repair Complex", mechanism: "Reduces crow's feet, dark circles, and periorbital discolouration through targeted peptide activity", isHero: true },
-      { name: "Puffiness Reduction Factor", mechanism: "Reduces periorbital fluid accumulation and puffiness through targeted tetrapeptide activity" },
-    ],
-    routineContext: "Applied after NEUROVÉCTRIX™ Core in both AM and PM routines. Replaces Core for the periocular area — do not apply Core directly to the eye contour.",
-    resultsTimeline: "Visible eyelid lifting in 28 days. Measurable reduction in periorbital puffiness within 2 weeks.",
-    clinicalCitation: "Independent clinical studies, n=20 subjects, 28-day application. Eyelid area measured by validated imaging technology.",
+    // R4-4: Phase 2 claim copy is NOT shipped in the public bundle. The owner's
+    // original wording is preserved, unapproved, in
+    // docs/compliance/OWNER_CLAIMS_APPROVAL_REGISTER.md (P2-EYE / P2-LIPO).
+    heroActives: [],
+    routineContext: "To be confirmed before release.",
+    resultsTimeline: "To be confirmed before release.",
+    clinicalCitation: "To be confirmed before release.",
     nextProductSlug: "receptorlift",
     nextProductLabel: "RECEPTORLIFT™ — Layer 2",
     howToUse:
@@ -235,8 +234,8 @@ export const PRODUCTS: Product[] = [
     id: "lipovectrix",
     slug: "lipovectrix",
     name: "LIPOVÉCTRIX™",
-    tagline: "Contour & Jawline Concentrate",
-    pathway: "Adipose modulation / contouring",
+    tagline: "Jawline and neck cosmetic serum",
+    pathway: "Jawline and neck cosmetic routine",
     format: getProductMedia("lipovectrix")!.format,
     size: getProductMedia("lipovectrix")!.size,
     price: "$350.00 AUD",
@@ -247,15 +246,13 @@ export const PRODUCTS: Product[] = [
     badge: "Phase 2",
     description:
       "A lower-face cosmetic serum currently unavailable while its matching product portrait is prepared. Full product information will be confirmed before release.",
-    heroActives: [
-      { name: "Adipose Modulation Complex", mechanism: "Inhibits the biological pathway that drives fat accumulation in the lower face, reducing adipogenesis and limiting ECM disorganisation", isHero: true },
-      { name: "Neck Tensioning Factor", mechanism: "Increases the structural proteins responsible for skin tension in the neck, producing a measurable reduction in sagging within 28 days", isHero: true },
-      { name: "Contour Remodelling Support", mechanism: "Remodels face contour and activates longevity proteins for sustained structural improvement" },
-      { name: "Anti-Inflammatory Botanical", mechanism: "Reduces inflammation in the lower face and supports a more defined appearance" },
-    ],
-    routineContext: "Applied to the jawline, jowl area, and neck after your serum step, before DERMASHIELD™. PM use recommended for optimal results.",
-    resultsTimeline: "Measurable reduction in neck sagging in 28 days. Full contouring effect builds over 8 to 12 weeks of consistent use.",
-    clinicalCitation: "Independent clinical study, n=20 subjects, 56-day PM application. Neck skin laxity measured by validated cutometry.",
+    // R4-4: Phase 2 claim copy is NOT shipped in the public bundle. The owner's
+    // original wording is preserved, unapproved, in
+    // docs/compliance/OWNER_CLAIMS_APPROVAL_REGISTER.md (P2-EYE / P2-LIPO).
+    heroActives: [],
+    routineContext: "To be confirmed before release.",
+    resultsTimeline: "To be confirmed before release.",
+    clinicalCitation: "To be confirmed before release.",
     nextProductSlug: "dermashield",
     nextProductLabel: "DERMASHIELD™ — Final Layer",
     howToUse:

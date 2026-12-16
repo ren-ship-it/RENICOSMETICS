@@ -18,6 +18,7 @@ import { protectedProcedure, publicProcedure, router, customerProcedure , adminP
 import { notifyOwner } from "./_core/notification";
 import { invokeLLM } from "./_core/llm";
 import * as db from "./db";
+import { findProhibitedProductClaim } from "../shared/productContentSafety";
 import { analyticsRouter } from "./analytics/router";
 import { logAiDecision } from "./analytics/decisionLog";
 import { getStripe } from "./_core/stripe";
@@ -399,6 +400,12 @@ const batchRouter = router({
  */
 import { notifyEnquiry, REQUEST_ID_PATTERN, submitEnquiry } from "./contact/enquiries";
 
+function assertNoProhibitedProductClaim(product: { name?: string | null; tagline?: string | null; description?: string | null; pathway?: string | null; howToUse?: string | null; metaTitle?: string | null; metaDescription?: string | null; bundleDescription?: string | null; badge?: string | null; heroActives?: unknown }) {
+  const actives = Array.isArray(product.heroActives) ? (product.heroActives as Array<Record<string, unknown>>).flatMap(a => [a?.name, a?.benefit, a?.mechanism].map(v => (typeof v === "string" ? v : null))) : [];
+  const found = findProhibitedProductClaim(product.name, product.tagline, product.description, product.pathway, product.howToUse, product.metaTitle, product.metaDescription, product.bundleDescription, product.badge, ...actives);
+  if (found) throw new TRPCError({ code: "BAD_REQUEST", message: `Public product copy cannot include "${found}". Cosmetic products cannot be presented as treatments, injectables or fat-reduction products. Reword it or record it in the owner claims register for review.` });
+}
+
 async function requireAdminData(what: string): Promise<void> {
   if (!(await db.getDb())) {
     throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: `${what} are temporarily unavailable. This is not an empty list. Retry shortly.` });
@@ -738,7 +745,7 @@ export const appRouter = router({
     bySlug: publicProcedure
       .input(z.object({ slug: z.string() }))
       .query(async ({ input }) => {
-        return db.getProductBySlug(input.slug);
+        return (await db.getPublicProductBySlug(input.slug)) ?? null;
       }),
 
     // Public catalogue for the storefront (DB is the source of truth; the client
@@ -783,6 +790,7 @@ export const appRouter = router({
         weight: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
+        if (input.phase === 1) assertNoProhibitedProductClaim(input);
         await db.createProduct(input as any);
         // Auto-sync AI brand context after product creation (fire-and-forget)
         import("./ai/brandContext").then(({ syncProductSnapshot }) =>
@@ -824,6 +832,13 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const { id, ...data } = input;
+        // R4-4: the resulting public record (existing values merged with this change) must carry no
+        // therapeutic or procedure claims. This also blocks moving a Phase 2 record into the public range
+        // while its unapproved claim copy is still attached.
+        const current = await db.getProductById(id);
+        if (!current) throw new TRPCError({ code: "NOT_FOUND" });
+        const merged = { ...current, ...data };
+        if ((merged.phase ?? 1) === 1) assertNoProhibitedProductClaim(merged as any);
         // C-18: Capture price change in history before updating.
         if (data.price !== undefined || data.compareAtPrice !== undefined) {
           const existing = await db.getProductById(id);
@@ -880,7 +895,7 @@ export const appRouter = router({
         const recs = recommendForBasket(model, input.slugs, input.limit);
         if (recs.length === 0) return [];
         // Hydrate with product details so the frontend can render cards directly.
-        const products = await Promise.all(recs.map(r => db.getProductBySlug(r.slug)));
+        const products = await Promise.all(recs.map(r => db.getPublicProductBySlug(r.slug)));
         return products
           .filter((p): p is NonNullable<typeof p> => !!p && p.available !== false)
           .slice(0, input.limit);
@@ -1474,7 +1489,7 @@ export const appRouter = router({
       .mutation(async ({ input, ctx }) => {
         // A requested routine email is not permission to subscribe to marketing.
         const origin = appOrigin();
-        const selected = await Promise.all(input.products.slice(0,8).map(p=>db.getProductBySlug(p.slug)));
+        const selected = await Promise.all(input.products.slice(0,8).map(p=>db.getPublicProductBySlug(p.slug)));
         const canonical = selected.filter((p): p is NonNullable<typeof p> => !!p && p.status === "live").map(p=>({name:p.name,slug:p.slug,reason:"View the product information and application guidance for this step."}));
         const emailContent = quizProtocolEmail({ products: canonical, origin });
         const sent = await sendEmail({ to: input.email, ...emailContent }).catch(() => false);

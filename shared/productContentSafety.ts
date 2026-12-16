@@ -85,3 +85,19 @@ export function assertProductContentSafeForPublication(
     throw new Error("DERMASHIELD cannot be presented as suitable for sensitised, post-procedure, or compromised skin without verified product evidence.");
   }
 }
+
+/**
+ * R4-4: wording that presents a cosmetic as a medicine or procedure (therapeutic,
+ * injectable, fat-reduction or muscle-acting claims, regulatory endorsements).
+ * Applied server-side to every public product text field, so no admin path can
+ * publish it; it never rewrites copy, it only refuses the save.
+ */
+const PROHIBITED_PRODUCT_CLAIM_PATTERN = /\b(?:cures?|treats?|treatment\s+of|heals?|without\s+(?:injections?|needles|surgery)|botox|injectables?|fat\s+(?:loss|burning|reduction|accumulation)|adipo\w*|lipoly\w*|neuromodulat\w*|muscle[-\s]relax\w*|clinically\s+proven|tga[-\s](?:approved|registered|listed)|medical[-\s]grade)\b/i;
+
+export function findProhibitedProductClaim(...texts: Array<string | null | undefined>): string | null {
+  for (const text of texts) {
+    const match = text ? PROHIBITED_PRODUCT_CLAIM_PATTERN.exec(text) : null;
+    if (match) return match[0];
+  }
+  return null;
+}

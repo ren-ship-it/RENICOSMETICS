@@ -15,7 +15,7 @@ import {
   faqs,
 } from "../../drizzle/schema";
 import type { BrandContext } from "../../drizzle/schema";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -341,7 +341,8 @@ export async function syncProductSnapshot(
         heroActives: products.heroActives,
       })
       .from(products)
-      .where(eq(products.status, "live"));
+      // Phase 1 only: Phase 2 rows carry unapproved claims that the copilot must never reuse (R4-4).
+      .where(and(eq(products.status, "live"), eq(products.phase, 1)));
 
     const current = await getBrandContext();
     await db.insert(contextVersions).values({

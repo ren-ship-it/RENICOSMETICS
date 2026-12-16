@@ -141,6 +141,20 @@ integration("content workspace durable workflow", async () => {
     });
     expect(published?.product?.evidence).toHaveLength(1);
     expect(JSON.stringify(published?.product?.evidence)).not.toContain("private-evidence/");
+
+    // R4-4: replacing an approved image returns the entry to review, even for the owner, and it cannot be
+    // published until approved again; the public surface keeps the previously published images meanwhile.
+    const current = await ownerCaller.get({ surface: "product", resourceKey: "neurovectrix-core" });
+    const replacedEntry = { ...current!.payload.product!.evidence[0], afterImageUrl: "/manus-storage/content-public/after-replacement.webp", reviewStatus: "approved" as const };
+    const replaced = await ownerCaller.saveDraft({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: current!.revision, payload: { ...current!.payload, product: { ...current!.payload.product!, evidence: [replacedEntry] } } });
+    expect(replaced.payload.product!.evidence[0].reviewStatus).toBe("review");
+    await expect(ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: replaced.revision })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const stillPublic = await publicCaller.publicSurface({ surface: "product", resourceKey: "neurovectrix-core" });
+    expect(JSON.stringify(stillPublic?.product?.evidence)).not.toContain("after-replacement");
+    const reapproved = await ownerCaller.saveDraft({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: replaced.revision, payload: { ...replaced.payload, product: { ...replaced.payload.product!, evidence: [{ ...replaced.payload.product!.evidence[0], reviewStatus: "approved" }] } } });
+    expect(reapproved.payload.product!.evidence[0].reviewStatus).toBe("approved");
+    await ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: reapproved.revision });
+    expect(JSON.stringify((await publicCaller.publicSurface({ surface: "product", resourceKey: "neurovectrix-core" }))?.product?.evidence)).toContain("after-replacement");
   });
 
   it("blocks workspace records from generic public, policy, and site-settings paths", async () => {

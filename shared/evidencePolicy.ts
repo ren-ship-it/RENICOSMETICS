@@ -38,6 +38,12 @@ export function evidencePublicationProblem(entry: EvidenceLike): string | null {
   if (showsPersonResult && alteration !== "unretouched") {
     return "Customer result imagery must be unretouched. Retouched images cannot be shown as a customer result.";
   }
+  // R4-4: a disclosure is not substantiation. Before / after imagery offered as
+  // evidence (ingredient study, supplier evidence) must be unretouched too; only
+  // an AI illustration may be altered, and it is labelled as not a result.
+  if (entry.scope !== "ai-illustration" && alteration !== "unretouched") {
+    return "Evidence imagery must be unretouched. A disclosure does not make retouched imagery evidence; publish it only as an AI illustration.";
+  }
   if (showsPersonResult && !entry.consentConfirmed) {
     return "Record that the person shown has given written consent for public use before publishing customer imagery.";
   }

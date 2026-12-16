@@ -228,6 +228,10 @@ suite("customer communications (real database, recorded provider)", () => {
       expect(b.duplicate).toBe(true);
       const rows = await outbox();
       expect(rows.map(r => r.id)).toEqual([`enquiry_ack:${a.id}`]);
+      // submitEnquiry also starts a background drain; whichever drain claims the row sends it.
+      // Wait for delivery, then drain again to prove it is never sent twice.
+      await worker.drainCommerceOutbox();
+      await vi.waitFor(async () => expect((await row(`enquiry_ack:${a.id}`)).status).toBe("delivered"), { timeout: 5000 });
       await worker.drainCommerceOutbox();
       expect(sent).toHaveLength(1);
       expect(sent[0].subject).toContain(a.reference);

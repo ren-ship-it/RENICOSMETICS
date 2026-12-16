@@ -61,6 +61,8 @@ This is the only route by which before / after imagery reaches the storefront (`
 | **New:** publishing is refused when composite or generated imagery is filed under any category other than AI illustration. | same |
 | **New:** retouched and composite imagery carry a customer-facing disclosure under the image. | `evidenceAlterationDisclosure` |
 | The editor shows the reason a record cannot yet be approved. | `data-evidence-blocker` |
+| **Round 4:** evidence imagery in any category other than AI illustration must be unretouched. A disclosure does not turn retouched imagery into evidence. | `evidencePublicationProblem` |
+| **Round 4:** replacing an approved record's image, private evidence file or source category returns it to review, for the owner too. The public page keeps the previous version until it is re-approved. | `invalidateReplacedEvidence` (`workspaceRouter.ts`) |
 
 Existing records stored before this change read as "not yet declared". They stay visible if already published, because the storefront still shows any approved record. They cannot be published again until the owner declares their alteration status. In the synthetic databases there were no such records. Whether production holds any is unknown, because production was not accessed.
 
@@ -84,22 +86,24 @@ I scanned the rendered text of 17 storefront pages in a browser (`/`, shop, prot
 
 These are all appearance claims. Each still needs owner approval and, for the ACCC test, a reasonable basis held on file.
 
-### 2b. Phase 2 products (in source, **not shown**)
+### 2b. Phase 2 products (LIPOVÉCTRIX, NEUROVÉCTRIX Eye-Lift): unpublished
 
-The storefront drops Phase 2 products (`useStorefrontProducts.ts`: `.filter(p => p.phase === 1)`), and their URLs show "Product not found". I verified this in a browser. The source still contains the following, which would appear if Phase 2 were enabled without editing:
+**Round 4:** the Phase 2 claim text has been **removed from the application source**. The originals are kept verbatim, with the owner decision columns, in `OWNER_CLAIMS_APPROVAL_REGISTER.md` (P2-EYE, P2-LIPO). The cited studies (n=20) are not on file.
 
-| Product | Source text (abridged) | Code |
+Every route that could expose Phase 2 copy was checked:
+
+| Route | Before Round 4 | Now |
 |---|---|---|
-| LIPOVÉCTRIX | "Inhibits the biological pathway that drives fat accumulation … reducing adipogenesis" | T |
-| LIPOVÉCTRIX | "Reduces inflammation in the lower face" | T |
-| LIPOVÉCTRIX | "measurable reduction in sagging within 28 days"; "Remodels face contour and activates longevity proteins" | U / T |
-| LIPOVÉCTRIX | "Independent clinical study, n=20 subjects, 56-day PM application … cutometry" | U (no study on file) |
-| LIPOVÉCTRIX | pathway label "Adipose modulation / contouring" | T |
-| NEUROVÉCTRIX Eye-Lift | "Targets the upper eyelid musculature to produce a measurable lifting … without injection" | T |
-| NEUROVÉCTRIX Eye-Lift | "Reduces crow's feet, dark circles … puffiness" | U |
-| NEUROVÉCTRIX Eye-Lift | "Independent clinical studies, n=20 subjects, 28-day application" | U (no study on file) |
-
-**Release dependency:** before any Phase 2 product is enabled, this copy must be rewritten as appearance claims, or the study must be produced and the claim assessed. A test now asserts that the Phase 1 filter stays in place.
+| Public JS bundle (`client/src/data/products.ts`, `ProductPage.tsx` suitability lines) | Claim text shipped in the bundle, even though not rendered | Removed; test plus production build grep |
+| `products.bySlug` (public tRPC) | Returned phase 2 DB rows, including `heroActives` | Phase 1 only (`getPublicProductBySlug`); integration test |
+| `products.listPublic` | Phase 1 only | Unchanged; integration test |
+| Recommendations and the Routine Finder email | Looked up by slug with no phase filter | Phase 1 only |
+| Admin AI brand context (drafting) | Included every `status = live` product, Phase 2 included | Phase 1 only |
+| Product page route meta, sitemap and structured data | 404 for phase 2; excluded from the sitemap | Unchanged (verified) |
+| Storefront lists, search, navbar, Science and Glossary | Phase 1 filter | Unchanged (existing tests) |
+| Admin product create/update | Could publish any wording to a phase 1 record | Therapeutic wording refused; moving phase 2 to phase 1 with the old copy is refused |
+| `ProductSystemSection.tsx` (unused component) | Names the products only, no claims | Unchanged |
+| Journal video teaser "How topical neuromodulators work…" | Hidden by `(false as boolean) &&` | Unchanged. Reword before enabling. |
 
 ### 2c. Unused components containing claim wording (not rendered)
 

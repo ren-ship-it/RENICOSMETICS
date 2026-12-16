@@ -223,8 +223,7 @@ const WHO_THIS_IS_FOR: Record<string, { yes: string[]; no: string[] }> = {
   },
   "neurovectrix-eye": {
     yes: [
-      "You can see crow's feet, hooded lids, or puffiness around your eyes that standard eye creams have not addressed",
-      "You want a precision formula designed specifically for the periocular area, not a face serum applied near the eyes",
+      // R4-4: Phase 2 suitability wording held for owner claims review (docs/compliance/OWNER_CLAIMS_APPROVAL_REGISTER.md, P2-EYE).
       "You want a precise topical cosmetic ritual for the eye area",
     ],
     no: [
@@ -234,8 +233,7 @@ const WHO_THIS_IS_FOR: Record<string, { yes: string[]; no: string[] }> = {
   },
   "lipovectrix": {
     yes: [
-      "You can see your jawline softening, jowls forming, or your neck losing its definition",
-      "You want a specialist lower-face formula, not a general serum applied to the jaw",
+      // R4-4: Phase 2 suitability wording held for owner claims review (docs/compliance/OWNER_CLAIMS_APPROVAL_REGISTER.md, P2-LIPO).
       "You are ready to follow the stated jawline and neck application routine",
     ],
     no: [

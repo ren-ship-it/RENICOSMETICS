@@ -1332,6 +1332,28 @@ describe.skipIf(!url)(
         "0.00"
       );
     });
+    it("keeps Phase 2 records out of public product APIs and refuses therapeutic claims in public product copy", async () => {
+      const db = await database();
+      await db.insert(products).values({ slug: "phase-two-synthetic", name: "Phase Two Synthetic", price: "295.00", stockQty: 10, status: "live", available: false, phase: 2, tagline: "Adipose modulation concentrate", heroActives: [{ name: "Synthetic complex", benefit: "Inhibits adipogenesis" }] as any });
+      const publicCaller = appRouter.createCaller(ctx());
+      expect(await publicCaller.products.bySlug({ slug: "phase-two-synthetic" })).toBeNull();
+      expect(await publicCaller.products.bySlug({ slug: "neurovectrix-core" })).toMatchObject({ slug: "neurovectrix-core" });
+      expect((await publicCaller.products.listPublic()).map((p: any) => p.slug)).not.toContain("phase-two-synthetic");
+      const staff = appRouter.createCaller(ctx(null, owner));
+      const [core] = await db.select().from(products).where(eq(products.slug, "neurovectrix-core"));
+      const [phaseTwo] = await db.select().from(products).where(eq(products.slug, "phase-two-synthetic"));
+      await expect(staff.products.update({ id: core.id, tagline: "A Botox alternative without injections" })).rejects.toThrow(/cannot include/);
+      await expect(staff.products.update({ id: core.id, heroActives: [{ name: "Complex", benefit: "Reduces fat accumulation in the jawline" }] })).rejects.toThrow(/cannot include/);
+      await expect(staff.products.update({ id: core.id, metaDescription: "Clinically proven to lift" })).rejects.toThrow(/cannot include/);
+      await staff.products.update({ id: core.id, tagline: "Daily cosmetic serum for the look of firmer skin" });
+      expect((await db.select().from(products).where(eq(products.id, core.id)))[0].tagline).toBe("Daily cosmetic serum for the look of firmer skin");
+      // An unpublished record may hold draft wording, but it cannot be moved into the public range with it.
+      await staff.products.update({ id: phaseTwo.id, description: "Draft held for owner claims review." });
+      await expect(staff.products.update({ id: phaseTwo.id, phase: 1 })).rejects.toThrow(/cannot include/);
+      expect((await db.select().from(products).where(eq(products.id, phaseTwo.id)))[0].phase).toBe(2);
+      await expect(staff.products.create({ slug: "synthetic-new", name: "Synthetic New", price: "100.00", phase: 1, tagline: "Treats rosacea" })).rejects.toThrow(/cannot include/);
+      expect(await db.select().from(products).where(eq(products.slug, "synthetic-new"))).toHaveLength(0);
+    });
     it("FINDING: default packaging refuses a single protocol set once the gift is added; launch readiness reports it", async () => {
       const db = await database();
       for (const slug of ["receptorlift", "stressdefense", "dermashield"])

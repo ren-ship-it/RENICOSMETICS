@@ -97,3 +97,31 @@ describe("DERMASHIELD public content safety", () => {
     })).toThrow(/unsupported product-result or routine claim/i);
   });
 });
+
+describe("R4-4 prohibited product claims", () => {
+  it("names therapeutic, injectable, fat-reduction and endorsement wording", async () => {
+    const { findProhibitedProductClaim } = await import("../shared/productContentSafety");
+    for (const [text, term] of [
+      ["A Botox alternative", "Botox"],
+      ["Lifts lids without injection", "without injection"],
+      ["Inhibits adipogenesis", "adipogenesis"],
+      ["Reduces fat accumulation", "fat accumulation"],
+      ["Periocular neuromodulation", "neuromodulation"],
+      ["Clinically proven", "Clinically proven"],
+      ["TGA-approved formula", "TGA-approved"],
+      ["Treats acne", "Treats"],
+    ] as const) expect(findProhibitedProductClaim("ok", text)).toBe(term);
+    expect(findProhibitedProductClaim("Supports the look of firmer, smoother skin", null, undefined)).toBeNull();
+  });
+
+  it("ships no Phase 2 claim copy and no prohibited wording in the static catalogue bundle", async () => {
+    const { PRODUCTS } = await import("../client/src/data/products");
+    const { findProhibitedProductClaim } = await import("../shared/productContentSafety");
+    for (const p of PRODUCTS) {
+      const texts = [p.name, p.tagline, p.pathway, p.description, p.routineContext, p.resultsTimeline, p.clinicalCitation, ...(p.heroActives ?? []).flatMap(a => [a.name, a.mechanism]), p.howToUse] as Array<string | undefined>;
+      expect(findProhibitedProductClaim(...texts), p.slug).toBeNull();
+    }
+    const source = (await import("node:fs")).readFileSync(new URL("../client/src/data/products.ts", import.meta.url), "utf8");
+    for (const phrase of ["n=20", "Eyelid Lifting", "adipogenesis", "without injection", "cutometry", "Neck Tensioning"]) expect(source).not.toContain(phrase);
+  });
+});

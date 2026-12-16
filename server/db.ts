@@ -353,6 +353,16 @@ export async function getAllProducts(opts?: { search?: string; available?: boole
   return query.orderBy(desc(products.createdAt));
 }
 
+/**
+ * Customer-facing lookup. Only the verified Phase 1 range is public: Phase 2
+ * rows (NEUROVÉCTRIX Eye-Lift, LIPOVÉCTRIX) hold unapproved claims and must not
+ * be returned by any public route, email or recommendation (Round 4, R4-4).
+ */
+export async function getPublicProductBySlug(slug: string) {
+  const product = await getProductBySlug(slug);
+  return product && product.phase === 1 ? product : undefined;
+}
+
 export async function getProductBySlug(slug: string) {
   const db = await getDb();
   if (!db) return undefined;
