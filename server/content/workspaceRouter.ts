@@ -1,3 +1,4 @@
+import { EVIDENCE_IMAGE_ALTERATIONS, evidencePublicationProblem } from "../../shared/evidencePolicy";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { and, asc, desc, eq, like } from "drizzle-orm";
@@ -62,6 +63,8 @@ const productContentSchema = z.object({
     source: z.string().min(1).max(500),
     timeframe: z.string().max(120).optional(),
     reviewStatus: z.enum(["draft", "review", "approved"]).default("draft"),
+    imageAlteration: z.enum(EVIDENCE_IMAGE_ALTERATIONS).default("unknown"),
+    consentConfirmed: z.boolean().default(false),
     privateEvidenceKey: z.string().regex(/^private-evidence\/[a-zA-Z0-9_./-]+$/).max(300).optional(),
   })).max(8).default([]),
 }).optional();
@@ -265,6 +268,10 @@ function assertReadyToPublish(document: Document) {
   }
   const incomplete = document.payload.product.evidence.find(entry => !entry.beforeImageUrl || !entry.afterImageUrl || !entry.caption.trim() || !entry.source.trim());
   if (incomplete) throw new TRPCError({ code: "BAD_REQUEST", message: "Approved evidence needs before and after images, a caption, and a source before publishing." });
+  for (const entry of document.payload.product.evidence) {
+    const problem = evidencePublicationProblem(entry);
+    if (problem) throw new TRPCError({ code: "BAD_REQUEST", message: problem });
+  }
 }
 function assertEvidenceReviewAuthority(user: { staffRole: string; email: string | null; role: string }, payload: Payload, existing: Document | null) {
   if (!payload.product?.evidence.some(entry => entry.reviewStatus === "approved") || getEffectiveStaffRole(user as any) === "owner") return;

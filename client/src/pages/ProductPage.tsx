@@ -38,6 +38,7 @@ import { useWishlist } from "@/hooks/useWishlist";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { resolveProductAlt } from "@/data/productMedia";
+import { evidenceAlterationDisclosure } from "@shared/evidencePolicy";
 import { normaliseProductDirectionsForPublic, normaliseProductFaqsForPublic } from "@shared/productContentSafety";
 
 function managedEvidenceLabel(scope: string) {
@@ -184,7 +185,7 @@ const WHO_THIS_IS_FOR: Record<string, { yes: string[]; no: string[] }> = {
     ],
     no: [
       "You are looking for a guaranteed or instant result",
-      "You have active skin infections or open wounds in the treatment area",
+      "You have active skin infections or open wounds in the application area",
     ],
   },
   "receptorlift": {
@@ -865,6 +866,9 @@ export default function ProductPage() {
                         </div>
                         <BeforeAfterSlider beforeSrc={evidence.beforeImageUrl} afterSrc={evidence.afterImageUrl} beforeAlt={evidence.beforeAlt} afterAlt={evidence.afterAlt} timeframe={evidence.timeframe} aspectRatio="3/4" />
                         <p className="text-[11px] mt-3 leading-relaxed" style={{ color: "rgba(26,26,24,0.58)" }}>{evidence.caption}</p>
+                        {evidenceAlterationDisclosure(evidence.imageAlteration) && (
+                          <p className="text-[11px] mt-1 leading-relaxed" data-evidence-alteration={evidence.imageAlteration} style={{ color: "rgba(26,26,24,0.58)" }}>{evidenceAlterationDisclosure(evidence.imageAlteration)}</p>
+                        )}
                         <p className="text-[10px] mt-2 leading-relaxed" style={{ color: "rgba(26,26,24,0.52)" }}>Source: {evidence.source}</p>
                       </div>
                     ))}

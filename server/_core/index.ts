@@ -1,4 +1,5 @@
 import {registerResendWebhook} from "../email/webhook";
+import { globalApiRateLimit } from "./rateLimits";
 import "dotenv/config";
 import type { RequestHandler } from "express";
 import { sessionSecret } from "./env";
@@ -130,10 +131,12 @@ async function startServer() {
   // Remove X-Powered-By header to avoid fingerprinting
   app.disable("x-powered-by");
 
-  // Global rate limiter - 200 requests per 15 minutes per IP
+  // Global API rate limiter per client IP. The earlier fixed cap of 200 per 15 minutes was reached by about
+  // 25 storefront page loads, or by a single administrator in one working session, and mobile carriers place
+  // many customers behind one shared address. Sensitive procedures keep their own strict limiters below.
   const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 200,
+    max: globalApiRateLimit(process.env.API_RATE_LIMIT_PER_15_MIN),
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: "Too many requests. Please try again shortly." },
@@ -407,3 +410,4 @@ startServer().catch(error => {
   // A failed security/configuration check must also fail a process supervisor.
   process.exitCode = 1;
 });
+

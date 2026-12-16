@@ -121,7 +121,14 @@ integration("content workspace durable workflow", async () => {
       faqs: [{ question: "Persisted product FAQ?", answer: "Persisted FAQ answer." }],
       evidence: [{ caption: "Persisted approved evidence caption.", beforeAlt: "Persisted before image", afterAlt: "Persisted after image" }],
     });
-    await ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: approved.revision });
+    // Approved customer imagery cannot be published until alteration and consent are declared.
+    await expect(ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: approved.revision })).rejects.toThrow(/Declare whether/);
+    const declaredRetouched = await ownerCaller.saveDraft({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: approved.revision, payload: { ...approved.payload, product: { ...approved.payload.product!, evidence: [{ ...approved.payload.product!.evidence[0], imageAlteration: "retouched", consentConfirmed: true }] } } });
+    await expect(ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: declaredRetouched.revision })).rejects.toThrow(/must be unretouched/);
+    const declaredNoConsent = await ownerCaller.saveDraft({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: declaredRetouched.revision, payload: { ...declaredRetouched.payload, product: { ...declaredRetouched.payload.product!, evidence: [{ ...declaredRetouched.payload.product!.evidence[0], imageAlteration: "unretouched", consentConfirmed: false }] } } });
+    await expect(ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: declaredNoConsent.revision })).rejects.toThrow(/written consent/);
+    const declared = await ownerCaller.saveDraft({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: declaredNoConsent.revision, payload: { ...declaredNoConsent.payload, product: { ...declaredNoConsent.payload.product!, evidence: [{ ...declaredNoConsent.payload.product!.evidence[0], imageAlteration: "unretouched", consentConfirmed: true }] } } });
+    await ownerCaller.publish({ surface: "product", resourceKey: "neurovectrix-core", expectedRevision: declared.revision });
     const published = await publicCaller.publicSurface({ surface: "product", resourceKey: "neurovectrix-core" });
     expect(published?.product).toMatchObject({
       gallery: [{ alt: "Persisted Core airless pump", caption: "Persisted gallery caption" }],
